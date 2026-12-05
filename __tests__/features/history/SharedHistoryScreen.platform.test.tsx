@@ -23,10 +23,10 @@ const fixture:SocialHistory={scope:'all_time_completed_online',viewer:stats('vie
   target:stats('00000000-0000-4000-8000-000000000001','Friend'),
   shared:{shared_games:2,viewer_total_drinks:6,target_total_drinks:6,viewer_average_drinks:3,target_average_drinks:3,
     viewer_higher_count:1,target_higher_count:1,tied_count:0},games:{items:[game],next_cursor:null}};
-const state=():ReturnType<typeof useSocialHistory> => ({data:fixture,timeline:null,checking:false,paging:false,error:null,
+const state=():ReturnType<typeof useSocialHistory> => ({data:fixture,timeline:null,checking:false,paging:false,error:null,recoveryAction:null,
   refresh:jest.fn(),loadGames:jest.fn(),loadTimeline:jest.fn()});
 let tree:TestRenderer.ReactTestRenderer;
-beforeEach(() => {jest.clearAllMocks();mockRouteParams.accountId='00000000-0000-4000-8000-000000000001';
+beforeEach(() => {jest.clearAllMocks();mockRouteParams.accountId='00000000-0000-4000-8000-000000000001';mockRouteParams.returnTo='/history';
   jest.mocked(useSocialHistory).mockReturnValue(state());});
 afterEach(() => {TestRenderer.act(() => tree.unmount());});
 const screenText=() => tree.root.findAll(node => typeof node.type==='string').flatMap(node => node.children.filter(child => typeof child==='string')).join(' ');
@@ -66,4 +66,30 @@ it('labels partial timelines and uses a safe direct-link Back fallback',() => {
   render(); expect(screenText()).toContain('Partial');
   TestRenderer.act(() => tree.root.findByType('Page' as never).props.onBack());
   expect(mockReplace).toHaveBeenCalledWith('/history');
+});
+
+it('sends a signed-out viewer to sign-in with the comparison and its caller as the return destination', () => {
+  mockRouteParams.returnTo = '/friends';
+  jest.mocked(useSocialHistory).mockReturnValue({
+    ...state(), data: null, error: 'Sign in to view shared history.', recoveryAction: 'signIn',
+  });
+  render();
+  const action = tree.root.findByType('Action' as never);
+  expect(action.props.label).toBe('Sign in');
+  const query = new URLSearchParams(action.props.href.split('?')[1]);
+  expect(query.get('returnTo')).toBe(`/history-comparison/${mockRouteParams.accountId}?returnTo=%2Ffriends`);
+});
+
+it.each([
+  ['retry', 'Retry', 'Could not connect.'],
+  ['back', 'Go back', 'Shared history is only available for current friends.'],
+] as const)('uses %s recovery for the reported cause', (recoveryAction, label, error) => {
+  const view = { ...state(), data: null, error, recoveryAction };
+  jest.mocked(useSocialHistory).mockReturnValue(view);
+  render();
+  const action = tree.root.findByType('Action' as never);
+  expect(action.props.label).toBe(label);
+  TestRenderer.act(() => action.props.onPress());
+  if (recoveryAction === 'retry') expect(view.refresh).toHaveBeenCalledTimes(1);
+  else expect(mockReplace).toHaveBeenCalledWith('/history');
 });

@@ -36,3 +36,11 @@ it('uses a fixed intended destination for sign-in and supplies direct Home recov
 it('does not offer sign-in while account hydration is pending',()=>{
  mockEnabled=false;mockStatus='loading';const tree=render('FriendsScreen');expect(tree.root.findAllByType('Action' as React.ElementType).some(a=>a.props.label==='Sign in')).toBe(false);
 });
+it('offers password reset recovery through the intended Friends tab', () => {
+  mockEnabled = false;
+  mockStatus = 'recoveringPassword';
+  const tree = render('FriendsScreen');
+  const actions = tree.root.findAllByType('Action' as React.ElementType);
+  expect(actions.map(action => action.props.label)).toEqual(['Reset password', 'Home']);
+  expect(actions[0].props.href).toBe('/auth/reset-password?returnTo=%2Ffriends%3Ftab%3Drequests');
+});
