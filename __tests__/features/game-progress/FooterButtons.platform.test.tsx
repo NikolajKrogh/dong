@@ -53,7 +53,7 @@ jest.mock("../../../features/game-progress/GameActionsSheet", () => {
           ReactModule.createElement("View", {
             testID: "GameActionsSheetFrame",
           }),
-          props.floatingToggle,
+          props.closeButton,
         )
       : null;
   };

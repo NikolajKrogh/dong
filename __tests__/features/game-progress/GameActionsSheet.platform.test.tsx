@@ -40,7 +40,7 @@ describe("GameActionsSheet", () => {
     open: true,
     position: 0,
     showEndGame: true,
-    floatingToggle: React.createElement("View", { testID: "FloatingToggleMock" }),
+    closeButton: React.createElement("View", { testID: "CloseButtonMock" }),
     ...overrides,
   });
 
@@ -76,18 +76,19 @@ describe("GameActionsSheet", () => {
     TestRenderer.act(() => renderer.unmount());
   });
 
-  it("uses fit mode without a fixed snap point", () => {
+  it("uses one fixed open snap point and keeps close in the header", () => {
     const renderer = renderSheet(createProps());
     const sheet = renderer.root.findAll(
-      (node) => node.props?.snapPointsMode === "fit",
+      (node) => node.props?.snapPointsMode === "constant",
     )[0];
 
-    expect(sheet.props.snapPointsMode).toBe("fit");
-    expect(sheet.props.snapPoints).toBeUndefined();
+    expect(sheet.props.snapPoints).toHaveLength(1);
+    expect(sheet.props.snapPoints[0]).toBeGreaterThan(0);
     expect(sheet.props.modal).toBe(true);
     expect(sheet.props.dismissOnOverlayPress).toBe(true);
     expect(sheet.props.dismissOnSnapToBottom).toBe(true);
-    expect(renderer.root.findAllByProps({ testID: "FloatingToggleMock" }).length).toBeGreaterThan(0);
+    const header = renderer.root.findAllByProps({ testID: "GameActionsSheetHeader" })[0];
+    expect(header.findAllByProps({ testID: "CloseButtonMock" }).length).toBeGreaterThan(0);
     expect(
       renderer.root
         .findAllByProps({ testID: "GameActionsSheetContent" })

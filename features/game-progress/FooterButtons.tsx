@@ -110,7 +110,7 @@ const FooterButtons: React.FC<FooterButtonsProps> = ({
           position={sheetPosition}
           showEndGame={showEndGame}
           goalNotifications={goalNotifications}
-          floatingToggle={renderToggle(true, dismiss)}
+          closeButton={renderToggle(true, dismiss)}
         />}
       </TaskOverlay>
 
