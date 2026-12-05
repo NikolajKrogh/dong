@@ -24,6 +24,8 @@ module.exports = defineConfig([
       "android/app/build/",
       "game-api/target/",
       ".tamagui/",
+      // Vendored agent tooling is maintained upstream, outside the app runtime.
+      ".agents/skills/impeccable/scripts/",
     ],
   },
   {
