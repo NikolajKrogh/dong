@@ -23,6 +23,7 @@ import {
 import type { WizardStep } from "../game-setup/SetupWizard";
 import { AssignmentModeSelector } from "./AssignmentModeSelector";
 import { AssignmentPreviewPanel } from "./AssignmentPreviewPanel";
+import { AssignmentRequestStatus } from "./AssignmentRequestStatus";
 import { AssignmentSettingsPanel } from "./AssignmentSettingsPanel";
 import { PlayerPickPanel } from "./PlayerPickPanel";
 import { RoomAssignmentPlayers } from "./RoomAssignmentPlayers";
@@ -381,15 +382,20 @@ function LobbyHostAssignmentStatus({ configure, assignment, onStartAnyway }: {
   assignment: LobbyAssignmentController;
   onStartAnyway: () => void;
 }): React.JSX.Element {
+  const status = <AssignmentRequestStatus
+    state={configure.assignmentPreview.requestState}
+    error={configure.error}
+    intent="start"
+    editable={configure.supportsEditable}
+  />;
   return <>
       {configure.supportsEditable ? <>
-        {configure.error ? <Text accessibilityRole="alert" color="$danger">{configure.error}</Text> : null}
+        {status}
         {configure.assignmentPreview.issue === "confirmation_required" ? <ShellActionButton label="Accept relaxed sharing" onPress={() => { void configure.startGame(true); }} /> : null}
       </> : assignment.plan.targetsByParticipantId ? <>
-        {assignment.assignmentMode !== ASSIGNMENT_MODE.playerPicked ? <AssignmentPreviewPanel preview={configure.assignmentPreview.preview} participants={assignment.participants} matches={assignment.pickableMatches} isBusy={configure.isBusy || configure.assignmentPreview.recoveryRequired} commitBusy={configure.isBusy}
+        {assignment.assignmentMode !== ASSIGNMENT_MODE.playerPicked ? <AssignmentPreviewPanel preview={configure.assignmentPreview.preview} participants={assignment.participants} matches={assignment.pickableMatches} isBusy={configure.isBusy || configure.assignmentPreview.recoveryRequired} commitBusy={configure.isBusy} status={status}
           onReview={() => { void configure.assignmentPreview.review(); }} actionLabel="Start with these assignments"
-          onCommit={accept => { void configure.assignmentPreview.commit(accept); }} /> : null}
-        {configure.error ? <Text accessibilityRole="alert" color="$danger">{configure.error}</Text> : null}
+          onCommit={accept => { void configure.assignmentPreview.commit(accept); }} /> : status}
       </> : <StartGameWarnings
         plan={assignment.plan}
         shortParticipants={assignment.shortParticipants}
