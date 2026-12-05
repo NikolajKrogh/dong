@@ -3,7 +3,7 @@ import { createBdd } from "playwright-bdd";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { HOST_ROOM_PARTICIPANT_ID, HOST_ROOM_SESSION_ID,
-  seedHostRoomAuthSession, waitForBrowserFlowReady } from "./browser-flow.helpers";
+  PERSISTED_STORE_KEY, seedHostRoomAuthSession, waitForBrowserFlowReady } from "./browser-flow.helpers";
 import { mockEditableAssignments, editableAssignmentState } from "./editable-assignment.helpers";
 
 const { Given, When, Then } = createBdd();
@@ -53,13 +53,16 @@ async function enterStartedGame(page: Page) {
 
 Given(/^a host is editing an automatic room with editable assignments(?: in (light|dark) mode)?$/, async ({ page, baseURL, $testInfo }, theme: string | null) => {
   $testInfo.setTimeout(90_000);
-  if (theme) {
+  const fixtureTheme = theme === "light" || theme === "dark" ? theme : undefined;
+  if (fixtureTheme) {
     await page.setViewportSize({ width: 320, height: 900 });
-    await page.addInitScript((themeName) => {
-      localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: themeName }, version: 0 }));
-    }, theme);
+    await page.addInitScript(({ key, themeName }) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify({ state: { theme: themeName }, version: 0 }));
+      }
+    }, { key: PERSISTED_STORE_KEY, themeName: fixtureTheme });
   }
-  await mockEditableAssignments(page, theme ? longMemberName : undefined);
+  await mockEditableAssignments(page, fixtureTheme ? longMemberName : undefined, fixtureTheme);
   await seedHostRoomAuthSession(page);
   await page.goto(baseURL!);
   await waitForBrowserFlowReady(page);
@@ -68,7 +71,12 @@ Given(/^a host is editing an automatic room with editable assignments(?: in (lig
   await page.waitForURL(/\/lobby\//);
   await page.getByRole("button", { name: /^Assign, step/ }).click();
   await expect(page.getByRole("button", { name: "Randomize Matches", exact: true })).toBeVisible();
+  if (fixtureTheme) await expect.poll(() => readFixtureTheme(page)).toBe(fixtureTheme);
 });
+
+function readFixtureTheme(page: Page): Promise<string | undefined> {
+  return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "{}").state?.theme, PERSISTED_STORE_KEY);
+}
 
 Then("generation and review are shown as one automatic workflow", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -147,7 +155,10 @@ Then("starting preserves the edited automatic selections", async ({ page }) => {
 When("the host starts and edits the running automatic game", async ({ page }) => {
   await page.getByTestId("lobby-start-game").click();
   await enterStartedGame(page);
+  const theme = await readFixtureTheme(page);
   await page.goto(new URL("/editGame", page.url()).toString());
+  await expect(page.getByText("Edit game", { exact: true })).toBeVisible();
+  await expect.poll(() => readFixtureTheme(page)).toBe(theme);
   await page.getByRole("button", { name: /^Assign, step/ }).click();
   const card = page.getByTestId(`lobby-assignment-player-${HOST_ROOM_PARTICIPANT_ID}`);
   await card.getByRole("button", { name: "Increase alice host's additional matches", exact: true }).click();
@@ -166,4 +177,70 @@ Then("saving preserves the edited running selections", async ({ page }) => {
   expect(committed.filter(a => a.participantId === HOST_ROOM_PARTICIPANT_ID)).toEqual(["three", "four"].map(matchId => ({ participantId: HOST_ROOM_PARTICIPANT_ID, matchId })));
   expect(generationCount).toBe(1);
   expect(snapshot.sessionId).toBe(HOST_ROOM_SESSION_ID);
+});
+
+async function rejectAfterRelease(page: Page, endpoint: string): Promise<() => void> {
+  let release = () => {};
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(endpoint, async (route) => {
+    await gate;
+    await route.fulfill({ status: 503, json: { code: "temporary_outage" } });
+  }, { times: 1 });
+  return release;
+}
+
+When("the host retries a delayed assignment preview", async ({ page, $testInfo }) => {
+  const release = await rejectAfterRelease(page, "**/functions/v1/room-assignment-preview");
+  const randomize = page.getByRole("button", { name: "Randomize Matches", exact: true });
+  const feedback = page.getByTestId("assignment-request-status");
+  try {
+    await randomize.focus();
+    await page.keyboard.press("Enter");
+    await expect(feedback).toHaveText("Generating assignments…");
+    await expect(feedback).toHaveAttribute("aria-live", "polite");
+    await expect(randomize).toBeDisabled();
+    await expect(feedback).toBeInViewport();
+    await page.screenshot({ path: $testInfo.outputPath("assignment-preview-pending.png") });
+  } finally {
+    release();
+  }
+  await expect(feedback).toHaveText("Could not prepare the assignments. Try again.");
+  await expect(randomize).toBeEnabled();
+  await randomize.focus();
+  await page.keyboard.press("Enter");
+  await expect(feedback).toHaveText("Assignments generated.");
+  await expect(page.getByTestId("lobby-start-game")).toBeEnabled();
+});
+
+Then("a delayed assignment save can be retried without losing the draft", async ({ page, $testInfo }) => {
+  const endpoint = "**/rest/v1/rpc/save_running_game_configuration_v2";
+  const release = await rejectAfterRelease(page, endpoint);
+  const save = page.getByTestId("EditGameSave");
+  const feedback = page.getByTestId("assignment-request-status");
+  const saveName = "Save changes";
+  const firstRequest = page.waitForRequest(endpoint);
+  try {
+    await save.focus();
+    await page.keyboard.press("Enter");
+    await expect(feedback).toHaveText("Saving assignments…");
+    await expect(save).toHaveAccessibleName(saveName);
+    await expect(save).toBeDisabled();
+    await expect(feedback).toBeInViewport();
+    await page.screenshot({ path: $testInfo.outputPath("assignment-save-pending.png") });
+  } finally {
+    release();
+  }
+  await expect(feedback).toHaveText("The assignment request could not be confirmed. Retry to recover the same request.");
+  await expect(save).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Increase alice host's additional matches", exact: true })).toBeDisabled();
+  await page.screenshot({ path: $testInfo.outputPath("assignment-save-retry.png") });
+  const retryRequest = page.waitForRequest(endpoint);
+  await save.focus();
+  await page.keyboard.press("Enter");
+  const [first, retry] = await Promise.all([firstRequest, retryRequest]);
+  expect(retry.postDataJSON()).toEqual(first.postDataJSON());
+  await enterStartedGame(page);
+  await expect(page.getByRole("status").filter({ hasText: "Assignments saved." })).toBeVisible();
+  expect(editableAssignmentState().committed.filter(a => a.participantId === HOST_ROOM_PARTICIPANT_ID))
+    .toEqual(["one", "four"].map(matchId => ({ participantId: HOST_ROOM_PARTICIPANT_ID, matchId })));
 });

@@ -20,6 +20,7 @@ interface ReviewedAssignmentsProps {
 interface AssignmentPreviewPanelProps extends Omit<ReviewedAssignmentsProps, "preview"> {
   preview: AssignmentPreview | null;
   onReview: () => void;
+  status?: React.ReactNode;
 }
 
 interface PairInspectionProps {
@@ -28,11 +29,12 @@ interface PairInspectionProps {
 }
 
 export function AssignmentPreviewPanel({
-  preview, participants, matches, isBusy, commitBusy, onReview, onCommit, actionLabel,
+  preview, participants, matches, isBusy, commitBusy, onReview, onCommit, actionLabel, status,
 }: AssignmentPreviewPanelProps): React.JSX.Element {
   return (
     <YStack gap="$2" testID="assignment-preview-panel">
-      <ShellActionButton variant="surface" label={isBusy ? "Preparing…" : "Preview assignments"} disabled={isBusy} onPress={onReview} />
+      <ShellActionButton variant="surface" label="Preview assignments" disabled={isBusy} onPress={onReview} />
+      {status}
       {preview ? (
         <ReviewedAssignments
           key={JSON.stringify(preview)}
