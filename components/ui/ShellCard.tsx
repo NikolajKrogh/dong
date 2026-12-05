@@ -20,6 +20,10 @@ const ShellCardFrame = styled(YStack, {
 
   variants: {
     elevated: {
+      false: {
+        ...(Platform.OS === "web" ? { boxShadow: "none" } : { shadowOpacity: 0 }),
+        elevation: 0,
+      },
       true: {
         ...(Platform.OS === "web" ? { boxShadow: "0px 1px 2px rgba(0,0,0,0.2)" } : { shadowOpacity: 0.2 }),
         elevation: 3,

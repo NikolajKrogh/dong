@@ -57,9 +57,6 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       flexDirection: "row",
       alignItems: "center",
       paddingVertical: 8,
-      paddingHorizontal: 9,
-      borderRadius: 12,
-      backgroundColor: colors.backgroundLight,
     },
     summaryIcon: { marginRight: 7 },
     summaryText: {
@@ -87,6 +84,11 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
     },
     matchSection: {
       marginBottom: 12,
+    },
+    matchPreview: {
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      paddingHorizontal: 0,
     },
     playerSection: {
       marginBottom: 11,
@@ -151,10 +153,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
     },
     topDrinkerChip: {
       maxWidth: "65%",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
-      backgroundColor: colors.backgroundLight,
+      paddingVertical: 5,
     },
     detailsLink: {
       flexDirection: "row",
@@ -315,7 +314,7 @@ function MatchPreview({
   return (
     <View style={styles.matchSection}>
       <Text style={styles.sectionHeader}>Match preview</Text>
-      <MatchCard match={match} isCommon={match.id === commonMatchId} compact />
+      <MatchCard match={match} isCommon={match.id === commonMatchId} compact style={styles.matchPreview} />
     </View>
   );
 }

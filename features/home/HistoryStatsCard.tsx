@@ -26,7 +26,7 @@ export const HistoryStatsCard: React.FC<HistoryStatsCardProps> = ({
   const accessibleName = `Game Stats, Games Played ${historyLength}${topDrinkerInfo ? `, Top Drinker ${topDrinkerInfo.name} (${topDrinkerInfo.drinks.toFixed(1)})` : ""}, Total Drinks ${totalDrinks.toFixed(1)}, view history`;
   const card = (
       <ShellCard
-        elevated
+        elevated={false}
         {...(Platform.OS !== "web" ? {
           accessibilityRole: "link" as const,
           accessibilityLabel: accessibleName,

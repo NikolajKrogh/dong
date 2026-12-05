@@ -34,7 +34,7 @@ export const CurrentGameCard: React.FC<CurrentGameCardProps> = ({
 }) => {
   return (
     <ShellCard
-      elevated
+      elevated={false}
       testID="home-current-game-card"
       style={{ marginTop: 16, marginBottom: 16 }}
     >

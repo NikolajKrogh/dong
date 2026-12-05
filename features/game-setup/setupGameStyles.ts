@@ -1699,8 +1699,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       borderRadius: 12,
       borderWidth: 1,
       borderColor: colors.border,
-      boxShadow: `0px 2px 4px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
-      ...androidElevationFallback(3),
       overflow: "hidden",
       position: "relative",
       marginHorizontal: 4,
@@ -1834,8 +1832,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       marginBottom: 6,
       marginRight: 6,
       overflow: "hidden",
-      boxShadow: `0px 1px 2px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
-      ...androidElevationFallback(2),
     },
 
     selectedCompactMatchItem: {
