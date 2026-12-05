@@ -2,7 +2,7 @@
  * @file Centralized color palette for the entire application.
  * This file consolidates colors from all style files to create a single source of truth.
  */
-export const colors = {
+const lightPalette = {
   // --- Primary ---
   primary: "#0068c4",
   primaryLight: "#e3f2fd",
@@ -40,6 +40,8 @@ export const colors = {
 
   // --- Status: Info ---
   info: "#17a2b8",
+  infoForeground: "#125b68",
+  warningForeground: "#704e00",
   infoLight: "#e0f7fa",
 
   // --- Backgrounds ---
@@ -58,7 +60,7 @@ export const colors = {
   textDisabled: "#adb5bd",
   textLight: "#fff",
   textPlaceholder: "#999",
-  textLink: "#0275d8",
+  textLink: "#0068c4",
 
   // --- Borders ---
   border: "#ddd",
@@ -91,6 +93,59 @@ export const colors = {
   white: "#fff",
   black: "#000",
 };
+
+function withSemanticRoles(palette: typeof lightPalette) {
+  return {
+    ...palette,
+    onAction: palette.textLight,
+    link: palette.textLink,
+    muted: palette.textMuted,
+    focus: palette.primaryFocus,
+    successForeground: palette.successDarkText,
+    successFill: palette.successLight,
+    dangerFill: palette.dangerLight,
+    warningFill: palette.warningLight,
+    infoFill: palette.infoLight,
+  };
+}
+
+export const colors = withSemanticRoles(lightPalette);
+
+export const darkColors = withSemanticRoles({
+  ...lightPalette,
+  textLink: "#58a6ff",
+  primaryFocus: "#58a6ff",
+  infoForeground: "#75d9e7",
+  warningForeground: "#f2cc60",
+  background: "#0e1116",
+  backgroundLight: "#12161c",
+  backgroundSubtle: "#161b22",
+  surface: "#1b222c",
+  darkSurface: "#0e1116",
+  textPrimary: "#e6edf3",
+  textSecondary: "#c9d1d9",
+  textMuted: "#8b949e",
+  textDisabled: "#6e7681",
+  border: "#2d333b",
+  borderLight: "#30363d",
+  borderLighter: "#343a42",
+  borderSubtle: "#2d333b",
+  primaryLight: "#0b2947",
+  primaryLighter: "#0a223a",
+  primaryDark: "#58a6ff",
+  primaryTransparentLight: "rgba(88, 166, 255, 0.12)",
+  successLight: "#12361c",
+  successDarkText: "#7ee787",
+  successOwedText: "#7ee787",
+  dangerOwedText: "#ff7b72",
+  liveIndicator: "#ff8a80",
+  dangerLight: "#3b1519",
+  dangerForeground: "#ff7582",
+  warningLight: "#3b2e0d",
+  infoLight: "#11343a",
+  toastBackground: "#0d1117",
+  playerItemOddBackground: "#151b23",
+});
 
 // Dummy default export to satisfy Expo Router if this file is treated as a route
 export default function StylePaletteRoute() {
