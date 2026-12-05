@@ -35,12 +35,14 @@ export const CancelGameModal: React.FC<CancelGameModalProps> = ({
           <Text style={styles.modalText}>{message}</Text>
           <View style={styles.modalButtons}>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[styles.modalButton, styles.buttonCancel]}
               onPress={onRequestClose}
             >
               <Text style={styles.textStyle}>No, Keep Game</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[styles.modalButton, styles.buttonConfirm]}
               onPress={onConfirm}
             >

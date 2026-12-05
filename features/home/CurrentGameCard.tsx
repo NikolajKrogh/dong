@@ -1,6 +1,7 @@
 import React from "react";
 import type { Href } from "expo-router";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
+import { Button } from "tamagui";
 
 import AppIcon from "../../components/ui/AppIcon";
 import { ShellActionButton, ShellCard } from "../../components/ui";
@@ -60,17 +61,42 @@ export const CurrentGameCard: React.FC<CurrentGameCardProps> = ({
         {...(continueHref ? { href: continueHref } : { onPress: onContinue })}
       />
 
-      <ShellActionButton
-        variant="danger"
-        label={cancelLabel}
+      <Button
+        unstyled
+        {...(Platform.OS === "web"
+          ? { "aria-label": cancelLabel }
+          : { accessibilityRole: "button", accessibilityLabel: cancelLabel })}
         testID="home-cancel-game"
         disabled={disabled}
-        icon={
-          <AppIcon name="close-circle-outline" size={22} color={colors.white} />
-        }
-        onPress={onCancel}
-        style={{ marginTop: 12 }}
-      />
+        onPress={disabled ? undefined : onCancel}
+        alignSelf="center"
+        justifyContent="center"
+        minHeight="$11"
+        minWidth="$11"
+        maxWidth="100%"
+        marginTop="$2"
+        paddingHorizontal="$3"
+        borderRadius="$3"
+        cursor={disabled ? "default" : "pointer"}
+        opacity={disabled ? 0.5 : 1}
+        hoverStyle={disabled ? undefined : { backgroundColor: "$dangerFill" }}
+        pressStyle={disabled ? undefined : { backgroundColor: "$dangerFill" }}
+        focusVisibleStyle={{
+          outlineColor: "$primaryFocus",
+          outlineStyle: "solid",
+          outlineWidth: 2,
+          outlineOffset: 3,
+        }}
+      >
+        <Button.Text
+          color="$dangerForeground"
+          fontSize={14}
+          fontWeight="600"
+          textAlign="center"
+        >
+          {cancelLabel}
+        </Button.Text>
+      </Button>
     </ShellCard>
   );
 };
