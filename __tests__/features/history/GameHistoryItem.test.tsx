@@ -86,7 +86,9 @@ describe("GameHistoryItem", () => {
   it("uses the shared link foreground for player chips and the details label", () => {
     const { renderer } = renderGame(makeGame());
     const text = renderer.root.findAllByType("Text" as React.ElementType);
-    const playerChip = text.find((node) => node.props.children === "Alice" && node.props.numberOfLines === 1);
+    const playerChip = text.find((node) =>
+      node.props.children === "Alice" && node.parent?.props.style.backgroundColor === "#e3f2fd",
+    );
     const detailsLabel = text.find((node) => node.props.children === "View details");
 
     expect(playerChip?.props.style.color).toBe("#58a6ff");
@@ -168,11 +170,10 @@ describe("GameHistoryItem", () => {
     expect(card.props.accessibilityLabel).toContain("Alexandria Longname Player One");
     expect(card.props.accessibilityLabel).toContain("Alpha United 2 to 1 Beta City");
     expect(card.props.accessibilityLabel).toContain("drinks each");
-    expect(
-      renderer.root
-        .findAllByType("Text" as React.ElementType)
-        .find((node) => node.props.children === "Alexandria Longname Player One")
-        ?.props.numberOfLines,
-    ).toBe(1);
+    const renderedNames = renderer.root
+      .findAllByType("Text" as React.ElementType)
+      .filter((node) => node.props.children === "Alexandria Longname Player One");
+    expect(renderedNames).toHaveLength(2);
+    for (const name of renderedNames) expect(name.props.numberOfLines).toBeUndefined();
   });
 });
