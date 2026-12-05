@@ -5,7 +5,7 @@
 
 import { isWideLayout as isWideViewport } from "../../../styles/responsive";
 import { teamLogoDetails } from "../../football-matches/teamLogoDetails";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import {
   Animated,
   Modal,
@@ -45,47 +45,32 @@ type PlayerValues = Omit<
 type LiveMatch = NonNullable<MatchQuickActionsModalProps["liveMatches"]>[number];
 type TrackedMatch = MatchQuickActionsModalProps["matches"][number];
 
-interface MatchTabContentProps {
-  activeTab: string;
+type StatisticsValues = Omit<React.ComponentProps<typeof StatisticsSection>, "styles">;
+
+interface MatchOverviewProps {
   scoreControls: ScoreControlValues;
   isApiControlledMatch: boolean;
   goalScorers: GoalScorerValues;
   players: PlayerValues;
-  statistics: {
-    homeStats: NonNullable<LiveMatch["homeTeamStatistics"]>;
-    awayStats: NonNullable<LiveMatch["awayTeamStatistics"]>;
-  } | null;
   styles: ReturnType<typeof createStyles>;
 }
 
-const MatchTabContent = ({
-  activeTab,
+const MatchOverview = ({
   scoreControls,
   isApiControlledMatch,
   goalScorers,
   players,
-  statistics,
   styles,
-}: MatchTabContentProps) => {
-  if (activeTab === "overview") {
-    return (
-      <>
-        <ScoreControls {...scoreControls} styles={styles} />
-        {isApiControlledMatch ? (
-          <GoalScorersSection {...goalScorers} styles={styles} />
-        ) : null}
-        <View style={styles.divider} />
-        <PlayersSection {...players} styles={styles} />
-      </>
-    );
-  }
-
-  if (activeTab === "statistics" && statistics) {
-    return <StatisticsSection {...statistics} styles={styles} />;
-  }
-
-  return null;
-};
+}: MatchOverviewProps) => (
+  <>
+    <ScoreControls {...scoreControls} styles={styles} />
+    {isApiControlledMatch ? (
+      <GoalScorersSection {...goalScorers} styles={styles} />
+    ) : null}
+    <View style={styles.divider} />
+    <PlayersSection {...players} styles={styles} />
+  </>
+);
 
 const getPlayerColumnCount = (screenWidth: number) => {
   if (isWideViewport(screenWidth)) return 3;
@@ -151,11 +136,6 @@ const isCommonMatchSelection = (
   commonMatchId: string,
 ) => Boolean(match && match.id === commonMatchId);
 
-const shouldShowStatisticsTab = (
-  isApiControlledMatch: boolean,
-  liveMatchData: LiveMatch | undefined,
-) => Boolean(isApiControlledMatch && (liveMatchData?.homeTeamStatistics || liveMatchData?.awayTeamStatistics));
-
 const unavailableStatistics = {
   shotAttempts: null,
   shotsOnGoal: null,
@@ -169,7 +149,7 @@ const unavailableStatistics = {
 const getMatchStatistics = (
   isApiControlledMatch: boolean,
   liveMatchData: LiveMatch | undefined,
-): MatchTabContentProps["statistics"] => {
+): StatisticsValues | null => {
   if (
     !isApiControlledMatch ||
     !liveMatchData || (!liveMatchData.homeTeamStatistics && !liveMatchData.awayTeamStatistics)
@@ -226,12 +206,11 @@ interface MatchQuickActionsModalViewProps {
   homeTeamDetails?: SavedMatchTeam;
   awayTeamDetails?: SavedMatchTeam;
   isCommonMatch: boolean;
-  showStatisticsTab: boolean;
   scoreControls: ScoreControlValues | null;
   isApiControlledMatch: boolean;
   goalScorers: GoalScorerValues;
   players: PlayerValues;
-  statistics: MatchTabContentProps["statistics"];
+  statistics: StatisticsValues | null;
   animations: QuickActionAnimations;
   styles: ReturnType<typeof createStyles>;
 }
@@ -243,7 +222,6 @@ const MatchQuickActionsModalView = ({
   homeTeamDetails,
   awayTeamDetails,
   isCommonMatch,
-  showStatisticsTab,
   scoreControls,
   isApiControlledMatch,
   goalScorers,
@@ -252,7 +230,6 @@ const MatchQuickActionsModalView = ({
   animations,
   styles,
 }: MatchQuickActionsModalViewProps) => {
-  const [activeTab, setActiveTab] = useState("overview");
   if (!match || !isVisible || !scoreControls) return null;
 
   return (
@@ -308,20 +285,17 @@ const MatchQuickActionsModalView = ({
 
                 <View style={styles.divider} />
                 <ModalTabBar
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  showStatisticsTab={showStatisticsTab}
-                  styles={styles}
-                />
-                <View style={styles.divider} />
-
-                <MatchTabContent
-                  activeTab={activeTab}
-                  scoreControls={scoreControls}
-                  isApiControlledMatch={isApiControlledMatch}
-                  goalScorers={goalScorers}
-                  players={players}
-                  statistics={statistics}
+                  key={match.id}
+                  overview={
+                    <MatchOverview
+                      scoreControls={scoreControls}
+                      isApiControlledMatch={isApiControlledMatch}
+                      goalScorers={goalScorers}
+                      players={players}
+                      styles={styles}
+                    />
+                  }
+                  statistics={statistics ? <StatisticsSection {...statistics} styles={styles} /> : null}
                   styles={styles}
                 />
 
@@ -439,10 +413,6 @@ const MatchQuickActionsModal: React.FC<MatchQuickActionsModalProps> = ({
     [affectedPlayers, playerColumnCount],
   );
 
-  const showStatisticsTab = shouldShowStatisticsTab(
-    isApiControlledMatch,
-    liveMatchData,
-  );
   const statistics = getMatchStatistics(isApiControlledMatch, liveMatchData);
   const scoreControls = getScoreControlValues(
     match,
@@ -462,7 +432,6 @@ const MatchQuickActionsModal: React.FC<MatchQuickActionsModalProps> = ({
       homeTeamDetails={homeTeamDetails}
       awayTeamDetails={awayTeamDetails}
       isCommonMatch={isCommonMatch}
-      showStatisticsTab={showStatisticsTab}
       scoreControls={scoreControls}
       isApiControlledMatch={isApiControlledMatch}
       goalScorers={{ homeTeamScorers, awayTeamScorers, availability: liveMatchData?.goalsAvailability, hasMoreGoals: liveMatchData?.hasMoreGoals }}
