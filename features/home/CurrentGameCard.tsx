@@ -57,8 +57,7 @@ export const CurrentGameCard: React.FC<CurrentGameCardProps> = ({
         label="Continue Game"
         testID="home-continue-game"
         icon={<AppIcon name="play" size={22} color={colors.white} />}
-        href={continueHref}
-        onPress={continueHref ? undefined : onContinue}
+        {...(continueHref ? { href: continueHref } : { onPress: onContinue })}
       />
 
       <ShellActionButton

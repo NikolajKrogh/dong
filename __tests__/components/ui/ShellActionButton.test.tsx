@@ -19,7 +19,7 @@ it('maps accessibility props to ARIA on web and preserves native props on Androi
     for (const platform of ['web', 'android'] as const) {
       Platform.OS = platform;
       let tree!: TestRenderer.ReactTestRenderer;
-      act(() => { tree = TestRenderer.create(<ShellActionButton label="Menu" accessibilityLabel="Friends menu" accessibilityState={{ expanded: true, selected: false }} />); });
+      act(() => { tree = TestRenderer.create(<ShellActionButton label="Menu" onPress={jest.fn()} accessibilityLabel="Friends menu" accessibilityState={{ expanded: true, selected: false }} />); });
       const props = tree.root.findByType('button-frame' as React.ElementType).props;
       if (platform === 'web') {
         expect(props['aria-label']).toBe('Friends menu');
@@ -52,14 +52,24 @@ it('uses real web commands and destinations and cannot activate disabled actions
     expect(command.props.role).toBe('button');
     act(() => command.props.onPress());
     expect(onPress).toHaveBeenCalledTimes(1);
-    act(() => tree.update(<ShellActionButton label="Friends" accessibilityRole="tab" accessibilityState={{ selected: true }} />));
+    act(() => tree.update(<ShellActionButton label="Friends" onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: true }} />));
     expect(tree.root.findByType('button-frame' as React.ElementType).props).toMatchObject({ role: 'tab', 'aria-selected': true });
     act(() => tree.update(<ShellActionButton href="/history" label="History" />));
-    expect(tree.root.findByType('button-frame' as React.ElementType).props).toMatchObject({ href: '/history' });
-    act(() => tree.update(<ShellActionButton href="/history" label="History" disabled onPress={onPress} />));
-    expect(tree.root.findByType('button-frame' as React.ElementType).props).toMatchObject({ disabled: true, 'aria-disabled': true });
-    expect(tree.root.findByType('button-frame' as React.ElementType).props.onPress).toBeUndefined();
-    expect(tree.root.findByType('button-frame' as React.ElementType).props.href).toBeUndefined();
+    const link = tree.root.findByType('button-frame' as React.ElementType);
+    expect(link.props).toMatchObject({ href: '/history', role: 'link' });
+    expect(link.props.render.type).toBe('a');
+    expect(link.props.render.props.href).toBe('/history');
+    act(() => tree.update(<ShellActionButton href="/history" icon={<React.Fragment />} accessibilityLabel="History" accessibilityState={{ disabled: true }} />));
+    const disabledLink = tree.root.findByType('button-frame' as React.ElementType);
+    expect(disabledLink.props).toMatchObject({ role: 'link', disabled: true, 'aria-disabled': true, 'aria-label': 'History' });
+    expect(disabledLink.props.onPress).toBeUndefined();
+    expect(disabledLink.props.href).toBeUndefined();
+    expect(disabledLink.props.render.type).toBe('a');
+    expect(disabledLink.props.render.props.href).toBeUndefined();
+    act(() => tree.update(<ShellActionButton label="Save" disabled onPress={onPress} />));
+    const disabledCommand = tree.root.findByType('button-frame' as React.ElementType);
+    expect(disabledCommand.props.onPress).toBeUndefined();
+    expect(disabledCommand.props.render.props.disabled).toBe(true);
     act(() => tree.unmount());
   } finally { Platform.OS = original; }
 });

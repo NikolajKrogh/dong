@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, type Href } from "expo-router";
-import { Platform, type Role } from "react-native";
+import { Platform } from "react-native";
 import { GetProps, Text, XStack, styled } from "tamagui";
 
 const ShellActionButtonFrame = styled(XStack, {
@@ -8,8 +8,8 @@ const ShellActionButtonFrame = styled(XStack, {
   justifyContent: "center",
   gap: "$2",
   width: "100%",
-  minWidth: 44,
-  minHeight: 44,
+  minWidth: "$11",
+  minHeight: "$11",
   borderWidth: 0,
   cursor: "pointer",
   focusVisibleStyle: {
@@ -94,6 +94,7 @@ const ShellActionButtonFrame = styled(XStack, {
 
 const ShellActionButtonLabel = styled(Text, {
   color: "$textLight",
+  fontFamily: "$body",
   fontSize: 16,
   fontWeight: "600",
   flexShrink: 1,
@@ -109,12 +110,29 @@ const ShellActionButtonLabel = styled(Text, {
   } as const,
 });
 
-type ShellActionButtonProps = GetProps<typeof ShellActionButtonFrame> & {
-  label?: string;
-  icon?: React.ReactNode;
-  onPress?: () => void;
-  href?: Href;
+type FrameProps = Omit<GetProps<typeof ShellActionButtonFrame>,
+  "accessibilityLabel" | "accessibilityRole" | "aria-label" | "asChild" |
+  "children" | "href" | "onPress" | "render" | "role" | "tag" | "type">;
+
+type Action = {
+  onPress: () => void;
+  href?: never;
+  role?: "button" | "tab";
+  accessibilityRole?: "button" | "tab";
 };
+
+type Destination = {
+  href: Href;
+  onPress?: never;
+  role?: "link";
+  accessibilityRole?: "link";
+};
+
+type Content =
+  | { label: string; icon?: React.ReactNode; accessibilityLabel?: string }
+  | { label?: never; icon: React.ReactElement; accessibilityLabel: string };
+
+type ShellActionButtonProps = FrameProps & Content & (Action | Destination);
 
 export function ShellActionButton({
   label,
@@ -125,21 +143,29 @@ export function ShellActionButton({
   accessibilityLabel,
   accessibilityState,
   accessibilityRole,
+  role,
   ...props
 }: ShellActionButtonProps) {
   const disabled = Boolean(props.disabled || accessibilityState?.disabled);
   const isWeb = Platform.OS === "web";
+  const isLink = href !== undefined;
   const linkHref = disabled ? undefined : href;
   const accessibilityProps = getAccessibilityProps({
-    role: props.role, accessibilityRole, accessibilityLabel, accessibilityState,
-  }, disabled, Boolean(linkHref));
+    role, accessibilityRole, accessibilityLabel, accessibilityState,
+  }, disabled, isLink);
   const controlLabel = accessibilityLabel ?? label;
+  let webElement: React.ReactElement | undefined;
+  if (isWeb) {
+    webElement = isLink
+      ? <a href={linkHref === undefined ? undefined : Link.resolveHref(linkHref)} aria-label={controlLabel} style={{ textDecoration: "none" }} />
+      : <button type="button" aria-label={controlLabel} disabled={disabled} />;
+  }
   const button = (
     <ShellActionButtonFrame
       {...props}
       variant={variant}
-      {...(isWeb ? { render: linkHref ? <a href={Link.resolveHref(linkHref)} aria-label={controlLabel} style={{ textDecoration: "none" }} /> : <button type="button" aria-label={controlLabel} /> } : {})}
-      {...(isWeb && !linkHref ? { type: "button" as const } : {})}
+      render={webElement}
+      {...(isWeb && !isLink ? { type: "button" as const } : {})}
       {...accessibilityProps}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
@@ -147,7 +173,7 @@ export function ShellActionButton({
       <ShellActionContent icon={icon} label={label} variant={variant} />
     </ShellActionButtonFrame>
   );
-  return linkHref ? <Link href={linkHref} asChild>{button}</Link> : button;
+  return linkHref === undefined ? button : <Link href={linkHref} asChild>{button}</Link>;
 }
 
 function getAccessibilityProps(
@@ -159,7 +185,7 @@ function getAccessibilityProps(
   const defaultRole = isLink ? "link" : "button";
   if (Platform.OS === "web") {
     return {
-      role: role ?? (accessibilityRole as Role | undefined) ?? defaultRole,
+      role: role ?? accessibilityRole ?? defaultRole,
       "aria-label": accessibilityLabel,
       "aria-disabled": disabled,
       "aria-expanded": accessibilityState?.expanded,
@@ -169,6 +195,7 @@ function getAccessibilityProps(
     };
   }
   return {
+    role,
     accessibilityLabel,
     accessibilityRole: accessibilityRole ?? defaultRole,
     accessibilityState: disabled ? { ...accessibilityState, disabled: true } : accessibilityState,
@@ -180,7 +207,7 @@ function ShellActionContent({ icon, label, variant }: Pick<ShellActionButtonProp
   return <>
       {icon ? <XStack aria-hidden={isWeb ? true : undefined} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{icon}</XStack> : null}
       {label ? (
-        <ShellActionButtonLabel fontFamily={isWeb ? "$body" : undefined} surfaceText={variant === "surface"} textAction={variant === "text"}>
+        <ShellActionButtonLabel surfaceText={variant === "surface"} textAction={variant === "text"}>
           {label}
         </ShellActionButtonLabel>
       ) : null}
