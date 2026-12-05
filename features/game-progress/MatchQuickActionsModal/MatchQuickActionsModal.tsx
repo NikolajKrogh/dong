@@ -3,6 +3,7 @@
  * @description Modal for quick match actions and stat visualizations (progress bars, possession circle) for a selected match.
  */
 
+import { isWideLayout as isWideViewport } from "../../../styles/responsive";
 import { teamLogoDetails } from "../../football-matches/teamLogoDetails";
 import React, { useMemo, useState } from "react";
 import {
@@ -87,7 +88,7 @@ const MatchTabContent = ({
 };
 
 const getPlayerColumnCount = (screenWidth: number) => {
-  if (screenWidth >= 1024) return 3;
+  if (isWideViewport(screenWidth)) return 3;
   if (screenWidth >= 720) return 2;
   return 1;
 };
@@ -182,7 +183,7 @@ const getMatchStatistics = (
 };
 
 const getModalWidth = (screenWidth: number) =>
-  Math.min(screenWidth - 32, screenWidth >= 1024 ? 960 : 420);
+  Math.min(screenWidth - 32, isWideViewport(screenWidth) ? 960 : 420);
 
 type QuickActionAnimations = ReturnType<typeof useMatchQuickActionsAnimations>;
 
@@ -361,7 +362,7 @@ const MatchQuickActionsModal: React.FC<MatchQuickActionsModalProps> = ({
 }) => {
   const colors = useThemed();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const isWideLayout = screenWidth >= 1024;
+  const isWideLayout = isWideViewport(screenWidth);
   const playerColumnCount = getPlayerColumnCount(screenWidth);
 
   const modalWidth = getModalWidth(screenWidth);

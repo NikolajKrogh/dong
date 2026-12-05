@@ -1,3 +1,4 @@
+import { pageMaxWidth } from "../../styles/responsive";
 import React, { useCallback, useMemo } from "react";
 import {
   ActivityIndicator,
@@ -134,7 +135,7 @@ function HistoryEmptyScreen({
       <ShellScreen
         padded={false}
         centerContent={layout.shellWideLayout}
-        contentMaxWidth={layout.shellWideLayout ? 1120 : undefined}
+        contentMaxWidth={layout.shellWideLayout ? pageMaxWidth.workspace : undefined}
         contentProps={centeredContentProps}
       >
         <HistoryHeader title="History" onBack={actions.onBack} showSortButton={false} sortDirection="desc" onOpenSortModal={noop} />
@@ -173,7 +174,7 @@ function HistoryPage({
       <ShellScreen
         padded={false}
         centerContent={layout.shellWideLayout}
-        contentMaxWidth={layout.shellWideLayout ? 1120 : undefined}
+        contentMaxWidth={layout.shellWideLayout ? pageMaxWidth.workspace : undefined}
         contentProps={centeredContentProps}
       >
         <HistoryHeader

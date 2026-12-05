@@ -1,3 +1,4 @@
+import { pageMaxWidth } from "../../styles/responsive";
 import React, { useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Modal, Platform, ScrollView } from "react-native";
@@ -169,7 +170,7 @@ export function GuestRoomScreen(): React.JSX.Element {
   }
 
   return (
-    <ShellScreen padded={false} centerContent contentMaxWidth={960}>
+    <ShellScreen padded={false} centerContent contentMaxWidth={pageMaxWidth.standard}>
       <SafeAreaView style={{ flex: 1 }}>
         <YStack flex={1} paddingHorizontal="$4">
           <GuestRoomHeader

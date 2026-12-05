@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { ShellActionButton, ShellScreen } from "../../components/ui";
 import { ScreenReaderHeading } from "../../components/ui/ScreenReaderHeading";
 import { useGameStore } from "../../store/gameStore";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { SuccessorChooserModal } from "../rooms/SuccessorChooserModal";
 import { useGuestRoomSession } from "../rooms/useGuestRoomSession";
 import { useRoomExit } from "../rooms/useRoomExit";
@@ -105,7 +105,7 @@ const GameProgressScreen = () => {
       <ShellScreen
         padded={false}
         centerContent={wideLayout}
-        contentMaxWidth={wideLayout ? 1280 : undefined}
+        contentMaxWidth={wideLayout ? pageMaxWidth.gameBoard : undefined}
       >
         <View style={styles.container}>
           <ScreenReaderHeading>Game in progress</ScreenReaderHeading>

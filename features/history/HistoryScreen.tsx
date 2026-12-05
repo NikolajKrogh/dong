@@ -16,7 +16,7 @@ import { backToRememberedDetailList, hasDetailListParent, rememberDetailListPare
 import { historyParams, parseHistoryState, sameViewParams, withViewParams, type HistoryRouteState, type RouteParams } from "../../platform/navigation/routeState";
 import { useNavigationReady } from "../../platform/navigation/useNavigationReady";
 import { useGameStoreHydration } from "../../store/useGameStoreHydration";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { useColors } from "../../styles/theme";
 import { useFriends, type Person } from "../friends";
 import { calculateLifetimePlayerStats } from "./historyCalculations";
@@ -70,7 +70,7 @@ const HistoryContent = ({ route, params, ...historyState }: HistoryContentProps)
   }, [friends]);
   const { width, fontScale } = useWindowDimensions();
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
-  const availableWidth = Math.min(measuredWidth ?? width, width, 1120);
+  const availableWidth = Math.min(measuredWidth ?? width, width, pageMaxWidth.workspace);
   const wideLayout = isWideLayout(availableWidth);
   const shellWideLayout = isWideLayout(width);
   const columns = wideLayout && fontScale < 1.5 ? 2 : 1;

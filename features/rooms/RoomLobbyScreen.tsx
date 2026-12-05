@@ -26,7 +26,7 @@ import { Text, YStack } from "tamagui";
 
 import { ShellActionButton, ShellScreen } from "../../components/ui";
 import { useGameStore } from "../../store/gameStore";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import type { BatchRoomMatchResult } from "../../types/room";
 import { buildAccountAuthRoute, useAccountAuth } from "../account";
 import { ParticipantList } from "./ParticipantList";
@@ -299,7 +299,7 @@ const RoomLobbyContent = ({ sessionId, participantId }: { sessionId: string; par
     <ShellScreen
       padded={!isPreStart}
       centerContent={isPreStart && wideLayout}
-      contentMaxWidth={isPreStart && wideLayout ? 1120 : undefined}
+      contentMaxWidth={isPreStart && wideLayout ? pageMaxWidth.workspace : undefined}
     >
       <SafeAreaView style={{ flex: 1 }}>
         {lobby.error && (

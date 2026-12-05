@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React, { ReactElement, ReactNode, useMemo, useState } from "react";
 import {
   LayoutChangeEvent,
@@ -50,7 +51,7 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
   const [containerWidth, setContainerWidth] = useState(0);
   const tabs = ["matches", "players"];
   const activeIndex = Math.max(tabs.indexOf(activeTab), 0);

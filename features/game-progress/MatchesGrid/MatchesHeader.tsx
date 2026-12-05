@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../../styles/responsive";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import {
@@ -35,7 +36,7 @@ const MatchesHeader: React.FC<MatchesHeaderProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
 
   return (
     <>

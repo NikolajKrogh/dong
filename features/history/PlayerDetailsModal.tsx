@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import {
@@ -36,7 +37,7 @@ const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
 }) => {
   const colors = useColors();
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
   const styles = useMemo(
     () => createHistoryStyles(colors, { screenWidth: width, isWideLayout }),
     [colors, isWideLayout, width],

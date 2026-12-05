@@ -15,7 +15,7 @@ import { RoomIdentityPanel } from "./RoomIdentityPanel";
 import { AssignmentPreviewPanel } from "./AssignmentPreviewPanel";
 import { useActiveGameRoomSync } from "./useActiveGameRoomSync";
 import { useRunningGameDraft } from "./useRunningGameDraft";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { useColors } from "../../styles/theme";
 import type { RoomSnapshot } from "../../types/room";
 import { roomSnapshotHasAssignmentTargets } from "./roomSnapshotAdapter";
@@ -33,7 +33,7 @@ export default function EditGameScreen(): React.JSX.Element {
   }
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <ShellScreen padded={false} centerContent={isWideLayout(width)} contentMaxWidth={isWideLayout(width) ? 1120 : undefined}>
+      <ShellScreen padded={false} centerContent={isWideLayout(width)} contentMaxWidth={isWideLayout(width) ? pageMaxWidth.workspace : undefined}>
         {ready && game.snapshot ? (
           <RunningGameEditor key={`${game.snapshot.sessionId}:${revision}`}
             snapshot={game.snapshot as RoomSnapshot} canEdit={game.isEditable}

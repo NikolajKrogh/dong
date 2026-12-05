@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React, { useEffect, useMemo } from "react";
 import {
   FlatList,
@@ -236,7 +237,7 @@ const PlayersList: React.FC<PlayersListProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
 
   /**
    * FlatList item renderer for PlayerCard.

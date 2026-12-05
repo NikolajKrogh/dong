@@ -2,6 +2,7 @@
  * @file HistoryHeader.tsx
  * @description Header component for the history view that contains sorting controls.
  */
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import { View, TouchableOpacity, Text, useWindowDimensions } from "react-native";
 import AppIcon from "../../components/ui/AppIcon";
@@ -40,7 +41,7 @@ const HistoryHeader: React.FC<HistoryHeaderProps> = ({
 }) => {
   const colors = useColors();
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
   const styles = React.useMemo(
     () => createHistoryStyles(colors, { screenWidth: width, isWideLayout }),
     [colors, isWideLayout, width],

@@ -2,6 +2,7 @@
  * @file SortHistoryModal.tsx
  * @description Modal component for sorting history items by various criteria such as date, player count, drinks, etc.
  */
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import {
   Modal,
@@ -59,7 +60,7 @@ const SortHistoryModal: React.FC<SortHistoryModalProps> = ({
 }) => {
   const colors = useColors();
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
   const styles = React.useMemo(
     () =>
       StyleSheet.create({

@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import {
   View,
@@ -38,7 +39,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
 }) => {
   const colors = useColors();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const isWideLayout = screenWidth >= 1024;
+  const isWideLayout = isWideViewport(screenWidth);
   const modalStyles = React.useMemo(
     () => createStyles(colors, screenWidth, screenHeight, isWideLayout),
     [colors, isWideLayout, screenHeight, screenWidth],
