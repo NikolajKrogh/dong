@@ -99,14 +99,8 @@ export function createHistoryStyles(
       marginBottom: spacing[1],
     },
     tabsContainer: {
-      flexDirection: "row",
-      backgroundColor: colors.surface,
-      paddingVertical: 4,
       marginHorizontal: 16,
       marginVertical: 12,
-      borderRadius: 12,
-      boxShadow: `0px 1px 2px ${hexWithAlpha(colors.black, 0.1)}`,
-      ...androidElevationFallback(2),
     },
     tabsContainerWide: {
       maxWidth: 1120,
@@ -128,35 +122,6 @@ export function createHistoryStyles(
       alignItems: "center",
       flexShrink: 0,
       padding: spacing[2],
-    },
-
-    // --- Tabs ---
-    tab: {
-      flex: 1,
-      minHeight: 48,
-      paddingVertical: 10,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    activeTab: {
-      backgroundColor: colors.primaryLight,
-      borderRadius: 8,
-    },
-    iconRow: {
-      // Container for icon + text in tab
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    tabText: {
-      ...baseText,
-      fontSize: 15,
-      color: colors.textMuted,
-      marginLeft: 6,
-    },
-    activeTabText: {
-      color: colors.primaryDark,
-      fontWeight: "500",
     },
 
     // --- Cards ---

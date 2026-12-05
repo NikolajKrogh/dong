@@ -1306,66 +1306,6 @@ export function createGameProgressStyles(colors: Colors) {
       maxWidth: 680,
       alignSelf: "center",
     },
-    tabBar: {
-      flexDirection: "row",
-      backgroundColor: colors.backgroundLight,
-      borderRadius: 18,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
-      padding: 6,
-      boxShadow: `0px 1px 4px ${hexWithAlpha(colors.textPrimary, 0.08)}`,
-      ...androidElevationFallback(2),
-    },
-    tabBarWide: {
-      // `stretch`, not `center`. Centering here sets the cross-axis size to the
-      // bar's own content, so the row stopped filling its container and the
-      // flex:1 buttons halved to ~167px on a wide viewport. The bar is already
-      // centered by tabBarContainerWide's alignSelf + maxWidth; this one only
-      // ever needed to fill what that container gives it.
-      alignSelf: "stretch",
-    },
-    tabButton: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 14,
-      minHeight: 48,
-      paddingHorizontal: 18,
-      paddingVertical: 12,
-      backgroundColor: colors.surface,
-    },
-    tabButtonWide: {
-      minHeight: 56,
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-    },
-    activeTabButton: {
-      backgroundColor: colors.primaryLight,
-    },
-    tabButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textMuted,
-      marginLeft: 8,
-    },
-    activeTabButtonText: {
-      color: colors.primaryDark,
-      fontWeight: "700",
-    },
-    tabBadge: {
-      minWidth: 26,
-      backgroundColor: colors.surface,
-      borderRadius: 13,
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      marginLeft: 8,
-      alignItems: "center",
-    },
-    tabBadgeText: {
-      fontSize: 12,
-      color: colors.textMuted,
-    },
   });
 }
 

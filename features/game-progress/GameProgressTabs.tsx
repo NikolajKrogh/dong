@@ -4,7 +4,6 @@ import {
   LayoutChangeEvent,
   RefreshControlProps,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -12,7 +11,19 @@ import {
 import { createGameProgressStyles } from "./gameProgressStyles";
 import { useColors } from "../../styles/theme";
 import { PlatformSwipeTabs } from "../../platform";
+import { Text as TamaguiText, XStack, styled } from "tamagui";
+import { SegmentLabel, SegmentTrack, TouchableSegment } from "../../components/ui/SegmentedControl";
 import AppIcon, { AppIconName } from "../../components/ui/AppIcon";
+
+const CountBadge = styled(XStack, {
+  minWidth: "$6",
+  paddingHorizontal: "$1.5",
+  paddingVertical: "$0.5",
+  borderRadius: "$9",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "$surface",
+});
 
 /**
  * Props for the GameProgressTabs component.
@@ -92,37 +103,37 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
           isWideLayout && styles.tabBarContainerWide,
         ]}
       >
-        <View style={[styles.tabBar, isWideLayout && styles.tabBarWide]}>
-          {tabs.map((tab) => (
-            <TouchableOpacity
-              testID="GameProgressTabButton"
-              key={tab}
-              style={[
-                styles.tabButton,
-                isWideLayout && styles.tabButtonWide,
-                activeTab === tab && styles.activeTabButton,
-              ]}
-              onPress={() => handleTabChange(tab)}
-            >
-              <AppIcon
-                name={getTabIcon(tab)}
-                size={20}
-                color={activeTab === tab ? colors.primary : colors.textMuted}
-              />
-              <Text
-                style={[
-                  styles.tabButtonText,
-                  activeTab === tab && styles.activeTabButtonText,
-                ]}
+        <SegmentTrack>
+          {tabs.map((tab) => {
+            const selected = activeTab === tab;
+            return (
+              <TouchableSegment
+                testID="GameProgressTabButton"
+                key={tab}
+                active={selected}
+                onActivate={() => handleTabChange(tab)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </Text>
-              <View style={styles.tabBadge}>
-                <Text style={styles.tabBadgeText}>{getTabCount(tab)}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+                <AppIcon
+                  name={getTabIcon(tab)}
+                  size={18}
+                  color={selected ? colors.primaryDark : colors.textMuted}
+                />
+                <SegmentLabel active={selected}>
+                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                </SegmentLabel>
+                <CountBadge>
+                  <TamaguiText
+                    color={selected ? "$primaryDark" : "$colorMuted"}
+                    fontSize={12}
+                    fontWeight="600"
+                  >
+                    {getTabCount(tab)}
+                  </TamaguiText>
+                </CountBadge>
+              </TouchableSegment>
+            );
+          })}
+        </SegmentTrack>
       </View>
 
       <View style={styles.tabNavContentContainer}>

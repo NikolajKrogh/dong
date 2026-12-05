@@ -5,13 +5,13 @@ import {
   FlatList,
   Platform,
   Text,
-  TouchableOpacity,
   View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useHistory } from ".";
 import { ShellActionButton, ShellScreen } from "../../components/ui";
 import AppIcon from "../../components/ui/AppIcon";
+import { SegmentLabel, SegmentTrack, TouchableSegment } from "../../components/ui/SegmentedControl";
 import { TaskOverlay } from "../../platform/navigation/taskNavigation";
 import { useColors } from "../../styles/theme";
 import { useFriends, type Person } from "../friends";
@@ -265,7 +265,12 @@ function HistoryTabBar({
   onSwitchTab: (index: number) => void;
 }) {
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="History views" style={[styles.tabsContainer, wideLayout && styles.tabsContainerWide]}>
+    <SegmentTrack
+      {...(Platform.OS === "web"
+        ? { role: "tablist" as const, "aria-label": "History views" }
+        : { accessibilityRole: "tablist" as const, accessibilityLabel: "History views" })}
+      style={[styles.tabsContainer, wideLayout && styles.tabsContainerWide]}
+    >
       {TABS.map((tabName, index) => (
         <HistoryTabButton
           key={tabName}
@@ -273,12 +278,11 @@ function HistoryTabBar({
           label={tabName}
           icon={TAB_ICONS[index]}
           selected={activeTabIndex === index}
-          styles={styles}
-          color={activeTabIndex === index ? colors.primary : colors.textMuted}
+          color={activeTabIndex === index ? colors.primaryDark : colors.textMuted}
           onSwitchTab={onSwitchTab}
         />
       ))}
-    </View>
+    </SegmentTrack>
   );
 }
 
@@ -287,7 +291,6 @@ function HistoryTabButton({
   label,
   icon,
   selected,
-  styles,
   color,
   onSwitchTab,
 }: {
@@ -295,26 +298,23 @@ function HistoryTabButton({
   label: string;
   icon: typeof TAB_ICONS[number];
   selected: boolean;
-  styles: HistoryStyles;
   color: string;
   onSwitchTab: (index: number) => void;
 }) {
   const handlePress = useCallback(() => onSwitchTab(index), [index, onSwitchTab]);
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
   return (
-    <TouchableOpacity
+    <TouchableSegment
       testID={`HistoryTab-${label}`}
       accessibilityRole="tab"
       accessibilityState={accessibilityState}
       {...(Platform.OS === "web" ? { "aria-selected": selected } : {})}
-      style={[styles.tab, selected && styles.activeTab]}
-      onPress={handlePress}
+      active={selected}
+      onActivate={handlePress}
     >
-      <View style={styles.iconRow}>
-        <AppIcon name={icon} size={18} color={color} />
-        <Text style={[styles.tabText, selected && styles.activeTabText]}>{label}</Text>
-      </View>
-    </TouchableOpacity>
+      <AppIcon name={icon} size={18} color={color} />
+      <SegmentLabel active={selected}>{label}</SegmentLabel>
+    </TouchableSegment>
   );
 }
 

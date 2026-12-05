@@ -97,11 +97,7 @@ jest.mock("tamagui", () => {
       ReactLocal.createElement(RN.View, { onPress, testID }, children),
     YStack: ({ children, onPress, testID }: any) =>
       ReactLocal.createElement(RN.View, { testID }, children),
-    styled: (_Comp: any, _styles: any) => {
-      const Wrapped = ({ children, onPress, testID }: any) =>
-        ReactLocal.createElement(RN.View, { onPress, testID }, children);
-      return Wrapped;
-    },
+    styled: (Component: React.ElementType) => Component,
   };
 });
 

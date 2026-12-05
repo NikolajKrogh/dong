@@ -81,6 +81,16 @@ jest.mock("react-native", () => ({
   useWindowDimensions: () => mockUseWindowDimensions(),
 }));
 
+jest.mock("../../../components/ui/SegmentedControl", () => {
+  const { Text, TouchableOpacity, View } = require("react-native");
+  return {
+    SegmentLabel: Text,
+    SegmentTrack: View,
+    TouchableSegment: ({ onActivate, ...props }: { onActivate: () => void }) =>
+      require("react").createElement(TouchableOpacity, { ...props, onPress: onActivate }),
+  };
+});
+
 jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -312,8 +322,10 @@ describe("HistoryScreen responsive layout", () => {
   it("passes the same history to player and overall statistics", () => {
     const renderer = renderHistoryScreen();
     const pressText = (label: string) => {
-      const text = renderer.root.findAllByType(Text).find((node) => node.props.children === label)!;
-      TestRenderer.act(() => text.parent!.parent!.props.onPress());
+      const tab = renderer.root.findAllByType(TouchableOpacity).find(
+        (node) => node.props.testID === `HistoryTab-${label}`,
+      )!;
+      TestRenderer.act(() => tab.props.onPress());
       const destination = mockPush.mock.lastCall![0];
       for (const key of Object.keys(mockRouteParams)) delete mockRouteParams[key];
       Object.assign(mockRouteParams, destination.params);
@@ -494,7 +506,7 @@ it('keeps Stats accessible when personal history is empty',() => {
   mockHistoryStore.history=[];
   try {
     const renderer=renderHistoryScreen();
-    TestRenderer.act(() => renderer.root.findByProps({testID:'HistoryTab-Stats'}).props.onPress());
+    TestRenderer.act(() => renderer.root.findAllByType(TouchableOpacity).find(node => node.props.testID === "HistoryTab-Stats")!.props.onPress());
     Object.assign(mockRouteParams, mockPush.mock.lastCall![0].params);
     rerenderHistoryScreen(renderer);
     expect(renderer.root.findByProps({testID:'OverallStats'}).props.history).toEqual([]);
@@ -507,7 +519,7 @@ describe('History route state', () => {
  beforeEach(()=>{jest.clearAllMocks();for(const key of Object.keys(mockRouteParams))delete mockRouteParams[key];Object.assign(mockCloudState,{accountId:'account-a',loading:false,error:null});});
  it('keeps the mounted Games list intact while requesting a new Players route', () => {
   const tree=renderHistoryScreen();
-  TestRenderer.act(()=>tree.root.findByProps({testID:'HistoryTab-Players'}).props.onPress());
+  TestRenderer.act(()=>tree.root.findAllByType(TouchableOpacity).find(node => node.props.testID === "HistoryTab-Players")!.props.onPress());
   expect(mockPush).toHaveBeenCalledWith({pathname:'/history',params:{tab:'players'}});
   expect(tree.root.findByProps({testID:'HistoryTab-Games'}).props.accessibilityState.selected).toBe(true);
   expect(tree.root.findAllByProps({testID:'PlayerStatsList'})).toHaveLength(0);
