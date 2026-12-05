@@ -19,6 +19,7 @@ jest.mock("../../../styles/theme", () => ({
   useColors: () => ({
     backgroundLight: "#f8f9fa",
     borderSubtle: "#e9ecef",
+    link: "#58a6ff",
     primary: "#0275d8",
     primaryLight: "#e3f2fd",
     surface: "#ffffff",
@@ -82,6 +83,16 @@ const getRenderedText = (renderer: TestRenderer.ReactTestRenderer): string =>
     .join(" ");
 
 describe("GameHistoryItem", () => {
+  it("uses the shared link foreground for player chips and the details label", () => {
+    const { renderer } = renderGame(makeGame());
+    const text = renderer.root.findAllByType("Text" as React.ElementType);
+    const playerChip = text.find((node) => node.props.children === "Alice" && node.props.numberOfLines === 1);
+    const detailsLabel = text.find((node) => node.props.children === "View details");
+
+    expect(playerChip?.props.style.color).toBe("#58a6ff");
+    expect(detailsLabel?.props.style.color).toBe("#58a6ff");
+  });
+
   it("labels a provisional departure result", () => {
     const { renderer } = renderGame(makeGame({ isEarlyLeaveResult: true }));
     expect(getRenderedText(renderer)).toContain("Left early");

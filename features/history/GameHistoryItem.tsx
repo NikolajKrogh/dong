@@ -107,7 +107,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       backgroundColor: colors.primaryLight,
     },
     playerChipText: {
-      color: colors.primary,
+      color: colors.link,
       fontSize: 13,
       fontWeight: "700",
     },
@@ -165,7 +165,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       borderTopColor: colors.borderSubtle,
     },
     detailsLinkText: {
-      color: colors.primary,
+      color: colors.link,
       fontSize: 13,
       fontWeight: "700",
     },
@@ -229,7 +229,7 @@ const GameHistoryItem = React.memo(function GameHistoryItem({
       />
       <PlayerChips game={game} styles={styles} />
       <TopDrinkerSummary game={game} topDrinkers={topDrinkers} styles={styles} colors={colors} />
-      <DetailsLink matchCount={game.matches.length} styles={styles} color={colors.primary} />
+      <DetailsLink matchCount={game.matches.length} styles={styles} color={colors.link} />
     </TouchableOpacity>
   );
 });
