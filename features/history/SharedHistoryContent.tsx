@@ -104,7 +104,7 @@ function SharedHistoryStatus({ view }: { view: SharedHistoryView }): React.React
       ) : null}
       {view.error ? (
         <YStack gap="$3">
-          <Text color="$danger" accessibilityRole="alert">{view.error}</Text>
+          <Text color="$dangerForeground" accessibilityRole="alert">{view.error}</Text>
           <ShellActionButton role="button" label="Retry" onPress={() => { void view.refresh(); }} />
         </YStack>
       ) : null}
