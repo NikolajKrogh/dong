@@ -39,13 +39,12 @@ interface PlayerPickPanelProps {
 }
 
 function getPickInstruction(cap: number, pickedCount: number): string {
-  if (!(cap > 0)) return "You get the common match only. No picks needed.";
-  if (pickedCount >= cap) return "All matches chosen. Tap one to change your selection.";
+  if (!(cap > 0)) return "No additional picks needed.";
+  if (pickedCount >= cap) return "All additional matches chosen. Select a pick to change it.";
 
   const remaining = cap - pickedCount;
   const matchLabel = remaining === 1 ? "match" : "matches";
-  if (pickedCount === 0) return `Choose ${remaining} ${matchLabel}.`;
-  return `Choose ${remaining} more ${matchLabel}.`;
+  return `${remaining} additional ${matchLabel} left to choose.`;
 }
 
 /**
@@ -148,7 +147,12 @@ export function PlayerPickPanel({
       testID={`${testID}-release-all`} disabled={isBusy} onPress={handleClearPicks} />
   ) : null;
   const content = <YStack gap="$2">
-    {!onSetCount ? <Text color="$colorMuted" fontSize={13}>{getPickInstruction(cap, localPicks.length)}</Text> : clearAction}
+    {!onSetCount ? (
+      <XStack gap="$2" alignItems="center">
+        <Text color="$colorMuted" fontSize={13} flex={1}>{getPickInstruction(cap, localPicks.length)}</Text>
+        {showSaveFeedback ? clearAction : null}
+      </XStack>
+    ) : clearAction}
     <SelectableMatchList density="compact" matches={matches} selectedMatchIds={localPicks}
       onToggleMatch={handleToggle} testIDPrefix={`${testID}-option`} disabledMatchIds={disabledMatchIds}
       keepDisabledMatchesReadable={showSaveFeedback && isBusy}
@@ -163,7 +167,7 @@ export function PlayerPickPanel({
     {onSetCount ? <AssignmentPlayerCard {...cardProps} target={cap} defaultCount={defaultCount}
       usesDefault={usesDefault} onSetCount={onSetCount} disabled={isBusy}
       >{content}</AssignmentPlayerCard> :
-      <MatchSelectionCard {...cardProps} headerAction={clearAction}
+      <MatchSelectionCard {...cardProps} additionalMatches headerAction={showSaveFeedback ? undefined : clearAction}
         renderBadge={showSaveFeedback ? badge => (
           <XStack gap="$2" flexWrap="wrap" alignItems="center">
             {badge}

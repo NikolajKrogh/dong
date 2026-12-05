@@ -7,6 +7,7 @@ import { HOST_ROOM_PARTICIPANT_ID, HOST_ROOM_SESSION_ID,
 import { mockEditableAssignments, editableAssignmentState } from "./editable-assignment.helpers";
 
 const { Given, When, Then } = createBdd();
+const longMemberName = "Morgan with a deliberately long display name";
 
 When("the host selects their own picks", async ({ page }) => {
   await page.getByRole("button", { name: "Players pick", exact: true }).click();
@@ -53,11 +54,12 @@ async function enterStartedGame(page: Page) {
 Given(/^a host is editing an automatic room with editable assignments(?: in (light|dark) mode)?$/, async ({ page, baseURL, $testInfo }, theme: string | null) => {
   $testInfo.setTimeout(90_000);
   if (theme) {
+    await page.setViewportSize({ width: 320, height: 900 });
     await page.addInitScript((themeName) => {
       localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: themeName }, version: 0 }));
     }, theme);
   }
-  await mockEditableAssignments(page);
+  await mockEditableAssignments(page, theme ? longMemberName : undefined);
   await seedHostRoomAuthSession(page);
   await page.goto(baseURL!);
   await waitForBrowserFlowReady(page);
@@ -76,11 +78,22 @@ Then("generation and review are shown as one automatic workflow", async ({ page 
   await expect(review).toBeVisible();
   expect((await generate.boundingBox())!.y).toBeLessThan((await review.boundingBox())!.y);
   await expect(page.getByRole("heading", { name: "Manual Assignment" })).toHaveCount(0);
+  const players = page.getByTestId("lobby-assignment-players");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
+  await expect(players.getByText("Common match counts separately.", { exact: true })).toBeVisible();
+  const memberCard = players.getByTestId("lobby-assignment-player-editable-member");
+  await expect(memberCard.getByRole("button", { name: `${longMemberName}, 0 of 2 additional matches` })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 When("the host adjusts a collapsed player's count and restores the default", async ({ page }) => {
   const card = page.getByTestId(`lobby-assignment-player-${HOST_ROOM_PARTICIPANT_ID}`);
-  await card.getByRole("button", { name: "Increase alice host's additional matches", exact: true }).click();
+  const increase = card.getByRole("button", { name: "Increase alice host's additional matches", exact: true });
+  const bounds = await increase.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  await increase.focus();
+  await page.keyboard.press("Enter");
   await expect(card.getByTestId(`lobby-allocation-status-${HOST_ROOM_PARTICIPANT_ID}`)).toHaveText("0/3");
   await expect(card.getByRole("checkbox")).toHaveCount(0);
   await card.getByRole("button", { name: "Use default count for Alice Host", exact: true }).click();
@@ -95,6 +108,7 @@ When("the host randomizes and edits the full match pool in both views", async ({
   await expect(page.getByRole("button", { name: "Randomize Again", exact: true })).toBeEnabled();
   const card = page.getByTestId(`lobby-assignment-player-${HOST_ROOM_PARTICIPANT_ID}`);
   await expect(card.getByTestId(`lobby-allocation-status-${HOST_ROOM_PARTICIPANT_ID}`)).toHaveText("2/2");
+  await expect(card.getByRole("status", { name: "2 of 2 additional matches, 2 selected" })).toBeVisible();
   await card.getByRole("button", { expanded: false }).first().click();
   await expect(card.getByRole("checkbox")).toHaveCount(4);
   const otherPlayer = page.getByTestId("lobby-assignment-player-editable-member");

@@ -3,6 +3,8 @@ import React from "react";
 import { Platform, type StyleProp, type ViewStyle } from "react-native";
 import { Button, Text, XStack, YStack, useTheme } from "tamagui";
 import { ShellCard } from "../../components/ui/ShellCard";
+import { AssignmentMatchCount } from "./AssignmentMatchCount";
+import { getAdditionalMatchCountLabel } from "./assignmentCountCopy";
 
 interface MatchSelectionCardProps {
   title: string;
@@ -12,6 +14,7 @@ interface MatchSelectionCardProps {
   onToggleCollapsed?: () => void;
   badgeLabel?: string;
   statusLabel?: string;
+  additionalMatches?: boolean;
   summary?: string;
   compact?: boolean;
   flat?: boolean;
@@ -26,7 +29,7 @@ interface MatchSelectionCardProps {
 
 /** Shared disclosure and count badge; callers own selections and expansion. */
 export function MatchSelectionCard({ title, selectedCount, totalCount, collapsed, onToggleCollapsed,
-  children, headerAction, renderBadge, style, testID, badgeTestID, badgeLabel, statusLabel, summary,
+  children, headerAction, renderBadge, style, testID, badgeTestID, badgeLabel, statusLabel, additionalMatches, summary,
   compact = false, flat = false, appearance = "default" }: MatchSelectionCardProps): React.JSX.Element {
   const theme = useTheme();
   const isAssignmentPanel = !flat && appearance === "player";
@@ -44,6 +47,7 @@ export function MatchSelectionCard({ title, selectedCount, totalCount, collapsed
       onToggleCollapsed={onToggleCollapsed}
       badgeLabel={badgeLabel}
       statusLabel={statusLabel}
+      additionalMatches={additionalMatches}
       badgeTestID={badgeTestID}
       headerAction={headerAction}
       renderBadge={renderBadge}
@@ -67,19 +71,21 @@ function getCardLayout(flat: boolean, compact: boolean) {
 
 type MatchSelectionCardHeaderProps = Pick<MatchSelectionCardProps,
   "title" | "selectedCount" | "totalCount" | "collapsed" | "onToggleCollapsed" | "badgeLabel" | "statusLabel" |
-  "badgeTestID" | "headerAction" | "renderBadge" | "flat"> & {
+  "badgeTestID" | "headerAction" | "renderBadge" | "flat" | "additionalMatches"> & {
     isAssignmentPanel: boolean;
     theme: ReturnType<typeof useTheme>;
   };
 
 function MatchSelectionCardHeader({ title, selectedCount, totalCount, collapsed, onToggleCollapsed, badgeLabel,
-  statusLabel, badgeTestID, headerAction, renderBadge, flat = false, isAssignmentPanel, theme }: MatchSelectionCardHeaderProps): React.JSX.Element {
-  const badge = <MatchSelectionBadge badgeLabel={badgeLabel} badgeTestID={badgeTestID} statusLabel={statusLabel}
-    selectedCount={selectedCount} totalCount={totalCount} />;
+  statusLabel, badgeTestID, headerAction, renderBadge, flat = false, additionalMatches, isAssignmentPanel, theme }: MatchSelectionCardHeaderProps): React.JSX.Element {
+  const badge = additionalMatches && !badgeLabel
+    ? <AssignmentMatchCount selected={selectedCount} target={totalCount} status={statusLabel} testID={badgeTestID} />
+    : <MatchSelectionBadge badgeLabel={badgeLabel} badgeTestID={badgeTestID} statusLabel={statusLabel}
+        selectedCount={selectedCount} totalCount={totalCount} />;
   return <XStack gap="$2" alignItems="center" justifyContent="space-between"
       marginBottom={flat ? 0 : "$2"} {...(isAssignmentPanel ? assignmentHeaderStyle : {})}>
       <MatchSelectionHeaderButton title={title} selectedCount={selectedCount} totalCount={totalCount}
-        collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} flat={flat} theme={theme}
+        collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} flat={flat} theme={theme} additionalMatches={additionalMatches}
         badge={renderBadge ? null : badge} />
       {renderBadge?.(badge)}
       {headerAction}
@@ -113,16 +119,20 @@ function getCountBadgeAccessibilityProps(statusLabel?: string) {
 }
 
 type MatchSelectionHeaderButtonProps = Pick<MatchSelectionCardProps,
-  "title" | "selectedCount" | "totalCount" | "collapsed" | "onToggleCollapsed" | "flat"> & {
+  "title" | "selectedCount" | "totalCount" | "collapsed" | "onToggleCollapsed" | "flat" | "additionalMatches"> & {
     theme: ReturnType<typeof useTheme>;
     badge: React.ReactNode;
   };
 
-function MatchSelectionHeaderButton({ title, selectedCount, totalCount, collapsed, onToggleCollapsed, flat, theme, badge }: MatchSelectionHeaderButtonProps): React.JSX.Element {
+function MatchSelectionHeaderButton({ title, selectedCount, totalCount, collapsed, onToggleCollapsed, flat, theme, badge, additionalMatches }: MatchSelectionHeaderButtonProps): React.JSX.Element {
   const headerIcon = onToggleCollapsed ? collapsed ? "chevron-forward" : "chevron-down" : "person-outline";
+  const countLabel = additionalMatches
+    ? getAdditionalMatchCountLabel(selectedCount, totalCount)
+    : `${selectedCount} of ${totalCount} matches`;
   return <Button unstyled flex={1} minWidth={0} flexDirection="row" alignItems="center" justifyContent="space-between"
+    minHeight={additionalMatches && onToggleCollapsed ? 44 : undefined}
     padding={0} borderWidth={0} backgroundColor="transparent" cursor={onToggleCollapsed ? "pointer" : "default"}
-    {...getHeaderAccessibilityProps(title, selectedCount, totalCount, collapsed, onToggleCollapsed)}
+    {...getHeaderAccessibilityProps(`${title}, ${countLabel}`, collapsed, onToggleCollapsed)}
     disabled={!onToggleCollapsed} onPress={onToggleCollapsed} pressStyle={{ opacity: 0.7 }}
     focusVisibleStyle={{ outlineWidth: 2, outlineColor: "$primaryFocus", outlineStyle: "solid", outlineOffset: 3 }}>
     <XStack flex={1} minWidth={0} marginRight="$2" alignItems="center">
@@ -133,8 +143,7 @@ function MatchSelectionHeaderButton({ title, selectedCount, totalCount, collapse
   </Button>;
 }
 
-function getHeaderAccessibilityProps(title: string, selectedCount: number, totalCount: number, collapsed: boolean, onToggleCollapsed?: () => void) {
-  const label = `${title}, ${selectedCount} of ${totalCount} matches`;
+function getHeaderAccessibilityProps(label: string, collapsed: boolean, onToggleCollapsed?: () => void) {
   return Platform.OS === "web"
     ? { "aria-expanded": onToggleCollapsed ? !collapsed : undefined, "aria-label": label }
     : {

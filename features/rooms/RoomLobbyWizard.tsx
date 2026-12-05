@@ -414,7 +414,6 @@ function MemberAssignmentContent({
       <Text testID="lobby-assignment-mode-readonly" color="$colorMuted" fontSize={13}>
         Assignment mode: {ASSIGNMENT_MODE_LABELS[assignment.assignmentMode]}
       </Text>
-      <Text color="$colorMuted" fontSize={13}>Everyone gets the common match.</Text>
       <LobbyAssignmentPlayers assignment={assignment} pickPanel={pickPanel} />
     </>
   );

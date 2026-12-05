@@ -236,7 +236,11 @@ describe("AssignmentSection progress badge", () => {
     });
 
     const statuses = renderer.root.findAllByType("Text" as never).map(node => node.props.accessibilityLabel);
-    expect(statuses).toEqual(expect.arrayContaining(["1 too many", "1 left"]));
+    expect(statuses).toEqual(expect.arrayContaining([
+      expect.stringContaining("additional"),
+      expect.stringMatching(/additional match(?:es)?, 1 too many$/),
+      expect.stringMatching(/additional match(?:es)?, 1 left$/),
+    ]));
   });
 });
 
