@@ -26,6 +26,7 @@ import {
 } from "./browser-flow.helpers";
 
 const { Given, When, Then } = createBdd();
+const failedGuestCrest = "https://crests.example.test/guest-broken.png";
 
 Given(/^a guest layout fixture at (\d+) pixels in "(light|dark)" theme(?: with (\d+) additional matches per player)?$/, async ({ page }, width: string, theme: string, target: string | null) => {
   await page.setViewportSize({ width: Number(width), height: 900 });
@@ -33,13 +34,18 @@ Given(/^a guest layout fixture at (\d+) pixels in "(light|dark)" theme(?: with (
     localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: chosenTheme }, version: 0 }));
   }, theme);
   const fixture = createGuestRoomHostFixture();
+  await page.route(failedGuestCrest, (route) => route.abort());
   await mockGuestRoomRpcServices(page, createGuestRoomHostFixture({
     assignmentMode: "player_picked", matchesPerPlayer: target === null ? 4 : Number(target),
     participants: fixture.participants.map((participant) => ({ ...participant,
       displayName: `${participant.displayName} with a deliberately long display name` })),
     matches: [...fixture.matches, ...Array.from({ length: 12 }, (_, i) => ({
       ...fixture.matches[0], id: `layout-${i}`, sourceMatchId: `layout-${i}`,
-      homeTeamName: "Wolverhampton Wanderers", awayTeamName: "Brighton & Hove Albion",
+      homeTeamName: i === 0 ? "Club Atlético Independiente" : "Wolverhampton Wanderers",
+      awayTeamName: i === 0 ? "San Lorenzo de Almagro" : "Brighton & Hove Albion",
+      ...(i === 0 ? { homeTeamDetails: {
+        name: "Club Atlético Independiente", shortName: null, sourceTeamId: null, logoUrl: failedGuestCrest,
+      } } : {}),
     }))],
   }));
 });
@@ -53,7 +59,21 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await expect(page.getByRole("heading", { name: "Common match" })).toBeVisible();
   await expect(page.getByRole("tabpanel", { name: "Matches" }).getByText("Arsenal vs Chelsea", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Additional matches, 0 of 4 additional matches" })).toBeVisible();
-  await page.getByTestId("guest-player-pick-panel-option-layout-0").click();
+  const fallbackPick = page.getByTestId("guest-player-pick-panel-option-layout-0");
+  await expect(fallbackPick).toHaveAccessibleName("Club Atlético Independiente versus San Lorenzo de Almagro");
+  await expect(fallbackPick.getByText("Club Atlético Independiente", { exact: true })).toBeVisible();
+  await expect(fallbackPick.getByText("San Lorenzo de Almagro", { exact: true })).toBeVisible();
+  await expect(fallbackPick.getByTestId("team-crest-fallback")).toHaveText(["CA", "SL"]);
+  const bundledPick = page.getByTestId("guest-player-pick-panel-option-layout-1");
+  await expect.poll(() => bundledPick.locator("img").evaluateAll((images: HTMLImageElement[]) =>
+    images.filter(image => image.naturalWidth > 0).length,
+  )).toBe(2);
+  for (const crest of await fallbackPick.getByTestId("team-crest").or(bundledPick.getByTestId("team-crest")).all()) {
+    const bounds = await crest.boundingBox();
+    expect(bounds?.width).toBe(30);
+    expect(bounds?.height).toBe(30);
+  }
+  await fallbackPick.click();
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
   await expect(page.getByRole("status", { name: "1 of 4 additional matches", exact: true })).toBeVisible();
   await expect(page.getByText("3 additional matches left to choose.", { exact: true })).toBeVisible();
@@ -163,12 +183,18 @@ Then(/^a delayed guest pick stays readable until it (succeeds|fails)$/, async ({
     await expect(count).toHaveText(succeeds ? "1/4" : "2/4");
     await expect(pending).toHaveAttribute("aria-busy", "true");
     await expect(unrelated).not.toHaveAttribute("aria-busy", "true");
-    for (const card of [pending, unrelated]) {
+    const pendingTeams = succeeds
+      ? ["Club Atlético Independiente", "San Lorenzo de Almagro"]
+      : ["Wolverhampton Wanderers", "Brighton & Hove Albion"];
+    for (const [card, [home, away]] of [
+      [pending, pendingTeams],
+      [unrelated, ["Wolverhampton Wanderers", "Brighton & Hove Albion"]],
+    ] as const) {
       await expect(card).toBeDisabled();
       await expect(card).toHaveCSS("opacity", "1");
-      await expect(card).toHaveAccessibleName("Wolverhampton Wanderers versus Brighton & Hove Albion");
-      await expect(card.getByText("Wolverhampton Wanderers")).toBeVisible();
-      await expect(card.getByText("Brighton & Hove Albion")).toBeVisible();
+      await expect(card).toHaveAccessibleName(`${home} versus ${away}`);
+      await expect(card.getByText(home, { exact: true })).toBeVisible();
+      await expect(card.getByText(away, { exact: true })).toBeVisible();
     }
     await expect(panel.getByRole("button", { name: "Clear picks" })).toBeDisabled();
     expect(Math.abs((await count.boundingBox())!.y - (await saving.boundingBox())!.y)).toBeLessThan(16);

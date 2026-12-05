@@ -120,7 +120,10 @@ When("the host randomizes and edits the full match pool in both views", async ({
   await card.getByRole("checkbox", { name: "Cardiff City versus Burnley", exact: true }).click();
   await expect(page.getByTestId("lobby-start-game")).toBeEnabled();
   await page.getByRole("button", { name: "Switch to match grid", exact: true }).click();
-  await expect(card.getByRole("checkbox", { name: "Cagliari versus Lecce", exact: true })).toBeChecked();
+  const gridPick = card.getByRole("checkbox", { name: "Cagliari versus Lecce", exact: true });
+  await expect(gridPick).toBeChecked();
+  await expect(gridPick.getByText("Cagliari", { exact: true })).toBeVisible();
+  await expect(gridPick.getByText("Lecce", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Switch to match list", exact: true }).click();
   await expect(otherPlayer.getByRole("button", { expanded: true }).first()).toBeVisible();
   await expect(card.getByRole("checkbox", { name: "Cardiff City versus Burnley", exact: true })).not.toBeChecked();

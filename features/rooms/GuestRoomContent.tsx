@@ -34,6 +34,9 @@ function GuestMatches({ session, onSetPicks, isBusy, showPickProgress }: GuestMa
         homeTeam: match.homeTeamName,
         awayTeam: match.awayTeamName,
         startTime: match.kickoffAt ?? undefined,
+        catalogSnapshot: match.catalogSnapshot ?? undefined,
+        homeTeamDetails: match.homeTeamDetails,
+        awayTeamDetails: match.awayTeamDetails,
       })),
     [snapshot.matches, snapshot.commonMatchId],
   );

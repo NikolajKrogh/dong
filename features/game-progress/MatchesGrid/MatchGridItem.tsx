@@ -4,7 +4,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../../../components/ui/AppIcon";
 import { useColors } from "../../../styles/theme";
 import { formatMatchScore, getMatchPresentation } from "../../football-matches/matchPresentation";
-import { TeamBadge } from "../../football-matches/TeamBadge";
+import { TeamCrest } from "../../football-matches/TeamBadge";
 import { createGameProgressStyles } from "../gameProgressStyles";
 import { MatchItemProps } from "./types";
 
@@ -94,12 +94,10 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
       <View style={styles.teamsContainer}>
         <View style={styles.gridCrestRow}>
           <View style={styles.teamLogoContainer}>
-            <TeamBadge
-              accessible={false}
+            <TeamCrest
               teamName={match.homeTeam}
               team={homeTeam}
-              style={styles.teamLogo}
-              resizeMode="contain"
+              size={32}
             />
           </View>
 
@@ -110,12 +108,10 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
           </View>
 
           <View style={styles.teamLogoContainer}>
-            <TeamBadge
-              accessible={false}
+            <TeamCrest
               teamName={match.awayTeam}
               team={awayTeam}
-              style={styles.teamLogo}
-              resizeMode="contain"
+              size={32}
             />
           </View>
         </View>

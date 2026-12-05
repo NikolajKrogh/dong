@@ -3,7 +3,7 @@ import type { ImageSourcePropType } from "react-native";
 import type { SavedMatchTeam } from "../../types/footballMatch";
 import { getHardcodedTeamLogoOnly, getTeamLogo } from "./teamLogos";
 
-const DEFAULT_LOGO = require("../../assets/images/teams/default.png");
+export const DEFAULT_TEAM_LOGO = require("../../assets/images/teams/default.png");
 
 /** Resolve bundled and provider logos before consulting legacy local storage. */
 export function useTeamLogo(teamName: string, team?: SavedMatchTeam): ImageSourcePropType {
@@ -27,5 +27,5 @@ export function useTeamLogo(teamName: string, team?: SavedMatchTeam): ImageSourc
 
   if (hardcodedLogo) return hardcodedLogo;
   if (remoteUrl) return { uri: remoteUrl };
-  return cached && cached.name === legacyName ? { uri: cached.uri } : DEFAULT_LOGO;
+  return cached && cached.name === legacyName ? { uri: cached.uri } : DEFAULT_TEAM_LOGO;
 }

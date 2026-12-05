@@ -626,11 +626,6 @@ export function createGameProgressStyles(colors: Colors) {
     teamColumn: {
       alignItems: "center",
     },
-    teamLogo: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-    } as ImageStyle,
 
     // ============ Stats Row Styles ============
     statsRow: {
@@ -1196,10 +1191,6 @@ export function createGameProgressStyles(colors: Colors) {
       color: colors.textLight,
       fontSize: 10,
       fontWeight: "600",
-    },
-    matchList_LogoImage: {
-      width: 45,
-      height: 45,
     },
     matchList_HomeLogoWrapper: {
       width: 40,

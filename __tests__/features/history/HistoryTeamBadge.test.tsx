@@ -13,6 +13,9 @@ jest.mock("react-native", () => ({
   },
   Text: "Text",
   View: "View",
+  StyleSheet: {
+    create: (styles: object) => styles,
+  },
 }));
 
 jest.mock("../../../features/football-matches/teamLogos", () => ({
@@ -44,9 +47,7 @@ describe("HistoryTeamBadge", () => {
     );
 
     expect(JSON.stringify(renderer.toJSON())).toContain("MU");
-    expect(renderer.root.findByType("View" as React.ElementType).props.style).toEqual(
-      expect.objectContaining({ width: 34, height: 34 }),
-    );
+    expect(renderer.root.findByProps({ testID: "team-crest" }).props.style).toContainEqual({ width: 34, height: 34 });
   });
 
   it("replaces a failed cached logo with initials in the same badge size", async () => {
@@ -61,12 +62,27 @@ describe("HistoryTeamBadge", () => {
       await Promise.resolve();
     });
 
-    const badgeView = renderer.root.findByType("View" as React.ElementType);
+    const badgeView = renderer.root.findByProps({ testID: "team-crest" });
     const badgeStyle = badgeView.props.style;
     const image = renderer.root.findByType("Image" as React.ElementType);
     TestRenderer.act(() => image.props.onError());
 
     expect(JSON.stringify(renderer.toJSON())).toContain("MU");
-    expect(renderer.root.findByType("View" as React.ElementType).props.style).toEqual(badgeStyle);
+    expect(renderer.root.findByProps({ testID: "team-crest" }).props.style).toEqual(badgeStyle);
+  });
+
+  it("tries a new provider crest after the previous URL failed", () => {
+    const HistoryTeamBadge = require("../../../features/history/HistoryTeamBadge").default;
+    const renderBadge = (logoUrl: string) => React.createElement(HistoryTeamBadge, {
+      teamName: "Club Atlético Independiente",
+      team: { name: "Club Atlético Independiente", shortName: null, sourceTeamId: null, logoUrl },
+    });
+    const renderer = actCreate(renderBadge("https://example.test/failed.png"));
+    TestRenderer.act(() => renderer.root.findByType("Image" as React.ElementType).props.onError());
+    expect(renderer.root.findByProps({ testID: "team-crest-fallback" })).toBeDefined();
+    TestRenderer.act(() => renderer.update(renderBadge("https://example.test/replacement.png")));
+    expect(renderer.root.findByType("Image" as React.ElementType).props.source).toEqual({
+      uri: "https://example.test/replacement.png",
+    });
   });
 });

@@ -13,7 +13,7 @@ const { Given, When, Then } = createBdd();
 
 const longHome = "Club Atlético Independiente";
 const longAway = "Wolverhampton Wanderers";
-const longScheduled = "Brighton & Hove Albion";
+const longScheduled = "San Lorenzo de Almagro";
 const brokenCrest = "https://crests.example.test/broken.png";
 
 Given("a {string} match grid with long club names and missing crests", async ({ page }, theme: string) => {
@@ -41,20 +41,30 @@ Given("a {string} match grid with long club names and missing crests", async ({ 
     homeTeam: { name: longScheduled, shortName: null, sourceTeamId: null },
     awayTeam: { name: "Arsenal", shortName: null, sourceTeamId: null },
   };
+  const matches = [scored, scheduled].map((snapshot, index) => ({
+    id: `m${index + 1}`,
+    homeTeam: snapshot.homeTeam.name,
+    awayTeam: snapshot.awayTeam.name,
+    homeGoals: snapshot.homeScore ?? 0,
+    awayGoals: snapshot.awayScore ?? 0,
+    sourceProvider: "espn",
+    catalogSnapshot: snapshot,
+  }));
   const state = {
     ...persisted,
     state: {
       ...persisted.state,
       theme,
-      matches: [scored, scheduled].map((snapshot, index) => ({
-        id: `m${index + 1}`,
-        homeTeam: snapshot.homeTeam.name,
-        awayTeam: snapshot.awayTeam.name,
-        homeGoals: snapshot.homeScore ?? 0,
-        awayGoals: snapshot.awayScore ?? 0,
-        sourceProvider: "espn",
-        catalogSnapshot: snapshot,
-      })),
+      matches,
+      history: [{
+        id: "crest-history",
+        date: "2026-01-01T19:00:00.000Z",
+        players: [{ id: "p1", name: "Alice", drinksTaken: 0 }],
+        matches,
+        commonMatchId: "m1",
+        playerAssignments: { p1: ["m1", "m2"] },
+        matchesPerPlayer: 1,
+      }],
     },
   };
   await page.route(brokenCrest, (route) => route.abort());
@@ -63,9 +73,16 @@ Given("a {string} match grid with long club names and missing crests", async ({ 
     { key: PERSISTED_STORE_KEY, data: state },
   );
   await page.goto("/gameProgress");
-  if (page.viewportSize()!.width < 1024) {
-    await page.getByRole("button", { name: "Switch to match grid" }).click();
+  if (page.viewportSize()!.width >= 1024) {
+    await page.getByRole("button", { name: "Switch to match list" }).click();
   }
+  const scoredCard = page.getByTestId("GameProgressMatchCard-m1");
+  const scheduledCard = page.getByTestId("GameProgressMatchCard-m2");
+  await expect(scoredCard.getByText("Independiente", { exact: true })).toBeVisible();
+  await expect(scheduledCard.getByText(longScheduled, { exact: true })).toBeVisible();
+  await expect(scoredCard.getByRole("img", { name: longHome })).toBeVisible();
+  await checkCrests(scoredCard, scheduledCard, 45);
+  await page.getByRole("button", { name: "Switch to match grid" }).click();
   await expect(page.getByRole("button", { name: "Switch to match list" })).toBeVisible();
 });
 
@@ -73,7 +90,7 @@ async function checkGrid(page: Page) {
   const scored = page.getByTestId("GameProgressMatchCard-m1");
   const scheduled = page.getByTestId("GameProgressMatchCard-m2");
   await expect(scored).toHaveAccessibleName(new RegExp(`${longHome} versus ${longAway}, 12 to 1, Live`));
-  await expect(scheduled).toHaveAccessibleName(/Brighton & Hove Albion versus Arsenal, — to —, Scheduled/);
+  await expect(scheduled).toHaveAccessibleName(/San Lorenzo de Almagro versus Arsenal, — to —, Scheduled/);
   for (const [card, name] of [[scored, "Independiente"], [scored, "Wolves"], [scheduled, longScheduled], [scheduled, "Arsenal"]] as const) {
     await expect(card.getByText(name, { exact: true })).toBeVisible();
   }
@@ -82,10 +99,7 @@ async function checkGrid(page: Page) {
   await expect(scored.getByText("Live", { exact: true })).toBeVisible();
   await expect(scheduled.getByText("—", { exact: true })).toHaveCount(2);
   await expect(scheduled.getByText("Scheduled", { exact: true })).toBeVisible();
-  await expect.poll(() => scored.locator("img").evaluateAll((images) =>
-    images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length,
-  )).toBe(2);
-  await expect(scored.locator("img").first()).toHaveAttribute("src", /default\./);
+  await checkCrests(scored, scheduled, 32);
 
   const scoredBox = (await scored.boundingBox())!;
   const scheduledBox = (await scheduled.boundingBox())!;
@@ -99,6 +113,19 @@ async function checkGrid(page: Page) {
     body: await scored.locator("..").screenshot({ animations: "disabled" }),
     contentType: "image/png",
   });
+}
+
+async function checkCrests(scored: ReturnType<Page["getByTestId"]>, scheduled: ReturnType<Page["getByTestId"]>, size: number) {
+  for (const [card, initials] of [[scored, "CA"], [scheduled, "SL"]] as const) {
+    const crests = card.getByTestId("team-crest");
+    await expect(crests.first().getByTestId("team-crest-fallback")).toHaveText(initials);
+    await expect.poll(() => crests.last().locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    for (const crest of await crests.all()) {
+      const bounds = await crest.boundingBox();
+      expect(bounds?.width).toBe(size);
+      expect(bounds?.height).toBe(size);
+    }
+  }
 }
 
 Then("the match grid keeps names, scores and status readable at its viewport widths", async ({ page }) => {
@@ -123,4 +150,20 @@ Then("quick actions shows the full clubs and the provider score", async ({ page 
   await expect(dialog.getByText(longAway, { exact: true })).toBeVisible();
   await expect(dialog.getByText("12", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: /(?:Increase|Decrease).*score/ })).toHaveCount(0);
+});
+
+Then("history keeps the same clubs identifiable across crest states", async ({ page }) => {
+  await page.goto("/history");
+  await page.getByTestId("HistoryGameItem-crest-history").click();
+  const details = page.getByTestId("GameDetailsModalView");
+  const scored = details.getByTestId("HistoryMatchCard-m1");
+  const scheduled = details.getByTestId("HistoryMatchCard-m2");
+  await expect(scored.getByText(longHome, { exact: true })).toBeVisible();
+  await expect(scheduled.getByText(longScheduled, { exact: true })).toBeVisible();
+  await checkCrests(scored, scheduled, 30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+  await test.info().attach(`history-${page.viewportSize()!.width}`, {
+    body: await details.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
 });
