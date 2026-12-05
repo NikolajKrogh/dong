@@ -101,7 +101,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       gap: 6,
     },
     playerChip: {
-      maxWidth: "70%",
+      maxWidth: "100%",
       paddingHorizontal: 9,
       paddingVertical: 5,
       borderRadius: 14,
@@ -153,7 +153,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       fontWeight: "700",
     },
     topDrinkerChip: {
-      maxWidth: "65%",
+      maxWidth: "100%",
       paddingVertical: 5,
     },
     detailsLink: {
@@ -340,7 +340,7 @@ function PlayerChips({ game, styles }: { game: GameSession; styles: HistoryItemS
             key={getPlayerIdentityKey(player, game.id, index)}
             style={styles.playerChip}
           >
-            <Text style={styles.playerChipText} numberOfLines={1}>
+            <Text style={styles.playerChipText}>
               {player.name}
             </Text>
           </View>
@@ -387,7 +387,7 @@ function TopDrinkerSummary({
         <View style={styles.topDrinkerNames}>
           {visibleTopDrinkers.map(({ player, key }) => (
             <View key={key} style={styles.topDrinkerChip}>
-              <Text style={styles.topDrinkerName} numberOfLines={1}>
+              <Text style={styles.topDrinkerName}>
                 {player.name}
               </Text>
             </View>

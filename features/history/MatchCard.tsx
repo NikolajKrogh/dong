@@ -11,10 +11,12 @@ import { Match } from "./historyTypes";
 interface MatchCardProps {
   match: Match;
   isCommon?: boolean;
-  /** Compact single-line team labels for small history previews. */
+  /** Compact typography and logo-aligned scores for history previews. */
   compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }
+
+const TEAM_BADGE_SIZE = 30;
 
 /** Compact, non-interactive score card used in game history and details. */
 const MatchCard: React.FC<MatchCardProps> = ({
@@ -50,7 +52,7 @@ const MatchCard: React.FC<MatchCardProps> = ({
         },
         teams: {
           flexDirection: "row",
-          alignItems: "center",
+          alignItems: compact ? "flex-start" : "center",
           justifyContent: "space-between",
           minWidth: 0,
         },
@@ -73,6 +75,7 @@ const MatchCard: React.FC<MatchCardProps> = ({
           alignItems: "center",
           justifyContent: "center",
           minWidth: 52,
+          minHeight: compact ? TEAM_BADGE_SIZE : undefined,
           marginHorizontal: 4,
         },
         scoreValue: {
@@ -106,9 +109,9 @@ const MatchCard: React.FC<MatchCardProps> = ({
       <View style={styles.teams}>
         <View style={styles.team}>
           {(teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails))?.logoUrl ? (
-            <TeamBadge teamName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} style={{ width: 30, height: 30 }} />
-          ) : <HistoryTeamBadge teamName={match.homeTeam} size={30} /> }
-          <Text style={styles.teamName} numberOfLines={compact ? 1 : undefined}>
+            <TeamBadge teamName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} style={{ width: TEAM_BADGE_SIZE, height: TEAM_BADGE_SIZE }} />
+          ) : <HistoryTeamBadge teamName={match.homeTeam} size={TEAM_BADGE_SIZE} /> }
+          <Text style={styles.teamName}>
             {match.homeTeam}
           </Text>
         </View>
@@ -119,9 +122,9 @@ const MatchCard: React.FC<MatchCardProps> = ({
         </View>
         <View style={styles.team}>
           {(teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails))?.logoUrl ? (
-            <TeamBadge teamName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)} style={{ width: 30, height: 30 }} />
-          ) : <HistoryTeamBadge teamName={match.awayTeam} size={30} /> }
-          <Text style={styles.teamName} numberOfLines={compact ? 1 : undefined}>
+            <TeamBadge teamName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)} style={{ width: TEAM_BADGE_SIZE, height: TEAM_BADGE_SIZE }} />
+          ) : <HistoryTeamBadge teamName={match.awayTeam} size={TEAM_BADGE_SIZE} /> }
+          <Text style={styles.teamName}>
             {match.awayTeam}
           </Text>
         </View>

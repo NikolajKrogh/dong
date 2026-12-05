@@ -91,6 +91,72 @@ async function auditAccessibility(page: Page, testInfo: TestInfo, selector = "bo
 }
 
 for (const theme of ["light", "dark"] as const) {
+  for (const width of [320, 1440]) {
+    test(`${theme} History preview shows long names at ${width}px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      const homeTeam = "Manchester United";
+      const awayTeam = "Wolverhampton Wanderers";
+      const playerName = "Alexandria Johansdottir van der Westhuizen";
+      const game = {
+        id: "g1", date: "2026-10-29T10:00:00Z",
+        matches: [{ id: "m1", homeTeam, awayTeam, homeGoals: 12, awayGoals: 3 }],
+        players: [
+          { id: "p1", name: playerName, drinksTaken: 1 },
+          { id: "p2", name: "Morgan", drinksTaken: 2 },
+        ],
+        playerAssignments: { p1: ["m1"], p2: ["m1"] },
+        commonMatchId: "m1", matchesPerPlayer: 1,
+      };
+      await page.addInitScript(state => {
+        localStorage.setItem("hasLaunched", "true");
+        localStorage.setItem("dong-storage", JSON.stringify({ state, version: 0 }));
+      }, { theme, history: [game] });
+      await mockTeamDataCatalogue(page);
+
+      await page.goto("/history");
+      const card = page.getByRole("button", { name: /View details/ });
+      const preview = card.getByTestId("HistoryMatchCard-m1");
+      await expect(preview).toBeVisible();
+      for (const name of [homeTeam, awayTeam, playerName]) {
+        await expect(card).toHaveAccessibleName(new RegExp(name, "i"));
+        const label = card.getByText(name, { exact: true });
+        const { lines, clipsText } = await label.evaluate(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const cardBox = element.closest('[data-testid="HistoryGameItem-g1"]')!.getBoundingClientRect();
+          return {
+            lines: Array.from(range.getClientRects(), line => line.left >= cardBox.left && line.right <= cardBox.right),
+            clipsText: getComputedStyle(element).overflow === "hidden",
+          };
+        });
+        expect(lines.length).toBeGreaterThan(0);
+        expect(!clipsText && lines.every(Boolean), `Full text fits for ${name}`).toBe(true);
+        if (width === 320) expect(lines.length).toBeGreaterThan(1);
+      }
+
+      const score = preview.getByText("–", { exact: true });
+      const [previewBox, scoreBox, homeScore, awayScore] = await Promise.all([
+        preview.boundingBox(), score.boundingBox(),
+        preview.getByText("12", { exact: true }).boundingBox(),
+        preview.getByText("3", { exact: true }).boundingBox(),
+      ]);
+      expect(homeScore!.y).toBeCloseTo(awayScore!.y);
+      expect(Math.abs(scoreBox!.x + scoreBox!.width / 2 - previewBox!.x - previewBox!.width / 2)).toBeLessThan(8);
+      await auditAccessibility(page, testInfo, '[data-testid="HistoryGameItem-g1"]', "history-long-names");
+
+      await preview.click();
+      const details = page.getByRole("region", { name: "Game details", exact: true });
+      await expect(details.getByText(homeTeam, { exact: true })).toBeVisible();
+      await expect(details.getByText(awayTeam, { exact: true })).toBeVisible();
+      await expect(details.getByText(playerName, { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Close game details" }).click();
+      await expect(page).not.toHaveURL(/[?&]gameId=/);
+      await expect(details).toBeHidden();
+    });
+  }
+}
+
+for (const theme of ["light", "dark"] as const) {
   for (const width of [320, 390]) {
     test(`${theme} History details scroll by keyboard at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 640 });
