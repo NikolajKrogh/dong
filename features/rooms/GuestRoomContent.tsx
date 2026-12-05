@@ -5,6 +5,7 @@ import { Text, XStack, YStack } from "tamagui";
 import { ASSIGNMENT_MODE } from "../../types/room";
 import type { GuestRoomSession } from "../../types/guestRoom";
 import { SelectableMatchList } from "../game-setup/SelectableMatchList";
+import { ADDITIONAL_MATCHES_LABEL, COMMON_MATCH_COUNT_NOTE } from "../game-setup/assignmentCountCopy";
 import { PlayerPickPanel } from "./PlayerPickPanel";
 import { roomSnapshotHasAssignmentTargets, roomSnapshotToActiveRoster } from "./roomSnapshotAdapter";
 
@@ -44,6 +45,7 @@ function GuestMatches({ session, onSetPicks, isBusy, showPickProgress }: GuestMa
       <PlayerPickPanel
         flat
         showSaveFeedback
+        title={ADDITIONAL_MATCHES_LABEL}
         matches={matches}
         myPicks={myPicks}
         cap={snapshot.assignmentPlan.targetsByParticipantId?.[grant.participantId] ?? snapshot.assignmentPlan.matchesPerPlayer}
@@ -115,6 +117,9 @@ export function GuestRoomContent({
           "aria-labelledby": "guest-tab-matches",
         } : {})}
       >
+        {common ? (
+          <Text color="$colorMuted" fontSize={13}>Common match: {common.homeTeamName} vs {common.awayTeamName}</Text>
+        ) : null}
         <GuestMatches
           session={session}
           onSetPicks={onSetPicks}
@@ -133,7 +138,7 @@ export function GuestRoomContent({
       >
         <YStack gap="$2">
           <Text color="$color" fontSize={18} fontWeight="600">Common match</Text>
-          <Text color="$colorMuted">Included for everyone, in addition to your picks.</Text>
+          <Text color="$colorMuted">{COMMON_MATCH_COUNT_NOTE}</Text>
           {common ? (
             <Text color="$color">{common.homeTeamName} vs {common.awayTeamName}</Text>
           ) : (
@@ -160,9 +165,12 @@ export function GuestRoomContent({
                 </Text>
               </YStack>
               {showPickProgress ? (
-                <Text testID={`guest-pick-progress-${participant.id}`} color="$colorMuted" fontSize={13}>
-                  {picks.filter((pick) => pick.participantId === participant.id).length}/{snapshot.assignmentPlan.targetsByParticipantId?.[participant.id] ?? cap} picked
-                </Text>
+                <YStack alignItems="flex-end" flexShrink={0}>
+                  <Text testID={`guest-pick-progress-${participant.id}`} color="$color" fontSize={14} fontWeight="600">
+                    {picks.filter((pick) => pick.participantId === participant.id).length}/{snapshot.assignmentPlan.targetsByParticipantId?.[participant.id] ?? cap}
+                  </Text>
+                  <Text color="$colorMuted" fontSize={13}>{ADDITIONAL_MATCHES_LABEL}</Text>
+                </YStack>
               ) : null}
             </XStack>
           ))}

@@ -27,14 +27,14 @@ import {
 
 const { Given, When, Then } = createBdd();
 
-Given("a guest layout fixture at {int} pixels in {string} theme", async ({ page }, width: number, theme: string) => {
-  await page.setViewportSize({ width, height: 900 });
+Given(/^a guest layout fixture at (\d+) pixels in "(light|dark)" theme(?: with (\d+) additional matches per player)?$/, async ({ page }, width: string, theme: string, target: string | null) => {
+  await page.setViewportSize({ width: Number(width), height: 900 });
   await page.addInitScript((chosenTheme) => {
     localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: chosenTheme }, version: 0 }));
   }, theme);
   const fixture = createGuestRoomHostFixture();
   await mockGuestRoomRpcServices(page, createGuestRoomHostFixture({
-    assignmentMode: "player_picked", matchesPerPlayer: 4,
+    assignmentMode: "player_picked", matchesPerPlayer: target === null ? 4 : Number(target),
     participants: fixture.participants.map((participant) => ({ ...participant,
       displayName: `${participant.displayName} with a deliberately long display name` })),
     matches: [...fixture.matches, ...Array.from({ length: 12 }, (_, i) => ({
@@ -50,6 +50,8 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   const room = page.getByRole("tab", { name: /^Room/ });
   await expect(page.getByTestId("guest-player-pick-panel-option-layout-11")).toBeAttached();
   await expect(page.getByTestId("guest-player-pick-panel-option-match-1")).toHaveCount(0);
+  await expect(page.getByText("Common match: Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Additional matches, 0 of 4 additional matches" })).toBeVisible();
   await page.getByTestId("guest-player-pick-panel-option-layout-0").click();
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
   await expect(page.getByRole("button", { name: "Clear picks" })).toBeEnabled();
@@ -72,6 +74,22 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await page.getByRole("button", { name: "Continue Game" }).click();
   await expect(page).toHaveURL(/\/guestRoom/);
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
+});
+
+Then("the guest sees the common match separately from the zero additional picks", async ({ page }) => {
+  const count = page.getByTestId("guest-player-pick-panel-count");
+  await expect(count).toHaveText("0/0");
+  await expect(page.getByText("Common match: Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(page.getByText("No additional picks needed.", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("guest-player-pick-panel-option-layout-0")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Clear picks", exact: true })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Matches", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: /^Room/ })).toBeFocused();
+  await expect(page.getByText("Common match", { exact: true })).toBeVisible();
+  const progress = page.getByTestId("guest-pick-progress-guest-mocked-participant");
+  await expect(progress).toHaveText("0/0");
+  await expect(progress.locator("..")).toContainText("Additional matches");
 });
 
 Then(/^a delayed guest pick stays readable until it (succeeds|fails)$/, async ({ page, $testInfo }, outcome: string) => {
@@ -772,7 +790,9 @@ When("the guest opens the Room tab", async ({ page }) => {
 Then("the Room tab shows the guest pick progress", async ({ page }) => {
   await expect(page.getByText("Common match", { exact: true })).toBeVisible();
   await expect(page.getByText("Casey", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("guest-pick-progress-guest-mocked-participant")).toHaveText("1/2 picked");
+  const progress = page.getByTestId("guest-pick-progress-guest-mocked-participant");
+  await expect(progress).toHaveText("1/2");
+  await expect(progress.locator("..")).toContainText("Additional matches");
 });
 When("the guest returns to the Matches tab", async ({ page }) => {
   await page.getByRole("tab", { name: "Matches", exact: true }).click();

@@ -76,6 +76,9 @@ Then("generation and review are shown as one automatic workflow", async ({ page 
   await expect(review).toBeVisible();
   expect((await generate.boundingBox())!.y).toBeLessThan((await review.boundingBox())!.y);
   await expect(page.getByRole("heading", { name: "Manual Assignment" })).toHaveCount(0);
+  const players = page.getByTestId("lobby-assignment-players");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
+  await expect(players.getByText("Common match counts separately.", { exact: true })).toBeVisible();
 });
 
 When("the host adjusts a collapsed player's count and restores the default", async ({ page }) => {
