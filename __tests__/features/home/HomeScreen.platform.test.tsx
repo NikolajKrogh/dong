@@ -202,6 +202,10 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 
 jest.mock("../../../components/ui/AppIcon", () => () => null);
 jest.mock("tamagui", () => ({
+  Button: Object.assign(
+    ({ children, ...props }: any) => require("react").createElement("View", props, children),
+    { Text: require("react-native").Text },
+  ),
   YStack: ({ children, ...props }: any) => require("react").createElement("View", props, children),
 }));
 
