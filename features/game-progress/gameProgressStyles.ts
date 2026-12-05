@@ -280,7 +280,49 @@ export function createGameProgressStyles(colors: Colors) {
     },
     teamLogoContainer: {
       flex: 1,
+      minWidth: 0,
       alignItems: "center",
+    },
+    gridCrestRow: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    gridScoreLine: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing[0.5],
+    },
+    gridScoreValue: {
+      ...typography.compactScore,
+      color: colors.primaryDark,
+      fontVariant: ["tabular-nums"],
+      minWidth: 24,
+      textAlign: "center",
+    },
+    gridScoreDivider: {
+      ...typography.metadata,
+      color: colors.textSecondary,
+    },
+    gridClubNames: {
+      flexDirection: "row",
+      gap: spacing[1],
+      marginTop: spacing[1],
+      minHeight: 2 * typography.metadata.lineHeight,
+    },
+    gridClubName: {
+      ...typography.metadata,
+      flex: 1,
+      minWidth: 0,
+      textAlign: "center",
+      color: colors.textPrimary,
+    },
+    gridMatchStatus: {
+      ...typography.metadata,
+      color: colors.liveIndicator,
+      minHeight: typography.metadata.lineHeight,
+      marginBottom: spacing[1],
+      textAlign: "center",
     },
     scoresContainer: {
       flexDirection: "row",
