@@ -7,7 +7,7 @@ import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from "re
 import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
 import { formatMatchTime } from "../football-matches/matchTime";
-import { TeamBadge } from "../football-matches/TeamBadge";
+import { TeamCrest } from "../football-matches/TeamBadge";
 import type { SavedMatchTeam } from "../../types/footballMatch";
 import AppIcon from "../../components/ui/AppIcon";
 
@@ -152,19 +152,24 @@ function CompactSelectableMatchRow({ match, index, selected, disabled, pending, 
       <MatchPickIndicator selected={selected} pending={pending} size={14} colors={colors} />
     </View> : null}
     <View style={styles.compactTeamsContainer}>
-      <CompactTeamLogo matchName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} styles={styles} />
+      <CompactTeamColumn matchName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} styles={styles} />
       <Text style={styles.compactVsText}>vs</Text>
-      <CompactTeamLogo matchName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)} styles={styles} />
+      <CompactTeamColumn matchName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)} styles={styles} />
     </View>
   </TouchableOpacity>;
 }
 
-function CompactTeamLogo({ matchName, team, styles }: {
+function CompactTeamColumn({ matchName, team, styles }: {
   matchName: string;
   team?: SavedMatchTeam;
   styles: ReturnType<typeof createSetupGameStyles>;
 }): React.JSX.Element {
-  return <TeamBadge teamName={matchName} team={team} style={styles.compactTeamLogo} />;
+  return (
+    <View style={styles.matchTeamColumn}>
+      <TeamCrest teamName={matchName} team={team} size={24} />
+      <Text style={styles.compactTeamName} numberOfLines={2}>{team?.shortName?.trim() || matchName}</Text>
+    </View>
+  );
 }
 
 function DetailedSelectableMatchRow({ match, index, selected, disabled, pending, testID, density, readOnly,
@@ -224,7 +229,7 @@ function DetailedTeamColumn({ matchName, team, density, styles }: {
 }): React.JSX.Element {
   return <View style={styles.matchTeamColumn}>
     <View style={[styles.logoContainer, density === "compact" && styles.assignmentCardLogo]}>
-      <TeamBadge teamName={matchName} team={team} style={[styles.teamLogo, density === "compact" && styles.assignmentCardTeamLogo]} />
+      <TeamCrest teamName={matchName} team={team} size={density === "compact" ? 30 : 36} />
     </View>
     <Text style={[styles.teamName, density === "compact" && styles.assignmentCardTeamName]}>{matchName}</Text>
   </View>;

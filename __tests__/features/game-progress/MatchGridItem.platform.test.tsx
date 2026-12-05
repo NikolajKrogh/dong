@@ -3,7 +3,7 @@ import MatchGridItem from "../../../features/game-progress/MatchesGrid/MatchGrid
 import { actCreate } from "../../../test-utils/render";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-jest.mock("../../../features/football-matches/TeamBadge", () => ({ TeamBadge: () => null }));
+jest.mock("../../../features/football-matches/TeamBadge", () => ({ TeamCrest: () => null }));
 
 it("shows a known short name and a full-name fallback while keeping the full fixture label", () => {
   const openQuickActions = jest.fn();

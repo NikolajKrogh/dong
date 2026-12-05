@@ -246,7 +246,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
     },
     assignmentCardGradient: { padding: 10 },
     assignmentCardLogo: { width: 40, height: 40, borderRadius: 20 },
-    assignmentCardTeamLogo: { width: 30, height: 30 },
     assignmentCardTeamName: { marginTop: 4 },
     assignmentCardKickoff: { marginTop: 6, paddingTop: 6 },
     assignmentCardKickoffText: { color: colors.primaryDark },
@@ -1717,6 +1716,7 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
 
     matchTeamColumn: {
       flex: 2,
+      minWidth: 0,
       alignItems: "center",
       paddingHorizontal: 0,
     },
@@ -1862,11 +1862,14 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       alignItems: "center",
     },
 
-    compactTeamLogo: {
-      width: 24,
-      height: 24,
-      resizeMode: "contain",
-    } as ImageStyle,
+    compactTeamName: {
+      width: "100%",
+      minHeight: 24,
+      fontSize: 10,
+      lineHeight: 12,
+      textAlign: "center",
+      color: colors.textPrimary,
+    },
 
     compactTeamPlaceholder: {
       width: 24,

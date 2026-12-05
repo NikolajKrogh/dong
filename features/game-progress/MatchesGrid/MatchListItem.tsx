@@ -4,7 +4,7 @@ import { Platform, Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../../../components/ui/AppIcon";
 import { useColors } from "../../../styles/theme";
 import { formatMatchScore, getMatchPresentation } from "../../football-matches/matchPresentation";
-import { TeamBadge } from "../../football-matches/TeamBadge";
+import { TeamCrest } from "../../football-matches/TeamBadge";
 import { createGameProgressStyles } from "../gameProgressStyles";
 import { MatchItemProps } from "./types";
 
@@ -27,6 +27,8 @@ const MatchListItem: React.FC<MatchItemProps> = ({
 
 
   const { homeScore, awayScore, displayStatus, showStatus } = getMatchPresentation(match, liveMatch);
+  const homeTeam = teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails);
+  const awayTeam = teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails);
   const statusDisplay =
     showStatus ? (
       <Text style={[styles.minutesPlayedText, styles.matchList_StatusText]}>
@@ -97,7 +99,7 @@ const MatchListItem: React.FC<MatchItemProps> = ({
         <View style={styles.logosRow}>
           {/* Home team: Logo on LEFT */}
           <View style={styles.matchList_HomeLogoWrapper}>
-            <TeamBadge accessibilityLabel={match.homeTeam} teamName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} resizeMode="contain" style={styles.matchList_LogoImage} />
+            <TeamCrest accessibilityLabel={match.homeTeam} teamName={match.homeTeam} team={homeTeam} size={45} />
           </View>
 
           <View
@@ -114,8 +116,12 @@ const MatchListItem: React.FC<MatchItemProps> = ({
 
           {/* Away team: Logo on RIGHT */}
           <View style={styles.matchList_AwayLogoWrapper}>
-            <TeamBadge accessibilityLabel={match.awayTeam} teamName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)} resizeMode="contain" style={styles.matchList_LogoImage} />
+            <TeamCrest accessibilityLabel={match.awayTeam} teamName={match.awayTeam} team={awayTeam} size={45} />
           </View>
+        </View>
+        <View style={styles.gridClubNames} aria-hidden>
+          <Text style={styles.gridClubName} numberOfLines={2}>{homeTeam?.shortName?.trim() || match.homeTeam}</Text>
+          <Text style={styles.gridClubName} numberOfLines={2}>{awayTeam?.shortName?.trim() || match.awayTeam}</Text>
         </View>
 
         {/* Stats row */}
