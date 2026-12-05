@@ -19,3 +19,13 @@ Feature: Self-contained modal accessibility
     Given a long local game history in "dark" mode
     When the user opens the match schedule controls
     Then the date and time pickers focus their Close buttons and return to their openers
+
+  Scenario Outline: Start Game keeps its opening and dismissal callbacks in <motion> mode
+    Given a long local game history in "light" mode
+    And the browser uses "<motion>" motion and records modal transitions
+    Then Start Game uses the preference and opens local setup after dismissal
+
+    Examples:
+      | motion        |
+      | no-preference |
+      | reduce        |

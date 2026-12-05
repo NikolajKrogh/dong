@@ -1,7 +1,8 @@
 import React from "react";
-import { Modal, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 
 import createStyles from "./homeStyles";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface CancelGameModalProps {
   visible: boolean;
@@ -23,7 +24,7 @@ export const CancelGameModal: React.FC<CancelGameModalProps> = ({
   confirmLabel = "Yes, Cancel Game",
 }) => {
   return (
-    <Modal
+    <MotionModal
       animationType="fade"
       transparent={true}
       visible={visible}
@@ -51,6 +52,6 @@ export const CancelGameModal: React.FC<CancelGameModalProps> = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };

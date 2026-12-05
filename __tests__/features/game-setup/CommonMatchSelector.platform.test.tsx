@@ -55,6 +55,7 @@ jest.mock("react-native", () => ({
   TouchableOpacity: "TouchableOpacity",
   Image: "Image",
   Modal: "Modal",
+  StyleSheet: { create: <T,>(styles: T): T => styles },
   useWindowDimensions: () => mockUseWindowDimensions(),
 }));
 

@@ -1,10 +1,11 @@
 import React from "react";
-import { Modal, Platform, ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
 import { Text, YStack } from "tamagui";
 
 import type { ActiveGameRoomSync } from "../rooms/useActiveGameRoomSync";
 import { TaskOverlay } from "../../platform/navigation/taskNavigation";
 import { ShellActionButton } from "../../components/ui";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface RoomStatusModalProps {
   visible: boolean;
@@ -35,7 +36,7 @@ export default function RoomStatusModal({ visible, onClose, onHome, activeGame }
 
   return (
     <TaskOverlay open={visible} onClose={onClose} fallbackHref="/gameProgress">
-      {({ open, dismiss, runAfterDismiss }) => <Modal visible={open} transparent animationType="fade" onRequestClose={dismiss}>
+      {({ open, dismiss, runAfterDismiss }) => <MotionModal visible={open} transparent animationType="fade" onRequestClose={dismiss}>
       <YStack flex={1} justifyContent="center" alignItems="center"
         backgroundColor="$backgroundModalOverlay" padding="$4">
         <YStack backgroundColor="$background" borderRadius="$6" padding="$5"
@@ -54,7 +55,7 @@ export default function RoomStatusModal({ visible, onClose, onHome, activeGame }
           </ScrollView>
         </YStack>
       </YStack>
-    </Modal>}
+    </MotionModal>}
     </TaskOverlay>
   );
 }

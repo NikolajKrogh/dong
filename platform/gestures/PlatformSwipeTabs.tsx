@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, PanResponder, View } from "react-native";
 
+import { useReducedMotion } from "../animation/useReducedMotion";
 import { supportsGestureEnhancement } from "./fallbacks";
 
 interface PlatformSwipeTabsProps {
@@ -49,16 +50,26 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
   const currentIndexRef = useRef(activeIndex);
   const startXRef = useRef(-activeIndex * pageWidth);
   const canSwipe = supportsGestureEnhancement("tabSwipe");
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    currentIndexRef.current = activeIndex;
+  const settlePage = React.useCallback((index: number) => {
+    const toValue = -index * pageWidth;
+    if (reduceMotion) {
+      translateX.setValue(toValue);
+      return;
+    }
     Animated.spring(translateX, {
-      toValue: -activeIndex * pageWidth,
+      toValue,
       useNativeDriver: true,
       friction: 10,
       tension: 80,
     }).start();
-  }, [activeIndex, pageWidth, translateX]);
+  }, [pageWidth, reduceMotion, translateX]);
+
+  useEffect(() => {
+    currentIndexRef.current = activeIndex;
+    if (canSwipe) settlePage(activeIndex);
+  }, [activeIndex, canSwipe, settlePage]);
 
   const panResponder = useMemo(() => {
     if (!canSwipe || pages.length <= 1) {
@@ -95,12 +106,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
         }
 
         if (nextIndex === currentIndexRef.current) {
-          Animated.spring(translateX, {
-            toValue: -currentIndexRef.current * pageWidth,
-            useNativeDriver: true,
-            friction: 10,
-            tension: 80,
-          }).start();
+          settlePage(currentIndexRef.current);
           return;
         }
 
@@ -108,7 +114,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
         onIndexChange(nextIndex);
       },
     });
-  }, [canSwipe, onIndexChange, pageWidth, pages.length, translateX]);
+  }, [canSwipe, onIndexChange, pageWidth, pages.length, settlePage, translateX]);
 
   if (!canSwipe) {
     if (!getPageProps) {

@@ -15,6 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { calculateDrinkBalance } from "./drinkBalance";
 
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
 import { CounterControl } from "../../components/ui/CounterControl";
 import { Match, Player } from "../../store/gameStore";
 import { useColors } from "../../styles/theme";
@@ -56,6 +57,7 @@ interface PlayerCardProps {
   /** Decrement handler. */
   handleDrinkDecrement: (playerId: string) => void;
   disabled: boolean;
+  reduceMotion: boolean;
 }
 
 /**
@@ -75,11 +77,12 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
     handleDrinkIncrement,
     handleDrinkDecrement,
     disabled,
+    reduceMotion,
   }) => {
     const colors = useColors();
     const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
     const valueScale = useSharedValue(1);
-    const progressPercent = useSharedValue(0);
+    const progressPercent = useSharedValue(reduceMotion ? percentComplete : 0);
     const badgeScale = useSharedValue(1);
     const prevOwedRef = React.useRef(owed);
     const valueScaleStyle = useAnimatedStyle(() => {
@@ -100,6 +103,7 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
 
     /** Trigger consumed value scale animation. */
     const handleValueAnimation = () => {
+      if (reduceMotion) return;
       valueScale.set(withSequence(
         withTiming(1.2, { duration: 150 }),
         withTiming(1, { duration: 150 }),
@@ -108,12 +112,16 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
 
     // Update progress animation when percentComplete changes
     useEffect(() => {
-      progressPercent.value = withTiming(percentComplete, { duration: 600 });
-    }, [percentComplete, progressPercent]);
+      progressPercent.value = reduceMotion
+        ? percentComplete
+        : withTiming(percentComplete, { duration: 600 });
+      if (reduceMotion) valueScale.set(1);
+    }, [percentComplete, progressPercent, reduceMotion, valueScale]);
 
     // Animate badge when status changes (e.g., from owed to completed)
     useEffect(() => {
-      if (
+      if (reduceMotion) badgeScale.set(1);
+      else if (
         prevOwedRef.current !== owed &&
         ((prevOwedRef.current > 0 && owed === 0) || // Was owing, now completed
           (prevOwedRef.current === 0 && owed > 0)) // Was completed, now owing
@@ -124,7 +132,7 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
         ));
       }
       prevOwedRef.current = owed; // Update the ref for the next comparison
-    }, [owed, badgeScale]);
+    }, [owed, badgeScale, reduceMotion]);
 
     let progressFillVariant = styles.progressDanger;
     if (owed === 0) {
@@ -226,6 +234,7 @@ const PlayersList: React.FC<PlayersListProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
   const isWideLayout = isWideViewport(width);
 
   /**
@@ -249,6 +258,7 @@ const PlayersList: React.FC<PlayersListProps> = ({
         handleDrinkIncrement={handleDrinkIncrement}
         handleDrinkDecrement={handleDrinkDecrement}
         disabled={disabled}
+        reduceMotion={reduceMotion}
       />
     );
   };

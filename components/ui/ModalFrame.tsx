@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Modal,
   ScrollView,
   StyleSheet,
   View,
@@ -12,6 +11,7 @@ import {
 import { YStack, type GetProps } from "tamagui";
 
 import { isWebPlatform } from "../../platform/environment";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface ModalFrameProps extends Pick<
   ModalProps,
@@ -34,7 +34,7 @@ export function ModalFrame({
   ...modal
 }: ModalFrameProps): React.JSX.Element {
   return (
-    <Modal {...modal} transparent {...(isWebPlatform ? { "aria-label": title } : {})}>
+    <MotionModal {...modal} transparent {...(isWebPlatform ? { "aria-label": title } : {})}>
       <View style={overlayStyle}>
         {onBackdropPress ? (
           <View
@@ -47,7 +47,7 @@ export function ModalFrame({
           {children}
         </YStack>
       </View>
-    </Modal>
+    </MotionModal>
   );
 }
 

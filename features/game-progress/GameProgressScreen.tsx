@@ -3,7 +3,7 @@
  * @description Main in-game screen shell: renders tabs, footer, and modals using the game progress controller hook.
  */
 import React, { useCallback, useRef, useState } from "react";
-import { Modal, Text as RecoveryText, RefreshControl, useWindowDimensions, View } from "react-native";
+import { Text as RecoveryText, RefreshControl, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, YStack } from "tamagui";
 
@@ -25,6 +25,7 @@ import { MultiplayerGameStatus } from "./MultiplayerGameStatus";
 import PlayersList from "./PlayersList";
 import RoomStatusModal from "./RoomStatusModal";
 import useGameProgressController from "./useGameProgressController";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 const GameProgressScreen = () => {
   const router = useRouter();
@@ -292,7 +293,7 @@ function GameDepartureModals({ departure, isHost }: { departure: ReturnType<type
   } = departure;
   return (
     <>
-    <Modal visible={leaveConfirmVisible && !exit.pendingSuccessorChoice && !exit.needsCloseConfirm}
+    <MotionModal visible={leaveConfirmVisible && !exit.pendingSuccessorChoice && !exit.needsCloseConfirm}
       transparent animationType="fade"
       onRequestClose={() => { if (!leaving) setLeaveConfirmVisible(false); }}>
       <YStack flex={1} justifyContent="center" alignItems="center"
@@ -315,13 +316,13 @@ function GameDepartureModals({ departure, isHost }: { departure: ReturnType<type
             testID="game-leave-cancel" onPress={() => setLeaveConfirmVisible(false)} /> : null}
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
 
     <SuccessorChooserModal visible={exit.pendingSuccessorChoice}
       candidates={exit.eligibleSuccessors}
       onChoose={(id) => { void chooseSuccessor(id); }} onCancel={exit.cancel} />
 
-    <Modal visible={exit.needsCloseConfirm} transparent animationType="fade"
+    <MotionModal visible={exit.needsCloseConfirm} transparent animationType="fade"
       onRequestClose={exit.cancel}>
       <YStack flex={1} justifyContent="center" alignItems="center"
         backgroundColor="$backgroundModalOverlay" padding="$5">
@@ -334,7 +335,7 @@ function GameDepartureModals({ departure, isHost }: { departure: ReturnType<type
           <ShellActionButton variant="surface" label="Cancel" onPress={exit.cancel} />
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
     </>
   );
 }

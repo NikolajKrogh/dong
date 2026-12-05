@@ -4,13 +4,13 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from "react-native";
 import { useColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Props for the EndGameModal component.
@@ -52,7 +52,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
     // applies real inset padding on Android (unlike react-native's, which is a bare
     // View there). That empty box was eating top+bottom insets of vertical space
     // from the game screen, clipping the match list and hiding the footer.
-    <Modal
+    <MotionModal
       animationType="slide"
       transparent={true}
       visible={isVisible}
@@ -95,7 +95,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
           </View>
         </View>
       </TouchableOpacity>
-    </Modal>
+    </MotionModal>
   );
 };
 

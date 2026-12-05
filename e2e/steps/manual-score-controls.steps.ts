@@ -82,3 +82,7 @@ Then("provider scores show without manual score controls", async ({ page }) => {
   await expect(dialog.getByText("1", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: /(?:Increase|Decrease).*score/ })).toHaveCount(0);
 });
+
+Given("the browser uses {string} motion", async ({ page }, motion: "no-preference" | "reduce") => {
+  await page.emulateMedia({ reducedMotion: motion });
+});

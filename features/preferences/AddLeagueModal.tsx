@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   ScrollView,
   TextInput,
   FlatList,
@@ -19,6 +18,7 @@ import {
   LeagueEndpoint,
 } from "../../constants/leagues";
 import { useLeagueLogo } from "../football-matches/useLeagueLogo";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Props for add league modal.
@@ -212,7 +212,7 @@ const AddLeagueModal: React.FC<AddLeagueModalProps> = ({
   );
 
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       animationType="slide"
       transparent={false}
@@ -422,7 +422,7 @@ const AddLeagueModal: React.FC<AddLeagueModalProps> = ({
           )}
         </View>
       </SafeAreaView>
-    </Modal>
+    </MotionModal>
   );
 };
 

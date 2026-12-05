@@ -2,7 +2,6 @@ import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import {
-  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -14,6 +13,7 @@ import { formatModalDate } from "./historyFormatting";
 import { findPlayerByIdentityKey } from "./historyPlayerIdentity";
 import { createHistoryStyles } from "./historyStyles";
 import { GameSession, PlayerStat } from "./historyTypes";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Player details modal.
@@ -71,7 +71,7 @@ const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
     });
 
   return (
-    <Modal
+    <MotionModal
       animationType="fade"
       transparent={true}
       visible={visible}
@@ -203,7 +203,7 @@ const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 

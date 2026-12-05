@@ -7,7 +7,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   FlatList,
   Image,
   Animated,
@@ -19,6 +18,8 @@ import { createUserPreferencesStyles } from "./preferencesStyles";
 import { LeagueEndpoint } from "../../constants/leagues";
 import { useLeagueLogo } from "../football-matches/useLeagueLogo";
 import { useColors } from "../../styles/theme";
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /** Props for `ManageLeaguesModal`. */
 interface ManageLeaguesModalProps {
@@ -145,6 +146,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
     () => createUserPreferencesStyles(colors),
     [colors]
   );
+  const reduceMotion = useReducedMotion();
   const fadeAnims = useRef<{ [key: string]: Animated.Value }>({});
   const [showResetConfirm, setShowResetConfirm] = React.useState(false);
 
@@ -166,7 +168,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
 
   const handleRemoveLeagueWithAnimation = React.useCallback((leagueCode: string) => {
     const anim = fadeAnims.current[leagueCode];
-    if (anim) {
+    if (anim && !reduceMotion) {
       Animated.timing(anim, {
         toValue: 0, // Fade out and shrink
         duration: 300,
@@ -177,10 +179,9 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
         delete fadeAnims.current[leagueCode];
       });
     } else {
-      // Fallback if animation value not found (should not happen)
       removeLeague(leagueCode);
     }
-  }, [removeLeague]);
+  }, [reduceMotion, removeLeague]);
 
   const renderLeague = React.useCallback(({ item }: { item: LeagueEndpoint }) => {
     // Ensure animation value exists, initialize if new to the list.
@@ -208,7 +209,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
   }, [resetLeaguesToDefaults]);
 
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       animationType="slide"
       transparent={false}
@@ -303,7 +304,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
           </View>
         )}
       </SafeAreaView>
-    </Modal>
+    </MotionModal>
   );
 };
 

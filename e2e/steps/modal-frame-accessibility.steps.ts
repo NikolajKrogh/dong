@@ -131,3 +131,34 @@ Then("the date and time pickers focus their Close buttons and return to their op
   await page.mouse.click(2, 2);
   await expect(calendar).toBeHidden();
 });
+
+Given("the browser uses {string} motion and records modal transitions", async ({ page }, motion: "no-preference" | "reduce") => {
+  await page.emulateMedia({ reducedMotion: motion });
+  await page.evaluate(() => {
+    document.documentElement.dataset.modalMotionSamples = "0";
+    document.addEventListener("animationstart", event => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.querySelector('[data-testid="home-start-game-sheet"]')) {
+        const samples = Number(document.documentElement.dataset.modalMotionSamples);
+        document.documentElement.dataset.modalMotionSamples = String(samples + 1);
+      }
+    });
+  });
+});
+
+Then("Start Game uses the preference and opens local setup after dismissal", async ({ page }) => {
+  const opener = page.getByRole("button", { name: "Start New Game", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Start New Game", exact: true });
+  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await opener.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Close game choices" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Play on this device" })).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("data-modal-motion-samples", reduced ? "0" : "1");
+  // Change the preference while the dialog is open to exercise the exit path independently.
+  await page.emulateMedia({ reducedMotion: reduced ? "no-preference" : "reduce" });
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/setupGame$/);
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute("data-modal-motion-samples", "1");
+});

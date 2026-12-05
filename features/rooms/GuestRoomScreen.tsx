@@ -1,7 +1,7 @@
 import { pageMaxWidth } from "../../styles/responsive";
 import React, { useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Modal, Platform, ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
 
@@ -11,6 +11,7 @@ import type { GuestRoomSession } from "../../types/guestRoom";
 import { GuestRoomContent } from "./GuestRoomContent";
 import { roomSnapshotToActiveRoster } from "./roomSnapshotAdapter";
 import { useGuestRoomSession, type UseGuestRoomSessionResult } from "./useGuestRoomSession";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 const guestRoomTabs = ["matches", "room"] as const;
 // GuestRoomContent owns the existing guest-panel-* elements and keeps both panes mounted.
@@ -176,7 +177,7 @@ export function GuestRoomScreen(): React.JSX.Element {
             </YStack>
           </ScrollView>
         </YStack>
-        <Modal visible={isLeaveConfirmationVisible && !areRoomActionsPaused} transparent animationType="fade" onRequestClose={() => setLeaveConfirmationVisible(false)}>
+        <MotionModal visible={isLeaveConfirmationVisible && !areRoomActionsPaused} transparent animationType="fade" onRequestClose={() => setLeaveConfirmationVisible(false)}>
           <YStack flex={1} alignItems="center" justifyContent="center" padding="$4" backgroundColor="$backgroundModalOverlay">
             <ShellCard padding="$5" gap="$4" width="100%" maxWidth={420}>
               <Text color="$color" fontSize={20} fontWeight="700">Leave this room?</Text>
@@ -185,7 +186,7 @@ export function GuestRoomScreen(): React.JSX.Element {
               <ShellActionButton label="Stay in room" variant="surface" onPress={() => setLeaveConfirmationVisible(false)} />
             </ShellCard>
           </YStack>
-        </Modal>
+        </MotionModal>
       </SafeAreaView>
     </ShellScreen>
   );

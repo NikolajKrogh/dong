@@ -5,7 +5,6 @@
 import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
@@ -15,6 +14,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /** Valid fields that can be used for sorting history items */
 export type HistorySortField =
@@ -125,7 +125,7 @@ const SortHistoryModal: React.FC<SortHistoryModalProps> = ({
   );
 
   return (
-    <Modal
+    <MotionModal
       transparent={true}
       visible={visible}
       animationType="fade"
@@ -145,7 +145,7 @@ const SortHistoryModal: React.FC<SortHistoryModalProps> = ({
           {renderSortOption("matches", "Number of Matches")}
         </View>
       </TouchableOpacity>
-    </Modal>
+    </MotionModal>
   );
 };
 

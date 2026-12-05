@@ -3,7 +3,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
-  Modal,
   Text,
   TouchableOpacity,
   useWindowDimensions,
@@ -14,6 +13,7 @@ import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
 import { Match } from "../../store/gameStore";
 import { TeamBadge } from "../football-matches/TeamBadge";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Props for common match selector.
@@ -70,7 +70,7 @@ const CommonMatchSelector: React.FC<CommonMatchSelectorProps> = ({
       </View>
 
       {/* Info Modal - Using same style as AssignmentSection */}
-      <Modal
+      <MotionModal
         animationType="slide"
         transparent={true}
         visible={isModalVisible}
@@ -87,7 +87,7 @@ const CommonMatchSelector: React.FC<CommonMatchSelectorProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+      </MotionModal>
 
       {matches.length === 0 ? (
         <View style={styles.emptyListContainer}>

@@ -57,7 +57,10 @@ jest.mock("react-native-reanimated", () => ({
     View: "View",
   },
   useAnimatedStyle: () => ({}),
-  useSharedValue: (value: number) => ({ value }),
+  useSharedValue: (value: number) => ({
+    value,
+    set(next: number) { this.value = next; },
+  }),
   withSequence: (...values: unknown[]) => values[0],
   withTiming: (value: number) => value,
 }));

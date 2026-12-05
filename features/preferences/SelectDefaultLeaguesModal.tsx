@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   FlatList,
   Image,
 } from "react-native";
@@ -24,6 +23,7 @@ import { useLeagueLogo } from "../football-matches/useLeagueLogo";
  * @property onSave Persists the provided selection as the new default leagues.
  */
 import { TaskOverlay } from "../../platform/navigation/taskNavigation";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface SelectDefaultLeaguesModalProps {
   /** Modal visibility flag. */
@@ -173,7 +173,7 @@ const SelectDefaultLeaguesModal: React.FC<SelectDefaultLeaguesModalProps> = ({
 
   return (
     <TaskOverlay open={visible} onClose={onClose} fallbackHref="/userPreferences/leagues" returnFocusId="DefaultLeaguesRow">
-      {({ open, dismiss, runAfterDismiss }) => <Modal
+      {({ open, dismiss, runAfterDismiss }) => <MotionModal
       visible={open}
       animationType="slide"
       transparent={false}
@@ -243,7 +243,7 @@ const SelectDefaultLeaguesModal: React.FC<SelectDefaultLeaguesModalProps> = ({
           </TouchableOpacity>
         )}
       </SafeAreaView>
-    </Modal>}
+    </MotionModal>}
     </TaskOverlay>
   );
 };

@@ -1,23 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import { Modal } from "react-native";
 import { Text, XStack, YStack, useTheme } from "tamagui";
 import { CounterControl } from "../../components/ui/CounterControl";
 import { ShellActionButton } from "../../components/ui/ShellActionButton";
 import { ShellCard } from "../../components/ui/ShellCard";
 import { MAX_ASSIGNMENT_COUNT } from "../../shared/assignments/types";
 import { hexWithAlpha } from "../../styles/shadows";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 export function AssignmentInfoModal({ visible, message, onClose }:
   { visible: boolean; message: string; onClose: () => void }): React.JSX.Element {
-  return <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
+  return <MotionModal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
     <YStack flex={1} justifyContent="center" alignItems="center" backgroundColor="$backgroundModalOverlay">
       <ShellCard variant="raised" margin="$5" width="85%" maxWidth={400} padding={25} borderRadius="$8" alignItems="center">
         <Text color="$colorSecondary" fontSize={14} marginBottom={15} textAlign="center">{message}</Text>
         <ShellActionButton label="Close" variant="secondary" widthMode="fit" borderRadius="$8" paddingVertical="$2.5" paddingHorizontal="$5" onPress={onClose} />
       </ShellCard>
     </YStack>
-  </Modal>;
+  </MotionModal>;
 }
 
 export function AssignmentPanel({ title, help, children, testID, compact = false }:

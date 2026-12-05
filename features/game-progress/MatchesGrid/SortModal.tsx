@@ -3,11 +3,12 @@
  * @description Modal component allowing users to choose a field and direction for sorting match/player listings. Displays options and indicates current selection with an arrow icon.
  */
 import React from "react";
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SortModalProps } from "./types";
 import { useColors } from "../../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../../styles/shadows";
+import { MotionModal } from "../../../platform/animation/MotionModal";
 
 /**
  * SortModal component
@@ -67,7 +68,7 @@ const SortModal: React.FC<SortModalProps> = ({
   );
 
   return (
-    <Modal
+    <MotionModal
       transparent={true}
       visible={visible}
       animationType="fade"
@@ -127,7 +128,7 @@ const SortModal: React.FC<SortModalProps> = ({
           </TouchableOpacity>
         </View>
       </TouchableOpacity>
-    </Modal>
+    </MotionModal>
   );
 };
 

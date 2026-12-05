@@ -4,6 +4,7 @@ import { AccessibilityInfo } from "react-native";
 export function useReducedMotion(): boolean {
   const [reduceMotion, setReduceMotion] = useState(true);
   useEffect(() => {
+    if (!AccessibilityInfo?.addEventListener || !AccessibilityInfo.isReduceMotionEnabled) return;
     let mounted = true;
     let settingChanged = false;
     const update = (value: boolean) => { if (mounted) setReduceMotion(value); };
