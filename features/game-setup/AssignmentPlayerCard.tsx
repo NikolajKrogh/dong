@@ -6,7 +6,6 @@ import { ShellActionButton } from "../../components/ui/ShellActionButton";
 import { MAX_ASSIGNMENT_COUNT } from "../../shared/assignments/types";
 import { AssignmentCounter } from "./AssignmentControls";
 import { MatchSelectionCard } from "./MatchSelectionCard";
-import { ADDITIONAL_MATCHES_LABEL } from "./assignmentCountCopy";
 
 export function AssignmentPlayerCard({ target, defaultCount, onSetCount, usesDefault = true, disabled, ...props }:
   React.ComponentProps<typeof MatchSelectionCard> & {
@@ -16,11 +15,11 @@ export function AssignmentPlayerCard({ target, defaultCount, onSetCount, usesDef
   }) {
   const remaining = target - props.selectedCount;
   const status = remaining === 0 ? `${props.selectedCount} selected` : remaining > 0 ? `${remaining} left` : `${-remaining} too many`;
-  return <MatchSelectionCard {...props} appearance="player" countNoun={ADDITIONAL_MATCHES_LABEL.toLowerCase()} statusLabel={props.badgeLabel ? undefined : status}
+  return <MatchSelectionCard {...props} appearance="player" additionalMatches statusLabel={props.badgeLabel ? undefined : status}
     renderBadge={onSetCount ? badge => <YStack>
     <AssignmentCounter compact subtle valueContent={badge} label={`${props.title}'s additional matches`} value={target} max={MAX_ASSIGNMENT_COUNT}
       disabled={disabled} onChange={onSetCount} />
-    {!usesDefault ? <Button unstyled alignSelf="center" disabled={disabled} paddingVertical="$1.5" paddingHorizontal={0}
+    {!usesDefault ? <Button unstyled alignSelf="center" disabled={disabled} minHeight={44} justifyContent="center" paddingVertical="$1.5" paddingHorizontal="$2"
       {...(Platform.OS === "web" ? { "aria-label": `Use default count for ${props.title}` } : { accessibilityLabel: `Use default count for ${props.title}` })} onPress={() => onSetCount(null)}
       pressStyle={{ opacity: 0.7 }} focusVisibleStyle={{ outlineWidth: 2, outlineColor: "$primaryFocus", outlineStyle: "solid", outlineOffset: 3 }}
       >

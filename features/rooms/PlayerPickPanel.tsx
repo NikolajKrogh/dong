@@ -3,7 +3,6 @@ import { Text, XStack, YStack } from "tamagui";
 
 import { MatchSelectionCard } from "../game-setup/MatchSelectionCard";
 import { AssignmentPlayerCard } from "../game-setup/AssignmentPlayerCard";
-import { ADDITIONAL_MATCHES_LABEL } from "../game-setup/assignmentCountCopy";
 import {
   SelectableMatchList,
   type SelectableMatch,
@@ -45,8 +44,7 @@ function getPickInstruction(cap: number, pickedCount: number): string {
 
   const remaining = cap - pickedCount;
   const matchLabel = remaining === 1 ? "match" : "matches";
-  if (pickedCount === 0) return `Choose ${remaining} additional ${matchLabel}.`;
-  return `Choose ${remaining} more.`;
+  return `${remaining} additional ${matchLabel} left to choose.`;
 }
 
 /**
@@ -169,7 +167,7 @@ export function PlayerPickPanel({
     {onSetCount ? <AssignmentPlayerCard {...cardProps} target={cap} defaultCount={defaultCount}
       usesDefault={usesDefault} onSetCount={onSetCount} disabled={isBusy}
       >{content}</AssignmentPlayerCard> :
-      <MatchSelectionCard {...cardProps} countNoun={ADDITIONAL_MATCHES_LABEL.toLowerCase()} headerAction={showSaveFeedback ? undefined : clearAction}
+      <MatchSelectionCard {...cardProps} additionalMatches headerAction={showSaveFeedback ? undefined : clearAction}
         renderBadge={showSaveFeedback ? badge => (
           <XStack gap="$2" flexWrap="wrap" alignItems="center">
             {badge}

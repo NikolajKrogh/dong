@@ -10,10 +10,10 @@ let committed: RoomAssignmentInput[] = [];
 let generationCount = 0;
 const reply = (route: Route, body: unknown) => route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
 
-export async function mockEditableAssignments(page: Page) {
+export async function mockEditableAssignments(page: Page, memberName = "Morgan") {
   await mockHostRoomServices(page);
   await mockConfigureStartGameServices(page);
-  snapshot = buildHostRoomSnapshot([{ id: member, displayName: "Morgan", membershipType: "registered", sessionRole: "member" }]);
+  snapshot = buildHostRoomSnapshot([{ id: member, displayName: memberName, membershipType: "registered", sessionRole: "member" }]);
   snapshot = { ...snapshot, state: "joinable", assignmentPolicyVersion: 2, configurationToken: "initial",
     capabilities: { perPlayerMatchCounts: true, assignmentPreview: true, editableAutomaticAssignments: true },
     assignmentMode: "automatic", commonMatchId: "common", assignments: [], picks: [],

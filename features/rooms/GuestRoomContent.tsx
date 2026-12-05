@@ -4,6 +4,7 @@ import { Text, XStack, YStack } from "tamagui";
 
 import { ASSIGNMENT_MODE } from "../../types/room";
 import type { GuestRoomSession } from "../../types/guestRoom";
+import { AssignmentMatchCount } from "../game-setup/AssignmentMatchCount";
 import { SelectableMatchList } from "../game-setup/SelectableMatchList";
 import { ADDITIONAL_MATCHES_LABEL, COMMON_MATCH_COUNT_NOTE } from "../game-setup/assignmentCountCopy";
 import { PlayerPickPanel } from "./PlayerPickPanel";
@@ -118,7 +119,10 @@ export function GuestRoomContent({
         } : {})}
       >
         {common ? (
-          <Text color="$colorMuted" fontSize={13}>Common match: {common.homeTeamName} vs {common.awayTeamName}</Text>
+          <YStack gap="$1">
+            <Text accessibilityRole="header" color="$color" fontSize={14} fontWeight="600">Common match</Text>
+            <Text color="$colorMuted" fontSize={13}>{common.homeTeamName} vs {common.awayTeamName}</Text>
+          </YStack>
         ) : null}
         <GuestMatches
           session={session}
@@ -166,9 +170,11 @@ export function GuestRoomContent({
               </YStack>
               {showPickProgress ? (
                 <YStack alignItems="flex-end" flexShrink={0}>
-                  <Text testID={`guest-pick-progress-${participant.id}`} color="$color" fontSize={14} fontWeight="600">
-                    {picks.filter((pick) => pick.participantId === participant.id).length}/{snapshot.assignmentPlan.targetsByParticipantId?.[participant.id] ?? cap}
-                  </Text>
+                  <AssignmentMatchCount
+                    testID={`guest-pick-progress-${participant.id}`}
+                    selected={picks.filter((pick) => pick.participantId === participant.id).length}
+                    target={snapshot.assignmentPlan.targetsByParticipantId?.[participant.id] ?? cap}
+                  />
                   <Text color="$colorMuted" fontSize={13}>{ADDITIONAL_MATCHES_LABEL}</Text>
                 </YStack>
               ) : null}
