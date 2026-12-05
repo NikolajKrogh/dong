@@ -180,7 +180,7 @@ function ShellActionContent({ icon, label, variant }: Pick<ShellActionButtonProp
   return <>
       {icon ? <XStack aria-hidden={isWeb ? true : undefined} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{icon}</XStack> : null}
       {label ? (
-        <ShellActionButtonLabel fontFamily={isWeb ? "system-ui" : undefined} surfaceText={variant === "surface"} textAction={variant === "text"}>
+        <ShellActionButtonLabel fontFamily={isWeb ? "$body" : undefined} surfaceText={variant === "surface"} textAction={variant === "text"}>
           {label}
         </ShellActionButtonLabel>
       ) : null}

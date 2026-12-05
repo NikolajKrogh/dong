@@ -246,7 +246,7 @@ const GameActionsSheet: React.FC<GameActionsSheetProps> = ({
               <Text
                 color="$color"
                 flexShrink={1}
-                fontFamily={notificationsOpen ? "system-ui" : undefined}
+                fontFamily={notificationsOpen ? "$body" : undefined}
                 fontSize="$5"
                 fontWeight="700"
                 {...(Platform.OS === "web" ? { role: "heading", "aria-level": 1 } : { accessibilityRole: "header" })}

@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { YStack } from "tamagui";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -55,8 +56,6 @@ interface PlayerCardProps {
   handleDrinkIncrement: (playerId: string) => void;
   /** Decrement handler. */
   handleDrinkDecrement: (playerId: string) => void;
-  /** Whether the current viewport uses the wide layout branch. */
-  isWideLayout: boolean;
   disabled: boolean;
 }
 
@@ -76,7 +75,6 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
     balanceLabel,
     handleDrinkIncrement,
     handleDrinkDecrement,
-    isWideLayout,
     disabled,
   }) => {
     const colors = useColors();
@@ -137,9 +135,10 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
     }
 
     return (
-      <View
+      <YStack
         testID={`GameProgressPlayerCard-${player.id}`}
-        style={[styles.playerCard, isWideLayout && styles.playerCardWide]}
+        style={styles.playerCard}
+        $wide={{ flex: 1, minWidth: 0 }}
       >
         {/* Player name and completion status */}
         <View style={styles.cardHeader}>
@@ -215,7 +214,7 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </YStack>
     );
   },
 );
@@ -259,7 +258,6 @@ const PlayersList: React.FC<PlayersListProps> = ({
         percentComplete={percentComplete}
         handleDrinkIncrement={handleDrinkIncrement}
         handleDrinkDecrement={handleDrinkDecrement}
-        isWideLayout={isWideLayout}
         disabled={disabled}
       />
     );
@@ -270,6 +268,7 @@ const PlayersList: React.FC<PlayersListProps> = ({
       testID="GameProgressPlayersList"
       data={players}
       keyExtractor={(item) => item.id}
+      key={isWideLayout ? "wide" : "narrow"}
       numColumns={isWideLayout ? 2 : 1}
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}

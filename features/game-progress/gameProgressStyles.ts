@@ -703,10 +703,6 @@ export function createGameProgressStyles(colors: Colors) {
       padding: 16,
       marginBottom: 12,
     },
-    playerCardWide: {
-      flex: 1,
-      minWidth: 0,
-    },
     cardHeader: {
       flexDirection: "row",
       justifyContent: "space-between",

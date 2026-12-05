@@ -11,7 +11,6 @@ const mockUseWindowDimensions = jest.fn(() => ({
 
 const mockStyles = {
   playerCard: { testStyle: "playerCard" },
-  playerCardWide: { testStyle: "playerCardWide" },
   cardHeader: {},
   playerName: {},
   statusBadge: {},
@@ -52,6 +51,8 @@ jest.mock("react-native", () => ({
   View: "View",
   useWindowDimensions: () => mockUseWindowDimensions(),
 }));
+
+jest.mock("tamagui", () => ({ YStack: "YStack" }));
 
 jest.mock("react-native-reanimated", () => ({
   __esModule: true,

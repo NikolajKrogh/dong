@@ -5,7 +5,7 @@ export const pageMaxWidth = {
   gameBoard: 1280,
 } as const;
 
-const WIDE_LAYOUT_MIN_WIDTH = 1024;
+export const WIDE_LAYOUT_MIN_WIDTH = 1024;
 
 export const isWideLayout = (width: number) => {
   return width >= WIDE_LAYOUT_MIN_WIDTH;
