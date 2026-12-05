@@ -112,6 +112,16 @@ describe("focused task navigation", () => {
     TestRenderer.act(() => host.unmount());
   });
 
+  it("closes the native task before running the action that opens the next task", () => {
+    const order: string[] = [];
+    const onClose = () => { order.push("close"); };
+    const openNext = () => { order.push("open next"); };
+    const owner = actCreate(<NativeOverlay open onClose={onClose} fallbackHref="/gameProgress">{panel}</NativeOverlay>);
+    TestRenderer.act(() => owner.root.findByProps({ testID: "panel" }).props.runAfterDismiss(openNext));
+    expect(order).toEqual(["close", "open next"]);
+    TestRenderer.act(() => owner.unmount());
+  });
+
   it("lets native Back dismiss the keyboard first and cleans up its scoped listener", () => {
     let listener: ((event: any) => boolean | null | undefined) | undefined;
     const remove = jest.fn();
