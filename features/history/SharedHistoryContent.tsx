@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, XStack, YStack } from 'tamagui';
 import { ShellActionButton } from '../../components/ui';
+import { buildAccountAuthRoute } from '../account';
 import GameDetailsModal from './GameDetailsModal';
 import type { useSocialHistory } from './useSocialHistory';
 import type { AccountStats } from './socialHistoryRepository';
@@ -96,7 +97,18 @@ function SharedTimeline({ view, username }: { view: SharedHistoryView; username:
   );
 }
 
-function SharedHistoryStatus({ view }: { view: SharedHistoryView }): React.ReactElement {
+const accountRecovery: Partial<Record<
+  NonNullable<SharedHistoryView['recoveryAction']>,
+  { label: string; route: '/auth' | '/auth/onboarding' | '/auth/reset-password' }
+>> = {
+  signIn: { label: 'Sign in', route: '/auth' },
+  chooseUsername: { label: 'Choose username', route: '/auth/onboarding' },
+  resetPassword: { label: 'Reset password', route: '/auth/reset-password' },
+};
+
+function SharedHistoryStatus({ view, returnTo, onBack }: SharedHistoryContentProps): React.ReactElement {
+  const action = view.recoveryAction;
+  const accountAction = action ? accountRecovery[action] : undefined;
   return (
     <>
       {view.checking ? (
@@ -105,7 +117,16 @@ function SharedHistoryStatus({ view }: { view: SharedHistoryView }): React.React
       {view.error ? (
         <YStack gap="$3">
           <Text color="$dangerForeground" accessibilityRole="alert">{view.error}</Text>
-          <ShellActionButton role="button" label="Retry" onPress={() => { void view.refresh(); }} />
+          {accountAction ? (
+            <ShellActionButton
+              label={accountAction.label}
+              href={buildAccountAuthRoute(accountAction.route, returnTo) as never}
+            />
+          ) : null}
+          {action === 'retry' ? (
+            <ShellActionButton label="Retry" onPress={() => { void view.refresh(); }} />
+          ) : null}
+          {action === 'back' ? <ShellActionButton label="Go back" onPress={onBack} /> : null}
         </YStack>
       ) : null}
     </>
@@ -206,13 +227,19 @@ function SharedHistoryDetails({
   );
 }
 
-export default function SharedHistoryContent({ view }: { view: SharedHistoryView }): React.ReactElement {
+interface SharedHistoryContentProps {
+  view: SharedHistoryView;
+  returnTo: string;
+  onBack: () => void;
+}
+
+export default function SharedHistoryContent({ view, returnTo, onBack }: SharedHistoryContentProps): React.ReactElement {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = view.data?.games.items.find((game) => game.id === selectedId) ?? null;
 
   return (
     <YStack gap="$4">
-      <SharedHistoryStatus view={view} />
+      <SharedHistoryStatus view={view} returnTo={returnTo} onBack={onBack} />
       <SharedHistoryDetails view={view} onSelectGame={setSelectedId} />
 
       {selected ? (

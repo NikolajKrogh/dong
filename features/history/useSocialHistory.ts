@@ -83,13 +83,33 @@ interface Display {
   targetId: string;
   status: 'checking' | 'ready' | 'error';
   data: SocialHistory | null;
-  error: string | null;
+  failure: SharedHistoryFailure | null;
   timeline: SocialPage<TimelinePoint> | null;
   paging: boolean;
 }
 
-const getSocialHistoryErrorMessage = (error: unknown): string =>
-  error instanceof SocialHistoryError ? error.message : SOCIAL_HISTORY_CONNECTION_ERROR;
+type SharedHistoryFailure = {
+  message: string;
+  action: 'signIn' | 'chooseUsername' | 'resetPassword' | 'retry' | 'back';
+};
+
+function getSocialHistoryFailure(error: unknown): SharedHistoryFailure {
+  if (!(error instanceof SocialHistoryError)) {
+    return { message: SOCIAL_HISTORY_CONNECTION_ERROR, action: 'retry' };
+  }
+  switch (error.code) {
+    case 'authentication_required':
+      return { message: 'Your account could not be verified.', action: 'retry' };
+    case 'username_required':
+      return { message: 'A username is required to view shared history.', action: 'back' };
+    case 'target_unavailable':
+    case 'comparison_not_allowed':
+    case 'invalid_input':
+      return { message: error.message, action: 'back' };
+    default:
+      return { message: error.message, action: 'retry' };
+  }
+}
 
 type SocialPageLoader<T> = (signal: AbortSignal) => Promise<SocialPage<T>>;
 type SocialPageUpdater<T> = (display: Display, page: SocialPage<T>) => Display;
@@ -119,11 +139,6 @@ function isSocialHistoryTargetAllowed(targetId: string, accountId: string, scope
     && !!accountId
     && targetId !== accountId
     && scopedAccountId === accountId;
-}
-
-function getSocialHistoryDisplayError(enabled: boolean, accountId: string, current: Display | null): string | null {
-  if (enabled) return current?.error ?? null;
-  return accountId ? 'This shared history link is invalid.' : 'Sign in to view shared history.';
 }
 
 const appendGamePage: SocialPageUpdater<SocialHistory['games']['items'][number]> = (display, page) => {
@@ -214,7 +229,7 @@ function useSocialHistoryDisplay(accountId: string, targetId: string, enabled: b
       targetId,
       status: 'checking',
       data: null,
-      error: null,
+      failure: null,
       timeline: null,
       paging: false,
     };
@@ -243,7 +258,7 @@ function useSocialHistoryDisplay(accountId: string, targetId: string, enabled: b
       setDisplay({
         ...checkingDisplay,
         status: 'error',
-        error: getSocialHistoryErrorMessage(error),
+        failure: getSocialHistoryFailure(error),
       });
     }
   }, [accountId, enabled, getQueryKey, targetId]);
@@ -325,7 +340,7 @@ async function requestSocialHistoryPage<T>(
       data: null,
       timeline: null,
       paging: false,
-      error: getSocialHistoryErrorMessage(error),
+      failure: getSocialHistoryFailure(error),
     });
   } finally {
     if (pageController.current === controller) {
@@ -385,18 +400,37 @@ export function useSocialHistory(targetId: string) {
     serial: display.serial,
     setDisplay: display.setDisplay,
   }, targetId);
-  const error = getSocialHistoryDisplayError(enabled, accountId, display.current);
+  const invalidTarget = !isAccountId(targetId) || targetId === accountId;
+  const failure = getSharedHistoryAccessFailure(invalidTarget, status) ?? display.current?.failure ?? null;
 
   return {
     data: display.current?.status === 'ready' ? display.current.data : null,
     timeline: display.current?.timeline ?? null,
-    checking: enabled && (!display.current || display.current.status === 'checking'),
+    checking: !failure && (!enabled || !display.current || display.current.status === 'checking'),
     paging: display.current?.paging ?? false,
-    error,
+    error: failure?.message ?? null,
+    recoveryAction: failure?.action ?? null,
     refresh: display.refresh,
     loadGames,
     loadTimeline,
   };
+}
+
+function getSharedHistoryAccessFailure(
+  invalidTarget: boolean,
+  status: ReturnType<typeof useAccountAuth>['status'],
+): SharedHistoryFailure | null {
+  if (invalidTarget) return { message: 'This shared history link is invalid.', action: 'back' };
+  switch (status) {
+    case 'signedOut':
+      return { message: 'Sign in to view shared history.', action: 'signIn' };
+    case 'needsUsername':
+      return { message: 'Choose a username to view shared history.', action: 'chooseUsername' };
+    case 'recoveringPassword':
+      return { message: 'Finish resetting your password to view shared history.', action: 'resetPassword' };
+    default:
+      return null;
+  }
 }
 
 function createAbortError(): Error {

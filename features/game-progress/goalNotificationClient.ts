@@ -50,6 +50,12 @@ export async function readNotificationIdentity(): Promise<NotificationIdentity |
   };
 }
 
+export class GoalNotificationRequestError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+  }
+}
+
 export async function invokeGoalNotification<T>(
   body: object, bearer?: string,
 ): Promise<T> {
@@ -66,7 +72,10 @@ export async function invokeGoalNotification<T>(
   });
   const payload = await response.json();
   if (!response.ok || payload?.ok !== true) {
-    throw new Error(payload?.code === "rate_limited" ? "rate_limited" : "unavailable");
+    throw new GoalNotificationRequestError(
+      payload?.code === "rate_limited" ? "rate_limited" : "unavailable",
+      response.status,
+    );
   }
   return payload as T;
 }

@@ -9,6 +9,8 @@ import SharedHistoryContent from './SharedHistoryContent';
 export default function SharedHistoryScreen(): React.ReactElement {
   const params = useLocalSearchParams<{ accountId?: string; returnTo?: string }>();
   const targetId = isAccountId(params.accountId) ? params.accountId : '';
+  const caller = params.returnTo === '/friends' ? '/friends' : '/history';
+  const comparisonHref = `/history-comparison/${targetId}?returnTo=${encodeURIComponent(caller)}`;
   const router = useRouter();
   const view = useSocialHistory(targetId);
 
@@ -18,8 +20,7 @@ export default function SharedHistoryScreen(): React.ReactElement {
       return;
     }
 
-    const destination = params.returnTo === '/friends' ? '/friends' : '/history';
-    router.replace(destination);
+    router.replace(caller);
   }
 
   return (
@@ -33,7 +34,7 @@ export default function SharedHistoryScreen(): React.ReactElement {
         />
       )}
     >
-      <SharedHistoryContent view={view} />
+      <SharedHistoryContent view={view} returnTo={comparisonHref} onBack={goBack} />
     </SettingsPage>
   );
 }

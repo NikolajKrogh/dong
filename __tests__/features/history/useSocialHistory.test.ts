@@ -2,7 +2,7 @@
 import React from 'react';
 import TestRenderer,{act} from 'react-test-renderer';
 import {usePersonalHistoryStats,useSocialHistory,useHistoryCoplayerContext,invalidateSocialHistory} from '../../../features/history/useSocialHistory';
-import {loadPersonalHistoryStats,loadSocialHistory,loadSharedGames,loadSharedTimeline,loadCoplayerContext} from '../../../features/history/socialHistoryRepository';
+import {loadPersonalHistoryStats,loadSocialHistory,loadSharedGames,loadSharedTimeline,loadCoplayerContext,SocialHistoryError} from '../../../features/history/socialHistoryRepository';
 import type {Person} from '../../../features/friends/friendsRepository';
 import {queryClient,setAccountScope} from '../../../lib/queryClient';
 import {useAccountAuth} from '../../../features/account';
@@ -45,9 +45,32 @@ it('clears cached friend data on connection failure and supports Retry',async ()
   jest.mocked(loadSocialHistory).mockRejectedValueOnce(new Error('offline'));
   await act(async () => {await current.refresh();});
   expect(current.data).toBeNull(); expect(current.error).toContain('Could not connect');
+  expect(current.recoveryAction).toBe('retry');
   await act(async () => {await current.refresh();});
   expect(current.data).not.toBeNull();
 });
+
+it('waits for account hydration before offering sign-in', async () => {
+  setAccountScope(null);
+  jest.mocked(useAccountAuth).mockReturnValue({ account: null, status: 'loading' } as ReturnType<typeof useAccountAuth>);
+  await mount();
+  expect(current.checking).toBe(true);
+  expect(current.recoveryAction).toBeNull();
+  jest.mocked(useAccountAuth).mockReturnValue({ account: null, status: 'signedOut' } as ReturnType<typeof useAccountAuth>);
+  await act(async () => { tree.update(React.createElement(Probe)); });
+  expect(current.recoveryAction).toBe('signIn');
+  expect(loadSocialHistory).not.toHaveBeenCalled();
+});
+
+it.each(['target_unavailable', 'comparison_not_allowed', 'invalid_input'])(
+  'returns a back action for %s without retaining protected data',
+  async code => {
+    jest.mocked(loadSocialHistory).mockRejectedValueOnce(new SocialHistoryError(code));
+    await mount();
+    expect(current.recoveryAction).toBe('back');
+    expect(current.data).toBeNull();
+  },
+);
 it('hides data in background and rechecks on foreground',async () => {
   await mount(); mockInteractive=false;
   await act(async () => {tree.update(React.createElement(Probe));}); expect(current.data).toBeNull();
