@@ -380,9 +380,6 @@ export const createUserPreferencesStyles = (
       fontWeight: "600",
       color: colors.textPrimary,
     },
-    resetButton: {
-      padding: 8,
-    },
     contentContainer: {
       flex: 1,
       backgroundColor: colors.backgroundLight,

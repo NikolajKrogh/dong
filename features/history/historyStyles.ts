@@ -144,10 +144,6 @@ export function createHistoryStyles(
       alignSelf: "center",
       paddingHorizontal: 20,
     } as ViewStyle,
-    headerBackButton: {
-      // Back button in pageHeader
-      padding: 8,
-    },
     headerTitle: {
       // Title in pageHeader
       ...textTitle,

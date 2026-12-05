@@ -6,6 +6,7 @@ import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import { View, TouchableOpacity, Text, useWindowDimensions } from "react-native";
 import AppIcon from "../../components/ui/AppIcon";
+import { ShellActionButton } from "../../components/ui";
 import { createHistoryStyles } from "./historyStyles";
 import { useColors } from "../../styles/theme";
 import { SortDirection } from "./SortHistoryModal";
@@ -52,15 +53,17 @@ const HistoryHeader: React.FC<HistoryHeaderProps> = ({
       testID="HistoryHeaderContainer"
       style={[styles.pageHeader, isWideLayout && styles.pageHeaderWide]}
     >
-      <TouchableOpacity
+      <ShellActionButton
         testID="HistoryHeaderBackButton"
-        accessibilityRole="button"
         accessibilityLabel="Back"
-        style={styles.headerBackButton}
+        variant="text"
+        widthMode="fit"
+        alignSelf="center"
+        flexShrink={0}
+        padding="$0"
         onPress={onBack}
-      >
-        <AppIcon name="arrow-back" size={24} color={colors.textPrimary} />
-      </TouchableOpacity>
+        icon={<AppIcon name="arrow-back" size={24} color={colors.textPrimary} />}
+      />
 
       <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
 

@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { ShellActionButton } from "../../components/ui";
 import { createUserPreferencesStyles } from "./preferencesStyles";
 import { LeagueEndpoint } from "../../constants/leagues";
 import { useLeagueLogo } from "../football-matches/useLeagueLogo";
@@ -224,14 +225,16 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
           <Text style={manageLeaguesModalStyles.headerTitle}>
             Manage Leagues
           </Text>
-          <TouchableOpacity
+          <ShellActionButton
             onPress={handleOpenResetConfirm}
-            accessibilityRole="button"
             accessibilityLabel="Reset leagues to defaults"
-            style={manageLeaguesModalStyles.resetButton}
-          >
-            <Ionicons name="refresh-outline" size={22} color={colors.danger} />
-          </TouchableOpacity>
+            variant="text"
+            widthMode="fit"
+            alignSelf="center"
+            flexShrink={0}
+            padding="$0"
+            icon={<Ionicons name="refresh-outline" size={22} color={colors.danger} />}
+          />
         </View>
 
         <View style={manageLeaguesModalStyles.contentContainer}>

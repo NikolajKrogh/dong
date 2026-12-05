@@ -31,7 +31,6 @@ jest.mock("../../../features/history/historyStyles", () => ({
   createHistoryStyles: () => ({
     pageHeader: {},
     pageHeaderWide: { testStyle: "pageHeaderWide" },
-    headerBackButton: {},
     headerTitle: {},
     headerSortButton: { testStyle: "headerSortButton" },
     rightPlaceholder: { testStyle: "rightPlaceholder" },
@@ -39,6 +38,9 @@ jest.mock("../../../features/history/historyStyles", () => ({
 }));
 
 jest.mock("../../../components/ui/AppIcon", () => () => null);
+jest.mock("../../../components/ui", () => ({
+  ShellActionButton: "ShellActionButton",
+}));
 
 describe("HistoryHeader responsive layout", () => {
   beforeEach(() => {
