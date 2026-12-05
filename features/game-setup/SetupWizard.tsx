@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { isWideLayout } from "../../styles/responsive";
+import { spacing, typography } from "../../styles/typeAndSpacing";
 import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
 import AppIcon, { AppIconName } from "../../components/ui/AppIcon";
@@ -15,7 +16,7 @@ import AppIcon, { AppIconName } from "../../components/ui/AppIcon";
 /**
  * One step of the wizard.
  * @property key Stable identifier; drives the React key and the step's testID.
- * @property name Label shown beside the icon in wide layout only.
+ * @property name Step label used by the controls and current-step summary.
  * @property icon Indicator icon.
  * @property content The step's panel.
  * @property canEnter Whether the step may be *entered* — it gates the indicator
@@ -99,7 +100,7 @@ const SetupWizard: React.FC<SetupWizardProps> = ({
   const lastStepIndex = Math.max(0, steps.length - 1);
   const isFirstStep = currentStep === 0;
   const isFinalStep = currentStep === lastStepIndex;
-  const currentStepContent = steps[currentStep]?.content;
+  const activeStep = steps[currentStep];
 
   const renderAction = (action: WizardAction) => (
     <WizardActionButton action={action} styles={styles} colors={colors} wideLayout={wideLayout} />
@@ -112,6 +113,24 @@ const SetupWizard: React.FC<SetupWizardProps> = ({
     >
       <WizardStepIndicator steps={steps} currentStep={currentStep} setCurrentStep={setCurrentStep}
         styles={styles} colors={colors} wideLayout={wideLayout} />
+      {!wideLayout && activeStep ? (
+        <Text
+          testID="SetupWizardCurrentStep"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={{
+            ...typography.label,
+            color: colors.textPrimary,
+            backgroundColor: colors.surface,
+            paddingHorizontal: spacing[3],
+            paddingVertical: spacing[2],
+            textAlign: "center",
+          }}
+        >
+          {`Step ${currentStep + 1} of ${steps.length} · ${activeStep.name}`}
+        </Text>
+      ) : null}
 
       <View style={[styles.wizardMainPanel, scrollsAsPage && { flex: 0, flexGrow: 1 }]}>
         {/* Step Content - Now scrollable */}
@@ -121,7 +140,7 @@ const SetupWizard: React.FC<SetupWizardProps> = ({
           showsVerticalScrollIndicator={true}
           keyboardShouldPersistTaps="handled"
         >
-          {currentStepContent}
+          {activeStep?.content}
         </ScrollView>
 
         {/* Navigation Buttons */}
@@ -240,7 +259,8 @@ function WizardStepIndicator({ steps, currentStep, setCurrentStep, styles, color
   const lastStepIndex = Math.max(0, steps.length - 1);
   return (
       <View
-        accessibilityRole="tablist"
+        role={Platform.OS === "web" ? "group" : undefined}
+        aria-label={Platform.OS === "web" ? "Setup steps" : undefined}
         testID="SetupWizardSteps"
         style={[
           styles.stepIndicatorContainer,
@@ -250,10 +270,10 @@ function WizardStepIndicator({ steps, currentStep, setCurrentStep, styles, color
         {steps.map((step, index) => (
           <React.Fragment key={step.key}>
             <TouchableOpacity
-              accessibilityRole="tab"
+              accessibilityRole="button"
               accessibilityLabel={`${step.name}, step ${index + 1} of ${steps.length}`}
-              accessibilityState={{ selected: currentStep === index, disabled: !step.canEnter }}
-              {...(Platform.OS === "web" ? { "aria-current": currentStep === index ? "step" as const : undefined, "aria-selected": currentStep === index, "aria-disabled": !step.canEnter } : {})}
+              accessibilityState={{ selected: Platform.OS === "web" ? undefined : currentStep === index, disabled: !step.canEnter }}
+              aria-current={Platform.OS === "web" && currentStep === index ? "step" : undefined}
               testID={`SetupWizardStep-${step.key}`}
               style={[
                 styles.stepButton,
@@ -274,6 +294,7 @@ function WizardStepIndicator({ steps, currentStep, setCurrentStep, styles, color
                 <Text
                   style={[
                     styles.stepButtonLabel,
+                    { flexShrink: 1 },
                     currentStep === index && styles.stepButtonLabelActive,
                   ]}
                 >

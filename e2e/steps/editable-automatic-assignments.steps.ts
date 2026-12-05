@@ -59,7 +59,7 @@ Given("a host is editing an automatic room with editable assignments", async ({ 
   await page.getByTestId("home-start-game-button").click();
   await page.getByTestId("home-create-room-button").click();
   await page.waitForURL(/\/lobby\//);
-  await page.getByRole("tab", { name: /^Assign, step/ }).click();
+  await page.getByRole("button", { name: /^Assign, step/ }).click();
   await expect(page.getByRole("button", { name: "Randomize Matches", exact: true })).toBeVisible();
 });
 
@@ -112,7 +112,7 @@ When("the host starts and edits the running automatic game", async ({ page }) =>
   await page.getByTestId("lobby-start-game").click();
   await enterStartedGame(page);
   await page.goto(new URL("/editGame", page.url()).toString());
-  await page.getByRole("tab", { name: /^Assign, step/ }).click();
+  await page.getByRole("button", { name: /^Assign, step/ }).click();
   const card = page.getByTestId(`lobby-assignment-player-${HOST_ROOM_PARTICIPANT_ID}`);
   await card.getByRole("button", { name: "Increase alice host's additional matches", exact: true }).click();
   await expect(card.getByText("Use default (2)", { exact: true })).toBeVisible();
