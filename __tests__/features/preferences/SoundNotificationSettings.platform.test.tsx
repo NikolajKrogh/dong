@@ -51,7 +51,7 @@ jest.mock("../../../components/ui", () => ({
 }));
 
 describe("SoundNotificationSettings", () => {
-  it("renders both synced toggles with their current values", () => {
+  it("names both synced toggles and renders their current values", () => {
     const SoundNotificationSettings =
       require("../../../features/preferences/SoundNotificationSettings").default;
 
@@ -72,6 +72,8 @@ describe("SoundNotificationSettings", () => {
     expect(labels).toContain("Sound & Notifications");
     expect(labels).toContain("Enable Sound");
     expect(labels).toContain("Common Match Notifications");
+    expect(toggles[0].props.accessibilityLabel).toBe("Enable Sound");
+    expect(toggles[1].props.accessibilityLabel).toBe("Common Match Notifications");
     expect(toggles[0].props.value).toBe(true);
     expect(toggles[1].props.value).toBe(false);
 
