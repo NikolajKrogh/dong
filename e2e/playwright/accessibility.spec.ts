@@ -91,6 +91,46 @@ async function auditAccessibility(page: Page, testInfo: TestInfo, selector = "bo
 }
 
 for (const theme of ["light", "dark"] as const) {
+  test(`${theme} seeded History card names its details action and supports keyboard activation`, async ({ page }, testInfo) => {
+    const matches = [
+      { id: "m1", homeTeam: "Arsenal", awayTeam: "Chelsea", homeGoals: 2, awayGoals: 1 },
+      { id: "m2", homeTeam: "Liverpool", awayTeam: "Everton", homeGoals: 3, awayGoals: 2 },
+    ];
+    const game = {
+      id: "g1",
+      date: "2026-10-29T10:00:00Z",
+      matches,
+      players: [{ id: "p1", name: "Alex", drinksTaken: 4 }],
+      playerAssignments: { p1: ["m1"] },
+      commonMatchId: "m1",
+      matchesPerPlayer: 1,
+    };
+    await page.addInitScript(state => {
+      localStorage.setItem("hasLaunched", "true");
+      localStorage.setItem("dong-storage", JSON.stringify({ state, version: 0 }));
+    }, { theme, history: [game] });
+    await mockTeamDataCatalogue(page);
+
+    await page.goto("/history");
+    const selector = '[data-testid="HistoryGameItem-g1"]';
+    const card = page.getByTestId("HistoryGameItem-g1");
+    await expect(card.getByText("View details · 1 more match", { exact: true })).toBeVisible();
+    await auditAccessibility(page, testInfo, selector, "history-card");
+    await expect(card).toHaveRole("button");
+    await expect(card).toHaveAccessibleName(/View details · 1 more match/);
+    await expect(card).toHaveAccessibleName(/Arsenal.*Chelsea.*Alex/i);
+    await testInfo.attach("history-card-accessible-name", {
+      body: await card.ariaSnapshot(),
+      contentType: "text/plain",
+    });
+
+    await card.focus();
+    await expect(card).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/[?&]gameId=g1/);
+    await expect(page.getByTestId("GameDetailsSections").getByTestId("HistoryMatchCard-m1")).toBeVisible();
+  });
+
   test(`${theme} corrected balances and captured status remain accessible`, async ({ page }, testInfo) => {
     const catalogSnapshot = {
       ...normalizeEspnScoreboard(liveBoard, "eng.1").matches[0], catalogMatchId: "123", observationVersion: "2",
