@@ -51,10 +51,10 @@ jest.mock("../../../features/preferences/AccountAvatar", () => ({ letter }: { le
   return ReactLocal.createElement(RN.Text, null, letter);
 });
 
-jest.mock("../../../features/preferences/SettingsMenuRow", () => ({ label, onPress }: any) => {
+jest.mock("../../../features/preferences/SettingsMenuRow", () => ({ label, href, onPress }: any) => {
   const ReactLocal = require("react");
   const RN = require("react-native");
-  return ReactLocal.createElement(RN.TouchableOpacity, { onPress, testID: `row-${label}` }, ReactLocal.createElement(RN.Text, null, label));
+  return ReactLocal.createElement(RN.TouchableOpacity, { onPress: href ? () => mockPush(href) : onPress, testID: `row-${label}` }, ReactLocal.createElement(RN.Text, null, label));
 });
 
 jest.mock("../../../components/ui", () => ({

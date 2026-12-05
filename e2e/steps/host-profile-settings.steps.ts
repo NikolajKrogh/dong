@@ -389,7 +389,7 @@ const openPreferences = async (page: Page, baseURL?: string | null) => {
 };
 
 const openProfile = async (page: Page) => {
-  await page.getByRole("button", { name: "Profile & username" }).click();
+  await page.getByRole("link", { name: "Profile & username" }).click();
   await expect(page.getByTestId("ProfileDisplayNameInput")).toBeVisible();
 };
 
@@ -552,13 +552,13 @@ Then(
 
     expect(expectedSettings).not.toBeNull();
 
-    await page.getByRole("button", { name: "Appearance" }).click();
+    await page.getByRole("link", { name: "Appearance" }).click();
     await expect
       .poll(() => getSwitchState(page, "ThemeSettingSwitch"))
       .toBe(expectedSettings?.theme === "dark");
     await returnToPreferences(page);
 
-    await page.getByRole("button", { name: "Sound & notifications" }).click();
+    await page.getByRole("link", { name: "Sound & notifications" }).click();
     await expect
       .poll(() => getSwitchState(page, "SoundSettingSwitch"))
       .toBe(expectedSettings?.soundEnabled ?? false);
@@ -567,7 +567,7 @@ Then(
       .toBe(expectedSettings?.commonMatchNotificationsEnabled ?? false);
     await returnToPreferences(page);
 
-    await page.getByRole("button", { name: "Leagues" }).click();
+    await page.getByRole("link", { name: "Leagues" }).click();
     await expect(page.getByTestId("ManageLeaguesRow")).toContainText(
       `${expectedSettings?.configuredLeagues.length ?? 0} leagues`,
     );

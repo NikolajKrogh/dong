@@ -1,5 +1,7 @@
 import React from "react";
 import TestRenderer from "react-test-renderer";
+import { Text as TamaguiText } from "tamagui";
+import { TamaguiTestProvider } from "../../../test-utils/tamagui";
 import { actCreate } from "../../../test-utils/render";
 
 const mockSetTheme = jest.fn();
@@ -19,22 +21,6 @@ jest.mock("../../../styles/theme", () => ({
     switchTrackOn: "#34C759",
     thumbOn: "#fff",
     thumbOff: "#fff",
-  }),
-}));
-
-jest.mock("../../../features/preferences/preferencesStyles", () => ({
-  createUserPreferencesStyles: () => ({
-    commonStyles: {
-      section: {},
-      sectionTitle: {},
-      card: {},
-    },
-    settingsStyles: {
-      preferenceRow: {},
-      labelContainer: {},
-      prefIcon: {},
-      preferenceLabel: {},
-    },
   }),
 }));
 
@@ -67,11 +53,11 @@ describe("AppearanceSettings shell adoption", () => {
       require("../../../features/preferences/AppearanceSettings").default;
 
     const renderer = actCreate(
-      React.createElement(AppearanceSettings)
+      React.createElement(TamaguiTestProvider, null, React.createElement(AppearanceSettings))
     );
 
     const { Text, Switch } = require("react-native");
-    const texts = renderer.root.findAllByType(Text);
+    const texts = [...renderer.root.findAllByType(Text), ...renderer.root.findAllByType(TamaguiText)];
     const labels = texts.map((t: any) => t.props.children).flat();
     expect(labels).toContain("Appearance");
     expect(labels).toContain("Dark Mode");
@@ -91,7 +77,7 @@ describe("AppearanceSettings shell adoption", () => {
       require("../../../features/preferences/AppearanceSettings").default;
 
     const renderer = actCreate(
-      React.createElement(AppearanceSettings)
+      React.createElement(TamaguiTestProvider, null, React.createElement(AppearanceSettings))
     );
 
     const { Switch } = require("react-native");
@@ -113,7 +99,7 @@ describe("AppearanceSettings shell adoption", () => {
       require("../../../features/preferences/AppearanceSettings").default;
 
     const renderer = actCreate(
-      React.createElement(AppearanceSettings)
+      React.createElement(TamaguiTestProvider, null, React.createElement(AppearanceSettings))
     );
 
     const { Switch } = require("react-native");

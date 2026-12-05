@@ -43,8 +43,8 @@ function SettingsAccountContent({ account, status, sessionNotice }: SettingsAcco
         </YStack>
       </XStack>
       {status === "ready" ? <>
-        <SettingsMenuRow label="Profile & username" icon="person-outline" onPress={() => router.push("/userPreferences/profile")} />
-        <SettingsMenuRow label="Friends" icon="people-outline" testID="settings-friends-button" last onPress={() => router.push("/friends")} />
+        <SettingsMenuRow label="Profile & username" icon="person-outline" href="/userPreferences/profile" />
+        <SettingsMenuRow label="Friends" icon="people-outline" testID="settings-friends-button" last href="/friends" />
       </> : null}
       {status === "needsUsername" ? (
         <ShellActionButton variant="surface" label="Finish account setup" onPress={() => router.push(buildAccountAuthRoute("/auth/onboarding", "/userPreferences") as never)} />
@@ -54,7 +54,6 @@ function SettingsAccountContent({ account, status, sessionNotice }: SettingsAcco
 }
 
 export default function PreferencesScreen() {
-  const router = useRouter();
   const { account, signOut, sessionNotice, status } = useAccountAuth();
   const theme = useGameStore((state) => state.theme);
   const configuredLeagues = useGameStore((state) => state.configuredLeagues);
@@ -77,9 +76,9 @@ export default function PreferencesScreen() {
 
       <ShellSection title="Preferences" marginBottom="$0">
         <ShellCard compact>
-          <SettingsMenuRow label="Appearance" icon="moon-outline" value={theme === "dark" ? "Dark" : "Light"} onPress={() => router.push("/userPreferences/appearance")} />
-          <SettingsMenuRow label="Sound & notifications" icon="volume-high-outline" onPress={() => router.push("/userPreferences/sound")} />
-          <SettingsMenuRow label="Leagues" icon="football-outline" value={`${configuredLeagues.length} leagues`} last onPress={() => router.push("/userPreferences/leagues")} />
+          <SettingsMenuRow label="Appearance" icon="moon-outline" value={theme === "dark" ? "Dark" : "Light"} href="/userPreferences/appearance" />
+          <SettingsMenuRow label="Sound & notifications" icon="volume-high-outline" href="/userPreferences/sound" />
+          <SettingsMenuRow label="Leagues" icon="football-outline" value={`${configuredLeagues.length} leagues`} last href="/userPreferences/leagues" />
         </ShellCard>
       </ShellSection>
 
