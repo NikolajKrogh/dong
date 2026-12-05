@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Animated, Text, TouchableOpacity, View } from "react-native";
-import { useColors } from "../../../styles/theme";
+import { Animated, Text, View } from "react-native";
+import type { ReactElement } from "react";
+import { CounterControl } from "../../../components/ui/CounterControl";
 import { formatMatchScore } from "../../football-matches/matchPresentation";
 import { createStyles } from "./styles";
 
@@ -47,8 +47,6 @@ export const ScoreControls = ({
   disabled = false,
   styles,
 }: ScoreControlsProps) => {
-  const colors = useColors();
-
   if (isApiControlledMatch) {
     // Read-only score display for API matches
     return (
@@ -75,90 +73,51 @@ export const ScoreControls = ({
     );
   }
 
+  const teams = [
+    { side: "home", goals: homeGoals, valueAnim: goalValueAnimHome, incrementAnim: incrementAnimHome, decrementAnim: decrementAnimHome },
+    { side: "away", goals: awayGoals, valueAnim: goalValueAnimAway, incrementAnim: incrementAnimAway, decrementAnim: decrementAnimAway },
+  ] as const;
+
+  function wrapAnimatedButton(animation: Animated.Value) {
+    return function wrapButton(button: ReactElement) {
+      return <Animated.View style={{ transform: [{ scale: animation }] }}>{button}</Animated.View>;
+    };
+  }
+
   return (
-    // Editable score controls for manual matches
     <View style={styles.goalActions}>
-      {/* Home team goal controls */}
-      <View style={styles.teamGoalControls}>
-        <View style={styles.scoreControlRow}>
-          <Animated.View style={{ transform: [{ scale: decrementAnimHome }] }}>
-            <TouchableOpacity
-              testID={`ManualScoreDecrement-${matchId}-home`}
-              style={[styles.actionButton, styles.blueButton]}
-              disabled={disabled}
-              onPress={() => {
+      {teams.map(({ side, goals, valueAnim, incrementAnim, decrementAnim }) => (
+        <View key={side} style={styles.teamGoalControls}>
+          <CounterControl
+            decrement={{
+              testID: `ManualScoreDecrement-${matchId}-${side}`,
+              accessibilityLabel: `Decrease ${side} score`,
+              disabled,
+              wrap: wrapAnimatedButton(decrementAnim),
+              onPress: () => {
                 if (disabled) return;
-                handleGoalDecrement(matchId, "home");
-                animateButtonPress(decrementAnimHome);
-              }}
-            >
-              <Ionicons name="remove" size={20} color={colors.white} />
-            </TouchableOpacity>
-          </Animated.View>
-
-          <Animated.View
-            style={[styles.goalCounter, { transform: [{ scale: goalValueAnimHome }] }]}
+                handleGoalDecrement(matchId, side);
+                animateButtonPress(decrementAnim);
+              },
+            }}
+            increment={{
+              testID: `ManualScoreIncrement-${matchId}-${side}`,
+              accessibilityLabel: `Increase ${side} score`,
+              disabled,
+              wrap: wrapAnimatedButton(incrementAnim),
+              onPress: () => {
+                if (disabled) return;
+                handleGoalIncrement(matchId, side);
+                animateButtonPress(incrementAnim);
+              },
+            }}
           >
-            <Text style={styles.goalValue}>{homeGoals ?? 0}</Text>
-          </Animated.View>
-
-          <Animated.View style={{ transform: [{ scale: incrementAnimHome }] }}>
-            <TouchableOpacity
-              testID={`ManualScoreIncrement-${matchId}-home`}
-              style={[styles.actionButton, styles.blueButton]}
-              disabled={disabled}
-              onPress={() => {
-                if (disabled) return;
-                handleGoalIncrement(matchId, "home");
-                animateButtonPress(incrementAnimHome);
-              }}
-            >
-              <Ionicons name="add" size={20} color={colors.white} />
-            </TouchableOpacity>
-          </Animated.View>
+            <Animated.View style={[styles.goalCounter, { transform: [{ scale: valueAnim }] }]}>
+              <Text style={styles.goalValue}>{goals ?? 0}</Text>
+            </Animated.View>
+          </CounterControl>
         </View>
-      </View>
-
-      {/* Away team goal controls */}
-      <View style={styles.teamGoalControls}>
-        <View style={styles.scoreControlRow}>
-          <Animated.View style={{ transform: [{ scale: decrementAnimAway }] }}>
-            <TouchableOpacity
-              testID={`ManualScoreDecrement-${matchId}-away`}
-              style={[styles.actionButton, styles.blueButton]}
-              disabled={disabled}
-              onPress={() => {
-                if (disabled) return;
-                handleGoalDecrement(matchId, "away");
-                animateButtonPress(decrementAnimAway);
-              }}
-            >
-              <Ionicons name="remove" size={20} color={colors.white} />
-            </TouchableOpacity>
-          </Animated.View>
-
-          <Animated.View
-            style={[styles.goalCounter, { transform: [{ scale: goalValueAnimAway }] }]}
-          >
-            <Text style={styles.goalValue}>{awayGoals ?? 0}</Text>
-          </Animated.View>
-
-          <Animated.View style={{ transform: [{ scale: incrementAnimAway }] }}>
-            <TouchableOpacity
-              testID={`ManualScoreIncrement-${matchId}-away`}
-              style={[styles.actionButton, styles.blueButton]}
-              disabled={disabled}
-              onPress={() => {
-                if (disabled) return;
-                handleGoalIncrement(matchId, "away");
-                animateButtonPress(incrementAnimAway);
-              }}
-            >
-              <Ionicons name="add" size={20} color={colors.white} />
-            </TouchableOpacity>
-          </Animated.View>
-        </View>
-      </View>
+      ))}
     </View>
   );
 };

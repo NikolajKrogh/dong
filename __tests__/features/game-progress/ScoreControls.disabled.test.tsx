@@ -1,15 +1,13 @@
 import React from "react";
 import { Animated } from "react-native";
 
+import { ShellActionButton } from "../../../components/ui/ShellActionButton";
+import { TamaguiTestProvider } from "../../../test-utils/tamagui";
 import { actCreate } from "../../../test-utils/render";
 import { ScoreControls } from "../../../features/game-progress/MatchQuickActionsModal/ScoreControls";
 
 jest.mock("@expo/vector-icons", () => ({
   Ionicons: () => null,
-}));
-
-jest.mock("../../../styles/theme", () => ({
-  useColors: () => ({ white: "#fff" }),
 }));
 
 describe("ScoreControls editability", () => {
@@ -19,43 +17,41 @@ describe("ScoreControls editability", () => {
     const animate = jest.fn();
     const value = () => new Animated.Value(1);
     const renderer = actCreate(
-      <ScoreControls
-        matchId="match-1"
-        homeGoals={0}
-        awayGoals={0}
-        isApiControlledMatch={false}
-        liveHomeScore={0}
-        liveAwayScore={0}
-        goalValueAnimHome={value()}
-        goalValueAnimAway={value()}
-        incrementAnimHome={value()}
-        decrementAnimHome={value()}
-        incrementAnimAway={value()}
-        decrementAnimAway={value()}
-        animateButtonPress={animate}
-        handleGoalIncrement={increment}
-        handleGoalDecrement={decrement}
-        disabled
-        styles={{
-          goalActions: {},
-          teamGoalControls: {},
-          scoreControlRow: {},
-          actionButton: {},
-          blueButton: {},
-          goalCounter: {},
-          goalValue: {},
-        } as never}
-      />,
+      <TamaguiTestProvider>
+        <ScoreControls
+          matchId="match-1"
+          homeGoals={0}
+          awayGoals={0}
+          isApiControlledMatch={false}
+          liveHomeScore={0}
+          liveAwayScore={0}
+          goalValueAnimHome={value()}
+          goalValueAnimAway={value()}
+          incrementAnimHome={value()}
+          decrementAnimHome={value()}
+          incrementAnimAway={value()}
+          decrementAnimAway={value()}
+          animateButtonPress={animate}
+          handleGoalIncrement={increment}
+          handleGoalDecrement={decrement}
+          disabled
+          styles={{
+            goalActions: {},
+            teamGoalControls: {},
+            goalCounter: {},
+            goalValue: {},
+          } as never}
+        />
+      </TamaguiTestProvider>,
     );
-    const buttons = [
-      renderer.root.findByProps({ testID: "ManualScoreDecrement-match-1-home" }),
-      renderer.root.findByProps({ testID: "ManualScoreIncrement-match-1-home" }),
-      renderer.root.findByProps({ testID: "ManualScoreDecrement-match-1-away" }),
-      renderer.root.findByProps({ testID: "ManualScoreIncrement-match-1-away" }),
-    ];
-
+    const buttons = renderer.root.findAllByType(ShellActionButton);
+    expect(buttons).toHaveLength(4);
     expect(buttons.every((button) => button.props.disabled === true)).toBe(true);
-    buttons.forEach((button) => button.props.onPress());
+    buttons.forEach((button) => {
+      const target = button.find((node) => typeof node.type === "string" && node.props.accessibilityRole === "button");
+      expect(target.props.accessibilityState.disabled).toBe(true);
+      expect(target.props.onPress).toBeUndefined();
+    });
     expect(increment).not.toHaveBeenCalled();
     expect(decrement).not.toHaveBeenCalled();
     expect(animate).not.toHaveBeenCalled();

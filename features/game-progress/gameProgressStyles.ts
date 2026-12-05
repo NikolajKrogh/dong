@@ -775,17 +775,6 @@ export function createGameProgressStyles(colors: Colors) {
       color: colors.textMuted,
       marginTop: 2,
     },
-    controlsContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-    },
-    controlButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      justifyContent: "center",
-      alignItems: "center",
-    },
     decrementButton: {
       backgroundColor: colors.danger,
     },
@@ -1027,9 +1016,6 @@ export function createGameProgressStyles(colors: Colors) {
       borderRadius: 25,
       boxShadow: `0px 2px 3.84px ${hexWithAlpha(colors.textPrimary, 0.25)}`,
       ...androidElevationFallback(3),
-    },
-    actionButton: {
-      backgroundColor: colors.primary,
     },
     quickActionButtonText: {
       fontSize: 24,

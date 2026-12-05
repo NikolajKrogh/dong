@@ -156,13 +156,16 @@ export const createStyles = (
     // For editable matches - with controls
     goalActions: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
       justifyContent: "space-between",
+      rowGap: 8,
       width: "100%",
       paddingVertical: 8,
     },
     teamGoalControls: {
-      flex: 1,
+      flexGrow: 1,
+      minWidth: 120,
       alignItems: "center",
     },
     teamLabel: {
@@ -171,31 +174,14 @@ export const createStyles = (
       color: colors.textSecondary,
       marginBottom: 4,
     },
-    scoreControlRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-    },
     goalCounter: {
       alignItems: "center",
-      paddingHorizontal: 20,
+      paddingHorizontal: 8,
     },
     goalValue: {
       fontSize: 32,
       fontWeight: "bold",
       color: colors.primary,
-    },
-    actionButton: {
-      width: 32,
-      height: 32,
-      borderRadius: 22,
-      justifyContent: "center",
-      alignItems: "center",
-      boxShadow: `0px 2px 3px ${hexWithAlpha(colors.black, 0.1)}`,
-      ...androidElevationFallback(2),
-    },
-    blueButton: {
-      backgroundColor: colors.primary,
     },
     // Goal Scorers display
     goalScorersContainer: {

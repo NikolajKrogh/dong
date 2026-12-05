@@ -3,7 +3,6 @@ import React, { useEffect, useMemo } from "react";
 import {
   FlatList,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -16,7 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { calculateDrinkBalance } from "./drinkBalance";
 
-import AppIcon from "../../components/ui/AppIcon";
+import { CounterControl } from "../../components/ui/CounterControl";
 import { Match, Player } from "../../store/gameStore";
 import { useColors } from "../../styles/theme";
 import { createGameProgressStyles } from "./gameProgressStyles";
@@ -177,42 +176,33 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
             <Text style={styles.requiredLabel}>Required</Text>
           </View>
 
-          <View style={styles.controlsContainer}>
-            <TouchableOpacity
-              testID={`DrinkDecrement-${player.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Decrease drinks consumed by ${player.name}`}
-              style={[styles.controlButton, styles.actionButton]}
-              disabled={disabled}
-              onPress={() => {
+          <CounterControl
+            decrement={{
+              testID: `DrinkDecrement-${player.id}`,
+              accessibilityLabel: `Decrease drinks consumed by ${player.name}`,
+              disabled,
+              onPress: () => {
                 if (disabled) return;
                 handleDrinkDecrement(player.id);
                 handleValueAnimation();
-              }}
-            >
-              <AppIcon name="remove" size={18} color={colors.textLight} />
-            </TouchableOpacity>
-
+              },
+            }}
+            increment={{
+              testID: `DrinkIncrement-${player.id}`,
+              accessibilityLabel: `Increase drinks consumed by ${player.name}`,
+              disabled,
+              onPress: () => {
+                if (disabled) return;
+                handleDrinkIncrement(player.id);
+                handleValueAnimation();
+              },
+            }}
+          >
             <Animated.View style={[styles.valueContainer, valueScaleStyle]}>
               <Text style={styles.controlValue}>{consumed.toFixed(1)}</Text>
               <Text style={styles.controlLabel}>Consumed</Text>
             </Animated.View>
-
-            <TouchableOpacity
-              testID={`DrinkIncrement-${player.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Increase drinks consumed by ${player.name}`}
-              style={[styles.controlButton, styles.actionButton]}
-              disabled={disabled}
-              onPress={() => {
-                if (disabled) return;
-                handleDrinkIncrement(player.id);
-                handleValueAnimation();
-              }}
-            >
-              <AppIcon name="add" size={18} color={colors.textLight} />
-            </TouchableOpacity>
-          </View>
+          </CounterControl>
         </View>
       </YStack>
     );

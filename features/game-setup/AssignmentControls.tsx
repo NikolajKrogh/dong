@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { Modal } from "react-native";
 import { Text, XStack, YStack, useTheme } from "tamagui";
+import { CounterControl } from "../../components/ui/CounterControl";
 import { ShellActionButton } from "../../components/ui/ShellActionButton";
 import { ShellCard } from "../../components/ui/ShellCard";
 import { MAX_ASSIGNMENT_COUNT } from "../../shared/assignments/types";
@@ -42,35 +43,30 @@ export function AssignmentCounter({ label, description, value, min = 0, max = In
   onChange, testID, compact = false, subtle = false, valueContent }:
   { label: string; description?: string; value: number; min?: number; max?: number; disabled?: boolean;
     onChange: (value: number) => void; testID?: string; compact?: boolean; subtle?: boolean; valueContent?: React.ReactNode }): React.JSX.Element {
-  const theme = useTheme();
-  const iconColor = subtle ? theme.colorMuted.get() : theme.colorLight.get();
-  const iconSize = subtle ? 16 : 20;
   return <XStack alignItems="center" justifyContent="space-between" marginBottom={compact ? 0 : "$4"}>
     {!compact ? <YStack flex={1} marginRight="$2">
       <Text color="$colorSecondary" fontSize={16} fontWeight="500">{label}</Text>
       {description ? <Text color="$colorMuted" fontSize={13} marginTop="$1">{description}</Text> : null}
     </YStack> : null}
-    <XStack alignItems="center">
-      <AssignmentCounterAction direction="decrement" label={label} value={value} min={min} max={max}
-        disabled={disabled} subtle={subtle} testID={testID} iconColor={iconColor} iconSize={iconSize} onChange={onChange} />
+    <CounterControl
+      appearance={subtle ? "quiet" : "filled"}
+      decrement={{
+        accessibilityLabel: `Decrease ${label.toLowerCase()}`,
+        testID: testID ? `${testID}-decrement` : undefined,
+        disabled: disabled || value <= min,
+        onPress: () => onChange(Math.max(min, value - 1)),
+      }}
+      increment={{
+        accessibilityLabel: `Increase ${label.toLowerCase()}`,
+        testID: testID ? `${testID}-increment` : undefined,
+        disabled: disabled || value >= max,
+        onPress: () => onChange(Math.min(max, value + 1)),
+      }}
+    >
       {valueContent ?? <Text testID={testID ? `${testID}-value` : undefined}
         color="$color" fontSize={16} fontWeight="bold" marginHorizontal="$2.5">{value}</Text>}
-      <AssignmentCounterAction direction="increment" label={label} value={value} min={min} max={max}
-        disabled={disabled} subtle={subtle} testID={testID} iconColor={iconColor} iconSize={iconSize} onChange={onChange} />
-    </XStack>
+    </CounterControl>
   </XStack>;
-}
-
-function AssignmentCounterAction({ direction, label, value, min, max, disabled, subtle, testID, iconColor, iconSize, onChange }:
-  { direction: "decrement" | "increment"; label: string; value: number; min: number; max: number; disabled: boolean;
-    subtle: boolean; testID?: string; iconColor: string; iconSize: number; onChange: (value: number) => void }): React.JSX.Element {
-  const decrement = direction === "decrement";
-  return <ShellActionButton variant={subtle ? "text" : "primary"} widthMode="fit" width={44} height={44} padding={0}
-    borderRadius={subtle ? "$3" : 22} accessibilityLabel={`${decrement ? "Decrease" : "Increase"} ${label.toLowerCase()}`}
-    testID={testID ? `${testID}-${direction}` : undefined}
-    disabled={disabled || (decrement ? value <= min : value >= max)}
-    onPress={() => onChange(decrement ? Math.max(min, value - 1) : Math.min(max, value + 1))}
-    icon={<Ionicons name={decrement ? "remove-outline" : "add-outline"} size={iconSize} color={iconColor} />} />;
 }
 
 export function AssignmentRandomizer({ value, max = MAX_ASSIGNMENT_COUNT, disabled, hasAssignments, onChange, onRandomize, testID }:
