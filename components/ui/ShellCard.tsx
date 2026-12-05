@@ -2,6 +2,16 @@ import React from "react";
 import { Platform } from "react-native";
 import { GetProps, YStack, styled } from "tamagui";
 
+const noDepth = {
+  ...(Platform.OS === "web" ? { boxShadow: "none" } : { shadowOpacity: 0 }),
+  elevation: 0,
+} as const;
+
+const raisedDepth = {
+  ...(Platform.OS === "web" ? { boxShadow: "0px 1px 2px rgba(0,0,0,0.2)" } : { shadowOpacity: 0.2 }),
+  elevation: 3,
+} as const;
+
 const ShellCardFrame = styled(YStack, {
   backgroundColor: "$surface",
   borderRadius: "$3",
@@ -19,15 +29,14 @@ const ShellCardFrame = styled(YStack, {
   elevation: 2,
 
   variants: {
-    elevated: {
-      false: {
-        ...(Platform.OS === "web" ? { boxShadow: "none" } : { shadowOpacity: 0 }),
-        elevation: 0,
+    variant: {
+      flat: {
+        ...noDepth,
+        backgroundColor: "transparent",
+        borderWidth: 0,
       },
-      true: {
-        ...(Platform.OS === "web" ? { boxShadow: "0px 1px 2px rgba(0,0,0,0.2)" } : { shadowOpacity: 0.2 }),
-        elevation: 3,
-      },
+      outlined: noDepth,
+      raised: raisedDepth,
     },
     compact: {
       true: {
@@ -47,8 +56,12 @@ const ShellCardFrame = styled(YStack, {
   } as const,
 });
 
-type ShellCardProps = GetProps<typeof ShellCardFrame>;
+type ShellCardProps = GetProps<typeof ShellCardFrame> & {
+  /** Existing callers can keep using elevated. An explicit variant takes precedence. */
+  elevated?: boolean;
+};
 
-export function ShellCard({ children, ...props }: ShellCardProps) {
-  return <ShellCardFrame {...props}>{children}</ShellCardFrame>;
+export function ShellCard({ variant, elevated, ...props }: ShellCardProps): React.JSX.Element {
+  const legacyVariant = elevated === undefined ? undefined : elevated ? "raised" : "outlined";
+  return <ShellCardFrame variant={variant ?? legacyVariant} {...props} />;
 }

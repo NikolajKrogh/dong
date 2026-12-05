@@ -12,7 +12,7 @@ export function AssignmentInfoModal({ visible, message, onClose }:
   { visible: boolean; message: string; onClose: () => void }): React.JSX.Element {
   return <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
     <YStack flex={1} justifyContent="center" alignItems="center" backgroundColor="$backgroundModalOverlay">
-      <ShellCard margin="$5" width="85%" maxWidth={400} padding={25} borderRadius="$8" alignItems="center">
+      <ShellCard variant="raised" margin="$5" width="85%" maxWidth={400} padding={25} borderRadius="$8" alignItems="center">
         <Text color="$colorSecondary" fontSize={14} marginBottom={15} textAlign="center">{message}</Text>
         <ShellActionButton label="Close" variant="secondary" widthMode="fit" borderRadius="$8" paddingVertical="$2.5" paddingHorizontal="$5" onPress={onClose} />
       </ShellCard>

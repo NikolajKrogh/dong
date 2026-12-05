@@ -30,9 +30,11 @@ export function MatchSelectionCard({ title, selectedCount, totalCount, collapsed
   compact = false, flat = false, appearance = "default" }: MatchSelectionCardProps): React.JSX.Element {
   const theme = useTheme();
   const isAssignmentPanel = !flat && appearance === "player";
-  const cardLayout = getCardLayout(flat, compact, isAssignmentPanel);
+  const cardLayout = getCardLayout(flat, compact);
   return <ShellCard testID={testID} style={style} width="auto"
-    {...(isAssignmentPanel ? { boxShadow: `0px 2px 3px ${theme.borderColor.get()}` } : { elevated: false })}
+    {...(isAssignmentPanel
+      ? { borderWidth: 0, boxShadow: `0px 2px 3px ${theme.borderColor.get()}` }
+      : { variant: flat ? "flat" : "outlined" })}
     {...cardLayout}>
     <MatchSelectionCardHeader
       title={title}
@@ -54,10 +56,8 @@ export function MatchSelectionCard({ title, selectedCount, totalCount, collapsed
   </ShellCard>;
 }
 
-function getCardLayout(flat: boolean, compact: boolean, isAssignmentPanel: boolean) {
+function getCardLayout(flat: boolean, compact: boolean) {
   return {
-    backgroundColor: flat ? "transparent" : "$surface",
-    borderWidth: flat || isAssignmentPanel ? 0 : 1,
     padding: flat ? 0 : "$4",
     gap: flat ? "$2" : 0,
     marginTop: flat || compact ? 0 : "$3",
