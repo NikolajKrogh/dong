@@ -64,8 +64,23 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await page.keyboard.press("ArrowRight");
   await expect(room).toBeFocused();
   await expect(room).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Casey", { exact: true })).toBeVisible();
-  await expect(page.getByRole("tabpanel", { name: /^Room/ }).getByText("Common match", { exact: true })).toBeVisible();
+  const roomPanel = page.getByRole("tabpanel", { name: /^Room/ });
+  const commonMatch = roomPanel.getByRole("region", { name: "Common match" });
+  const players = roomPanel.getByRole("region", { name: "Players" });
+  await expect(commonMatch.getByText("Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(commonMatch.getByText("Common match counts separately.")).toBeVisible();
+  await expect(players.getByText("Casey", { exact: true })).toBeVisible();
+  await expect(players.getByText("Host Owner with a deliberately long display name", { exact: true })).toBeVisible();
+  await expect(roomPanel.getByText("Guest access is temporary and only applies to this room on this device.")).toBeVisible();
+  const countHeading = players.getByText("Additional matches", { exact: true });
+  await expect(countHeading).toHaveCount(1);
+  const counts = players.getByRole("status");
+  await expect(counts).toHaveText(["0/4", "0/4", "1/4"]);
+  const headingBounds = (await countHeading.boundingBox())!;
+  for (const count of await counts.all()) {
+    const bounds = (await count.boundingBox())!;
+    expect(Math.abs(bounds.x + bounds.width - headingBounds.x - headingBounds.width)).toBeLessThan(1);
+  }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: $testInfo.outputPath("guest-room.png") });
   await page.keyboard.press("Home");
@@ -97,10 +112,11 @@ Then("the guest sees the common match separately from the zero additional picks"
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: /^Room/ })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: /^Room/ }).getByText("Common match", { exact: true })).toBeVisible();
-  const progress = page.getByTestId("guest-pick-progress-guest-mocked-participant");
+  const players = page.getByRole("region", { name: "Players" });
+  const progress = players.getByTestId("guest-pick-progress-guest-mocked-participant");
   await expect(progress).toHaveText("0/0");
   await expect(progress).toHaveAttribute("aria-label", "0 of 0 additional matches");
-  await expect(progress.locator("..")).toContainText("Additional matches");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
 });
 
 Then(/^a delayed guest pick stays readable until it (succeeds|fails)$/, async ({ page, $testInfo }, outcome: string) => {
@@ -800,10 +816,11 @@ When("the guest opens the Room tab", async ({ page }) => {
 });
 Then("the Room tab shows the guest pick progress", async ({ page }) => {
   await expect(page.getByRole("tabpanel", { name: /^Room/ }).getByText("Common match", { exact: true })).toBeVisible();
-  await expect(page.getByText("Casey", { exact: true })).toBeVisible();
-  const progress = page.getByTestId("guest-pick-progress-guest-mocked-participant");
+  const players = page.getByRole("region", { name: "Players" });
+  await expect(players.getByText("Casey", { exact: true })).toBeVisible();
+  const progress = players.getByTestId("guest-pick-progress-guest-mocked-participant");
   await expect(progress).toHaveText("1/2");
-  await expect(progress.locator("..")).toContainText("Additional matches");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
 });
 When("the guest returns to the Matches tab", async ({ page }) => {
   await page.getByRole("tab", { name: "Matches", exact: true }).click();
