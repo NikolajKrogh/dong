@@ -1,11 +1,13 @@
-import { Animated, Text, View } from "react-native";
-import type { ReactElement } from "react";
+import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from "react-native";
+import { type ReactElement, useEffect, useRef } from "react";
 import { CounterControl } from "../../../components/ui/CounterControl";
 import { formatMatchScore } from "../../football-matches/matchPresentation";
 import { createStyles } from "./styles";
 
 interface ScoreControlsProps {
   matchId: string;
+  homeTeam: string;
+  awayTeam: string;
   homeGoals: number;
   awayGoals: number;
   isApiControlledMatch: boolean;
@@ -24,12 +26,46 @@ interface ScoreControlsProps {
   styles: ReturnType<typeof createStyles>;
 }
 
+const feedbackStyles = StyleSheet.create({
+  status: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+  },
+});
+
+function ManualScoreFeedback({ score }: { score: string }) {
+  const previousScore = useRef(score);
+
+  useEffect(() => {
+    if (Platform.OS === "ios" && previousScore.current !== score) {
+      AccessibilityInfo.announceForAccessibilityWithOptions(score, { queue: true });
+    }
+    previousScore.current = score;
+  }, [score]);
+
+  return (
+    <Text
+      role="status"
+      {...(Platform.OS === "web"
+        ? { "aria-live": "polite", "aria-atomic": true }
+        : { accessibilityLiveRegion: "polite" })}
+      style={feedbackStyles.status}
+    >
+      {score}
+    </Text>
+  );
+}
+
 /**
  * Score display for the Overview tab: read-only for API-controlled matches,
  * or editable increment/decrement controls for manually-tracked matches.
  */
 export const ScoreControls = ({
   matchId,
+  homeTeam,
+  awayTeam,
   homeGoals,
   awayGoals,
   isApiControlledMatch,
@@ -74,8 +110,8 @@ export const ScoreControls = ({
   }
 
   const teams = [
-    { side: "home", goals: homeGoals, valueAnim: goalValueAnimHome, incrementAnim: incrementAnimHome, decrementAnim: decrementAnimHome },
-    { side: "away", goals: awayGoals, valueAnim: goalValueAnimAway, incrementAnim: incrementAnimAway, decrementAnim: decrementAnimAway },
+    { side: "home", name: homeTeam, goals: homeGoals, valueAnim: goalValueAnimHome, incrementAnim: incrementAnimHome, decrementAnim: decrementAnimHome },
+    { side: "away", name: awayTeam, goals: awayGoals, valueAnim: goalValueAnimAway, incrementAnim: incrementAnimAway, decrementAnim: decrementAnimAway },
   ] as const;
 
   function wrapAnimatedButton(animation: Animated.Value) {
@@ -86,23 +122,23 @@ export const ScoreControls = ({
 
   return (
     <View style={styles.goalActions}>
-      {teams.map(({ side, goals, valueAnim, incrementAnim, decrementAnim }) => (
+      {teams.map(({ side, name, goals, valueAnim, incrementAnim, decrementAnim }) => (
         <View key={side} style={styles.teamGoalControls}>
           <CounterControl
             decrement={{
               testID: `ManualScoreDecrement-${matchId}-${side}`,
-              accessibilityLabel: `Decrease ${side} score`,
-              disabled,
+              accessibilityLabel: `Decrease ${name} score`,
+              disabled: disabled || goals <= 0,
               wrap: wrapAnimatedButton(decrementAnim),
               onPress: () => {
-                if (disabled) return;
+                if (disabled || goals <= 0) return;
                 handleGoalDecrement(matchId, side);
                 animateButtonPress(decrementAnim);
               },
             }}
             increment={{
               testID: `ManualScoreIncrement-${matchId}-${side}`,
-              accessibilityLabel: `Increase ${side} score`,
+              accessibilityLabel: `Increase ${name} score`,
               disabled,
               wrap: wrapAnimatedButton(incrementAnim),
               onPress: () => {
@@ -113,11 +149,15 @@ export const ScoreControls = ({
             }}
           >
             <Animated.View style={[styles.goalCounter, { transform: [{ scale: valueAnim }] }]}>
-              <Text style={styles.goalValue}>{goals ?? 0}</Text>
+              <Text style={styles.goalValue}>{goals}</Text>
             </Animated.View>
           </CounterControl>
         </View>
       ))}
+      <ManualScoreFeedback
+        key={matchId}
+        score={`${homeTeam} ${homeGoals}, ${awayTeam} ${awayGoals}`}
+      />
     </View>
   );
 };

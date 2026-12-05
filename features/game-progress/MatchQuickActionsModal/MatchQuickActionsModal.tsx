@@ -199,6 +199,8 @@ const getScoreControlValues = (
   if (!match) return null;
   return {
     matchId: match.id,
+    homeTeam: match.homeTeam,
+    awayTeam: match.awayTeam,
     homeGoals: match.homeGoals ?? 0,
     awayGoals: match.awayGoals ?? 0,
     isApiControlledMatch,
@@ -262,6 +264,7 @@ const MatchQuickActionsModalView = ({
       statusBarTranslucent={true}
     >
       <TouchableOpacity
+        accessible={false}
         style={styles.overlayTouchable}
         activeOpacity={1}
         onPress={onClose}
@@ -284,6 +287,7 @@ const MatchQuickActionsModalView = ({
             ]}
           >
             <TouchableOpacity
+              accessible={false}
               activeOpacity={1}
               onPress={(event) => event.stopPropagation()}
               style={styles.modalInnerContainer}
