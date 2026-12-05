@@ -3,12 +3,19 @@ import { Platform } from "react-native";
 
 /**
  * Horizontal tabs activate as focus moves. Left and Right wrap, and Home and End
- * jump to the first and last tab. The selected tab and its panel are Tab stops.
+ * jump to the first and last tab. The selected tab is the tablist's only Tab stop.
+ * Supply an identity when linking to panels that already have stable IDs.
  */
-export function useTabKeyboard(activeIndex: number, onSelect: (index: number) => void) {
-  const id = useId();
-  const tabId = useCallback((index: number) => `${id}-tab-${index}`, [id]);
-  const panelId = (index: number) => `${id}-panel-${index}`;
+export function useTabKeyboard(
+  activeIndex: number,
+  onSelect: (index: number) => void,
+  identity?: { prefix: string; keys: readonly string[] },
+) {
+  const generatedId = useId();
+  const prefix = identity?.prefix ?? generatedId;
+  const keys = identity?.keys;
+  const tabId = useCallback((index: number) => `${prefix}-tab-${keys?.[index] ?? index}`, [prefix, keys]);
+  const panelId = (index: number) => `${prefix}-panel-${keys?.[index] ?? index}`;
   const focusTab = useCallback((index: number) => {
     if (Platform.OS === "web") document.getElementById(tabId(index))?.focus();
   }, [tabId]);

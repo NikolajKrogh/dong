@@ -6,12 +6,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
 
 import { ShellActionButton, ShellCard, ShellScreen } from "../../components/ui";
+import { useTabKeyboard } from "../../components/ui/useTabKeyboard";
 import type { GuestRoomSession } from "../../types/guestRoom";
 import { GuestRoomContent } from "./GuestRoomContent";
 import { roomSnapshotToActiveRoster } from "./roomSnapshotAdapter";
 import { useGuestRoomSession, type UseGuestRoomSessionResult } from "./useGuestRoomSession";
 
-type GuestRoomTab = "matches" | "room";
+const guestRoomTabs = ["matches", "room"] as const;
+// GuestRoomContent owns the existing guest-panel-* elements and keeps both panes mounted.
+const guestTabIdentity = { prefix: "guest", keys: guestRoomTabs };
+type GuestRoomTab = (typeof guestRoomTabs)[number];
 
 interface GuestRoomTabsProps {
   tab: GuestRoomTab;
@@ -20,60 +24,36 @@ interface GuestRoomTabsProps {
 }
 
 function GuestRoomTabs({ tab, participantCount, onSelect }: GuestRoomTabsProps): React.JSX.Element {
-  const buttons = useRef<Partial<Record<GuestRoomTab, HTMLButtonElement>>>({});
-
-  function handleKeyDown(event: React.KeyboardEvent, name: GuestRoomTab): void {
-    let next: GuestRoomTab;
-    switch (event.key) {
-      case "Home":
-        next = "matches";
-        break;
-      case "End":
-        next = "room";
-        break;
-      case "ArrowLeft":
-      case "ArrowRight":
-        next = name === "matches" ? "room" : "matches";
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    onSelect(next);
-    buttons.current[next]?.focus();
-  }
-
-  function renderTab(name: GuestRoomTab, label: string): React.JSX.Element {
-    const selected = tab === name;
-    return (
-      <ShellActionButton
-        label={label}
-        role="tab"
-        accessibilityRole="tab"
-        accessibilityState={{ selected }}
-        {...(Platform.OS === "web" ? {
-          ref: (node: HTMLButtonElement | null) => {
-            if (node) buttons.current[name] = node;
-          },
-          id: `guest-tab-${name}`,
-          "aria-controls": `guest-panel-${name}`,
-          tabIndex: selected ? 0 : -1,
-          onKeyDown: (event: React.KeyboardEvent) => handleKeyDown(event, name),
-        } : {})}
-        variant={selected ? "primary" : "surface"}
-        flex={1}
-        widthMode="fit"
-        alignSelf="stretch"
-        paddingHorizontal="$2"
-        onPress={() => onSelect(name)}
-      />
-    );
-  }
+  const { keyboardProps, tabProps } = useTabKeyboard(guestRoomTabs.indexOf(tab), (index) => {
+    onSelect(guestRoomTabs[index]);
+  }, guestTabIdentity);
 
   return (
-    <XStack gap="$2" paddingBottom="$3" role="tablist" accessibilityRole="tablist" accessibilityLabel="Guest room sections">
-      {renderTab("matches", "Matches")}
-      {renderTab("room", `Room · ${participantCount} players`)}
+    <XStack
+      gap="$2"
+      paddingBottom="$3"
+      {...(Platform.OS === "web"
+        ? { role: "tablist" as const, "aria-label": "Guest room sections" }
+        : { accessibilityRole: "tablist" as const, accessibilityLabel: "Guest room sections" })}
+      {...keyboardProps}
+    >
+      {guestRoomTabs.map((name, index) => {
+        const { nativeID, ...semantics } = tabProps(index);
+        return (
+          <ShellActionButton
+            key={name}
+            label={name === "matches" ? "Matches" : `Room · ${participantCount} players`}
+            {...semantics}
+            {...(Platform.OS === "web" ? { id: nativeID } : { nativeID })}
+            variant={tab === name ? "primary" : "surface"}
+            flex={1}
+            widthMode="fit"
+            alignSelf="stretch"
+            paddingHorizontal="$2"
+            onPress={() => onSelect(name)}
+          />
+        );
+      })}
     </XStack>
   );
 }
