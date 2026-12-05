@@ -1,3 +1,4 @@
+import { spacing, typography } from "../../styles/typeAndSpacing";
 import {
   ImageStyle,
   StyleSheet,
@@ -91,7 +92,7 @@ export function createHistoryStyles(
       flex: 1,
     },
     listContent: {
-      padding: 16,
+      padding: spacing[4],
     },
     listContentWide: {
       width: "100%",
@@ -99,11 +100,11 @@ export function createHistoryStyles(
       alignSelf: "center",
     },
     section: {
-      marginBottom: 24,
+      marginBottom: spacing[6],
     },
     sectionHeader: {
-      paddingHorizontal: 16,
-      marginBottom: 4,
+      paddingHorizontal: spacing[4],
+      marginBottom: spacing[1],
     },
     tabsContainer: {
       flexDirection: "row",
@@ -150,7 +151,7 @@ export function createHistoryStyles(
     headerTitle: {
       // Title in pageHeader
       ...textTitle,
-      fontSize: 18,
+      ...typography.heading,
       flex: 1,
     } as TextStyle,
     headerSortButton: {
@@ -332,17 +333,17 @@ export function createHistoryStyles(
     sectionTitle: {
       // Main section titles (Overall, Player Rankings)
       ...textTitle,
-      fontSize: 20,
-      marginBottom: 12,
-      paddingHorizontal: 16,
+      ...typography.sectionHeading,
+      marginBottom: spacing[3],
+      paddingHorizontal: spacing[4],
     } as TextStyle,
     sectionSubtitle: {
       // Subtitle below section title
       ...baseText,
-      fontSize: 14, // Smaller than title
+      ...typography.body,
       color: colors.textMuted,
-      marginBottom: 16, // More space after subtitle
-      paddingHorizontal: 16,
+      marginBottom: spacing[4], // More space after subtitle
+      paddingHorizontal: spacing[4],
     } as TextStyle,
     gameDate: {
       // Date in GameHistoryItem header
@@ -441,7 +442,7 @@ export function createHistoryStyles(
     modalTitle: {
       // Modal title text
       ...textTitle,
-      fontSize: 18,
+      ...typography.heading,
     } as TextStyle,
     modalDate: {
       // Date text inside modal
@@ -454,7 +455,7 @@ export function createHistoryStyles(
     modalSectionTitle: {
       // Section titles inside modal
       ...textTitle,
-      fontSize: 18,
+      ...typography.heading,
       marginLeft: 8,
     } as TextStyle,
     modalPlayerName: {
@@ -479,7 +480,7 @@ export function createHistoryStyles(
     modalScoreText: {
       // Score text inside modal match card
       ...textTitle, // Use title style for boldness
-      fontSize: 24,
+      ...typography.score,
       paddingHorizontal: 8,
     } as TextStyle,
     modalScoreDivider: {
@@ -516,7 +517,7 @@ export function createHistoryStyles(
     scoreText: {
       // Score in GameHistoryItem match list
       ...textTitle,
-      fontSize: 18,
+      ...typography.compactScore,
       paddingHorizontal: 8,
     } as TextStyle,
     vsText: {

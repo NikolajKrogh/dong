@@ -1,3 +1,4 @@
+import { spacing, typography } from "../../styles/typeAndSpacing";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 import type { darkColors as Dark, lightColors as Light } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
@@ -214,9 +215,8 @@ export function createGameProgressStyles(colors: Colors) {
       backgroundColor: colors.primaryTransparentLight,
     },
     lastUpdateText: {
-      fontSize: 12,
+      ...typography.metadata,
       color: colors.textSecondary,
-      fontWeight: "500",
       marginLeft: 4,
     },
     sortToggleButton: {
@@ -239,8 +239,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     liveText: {
       color: colors.textLight,
-      fontSize: 10,
-      fontWeight: "bold",
+      ...typography.metadata,
     },
     gridLiveIndicator: {
       position: "absolute",
@@ -254,8 +253,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gridLiveText: {
       color: colors.textLight,
-      fontSize: 8,
-      fontWeight: "bold",
+      ...typography.metadata,
     },
 
     // ============ Score Styles ============
@@ -266,10 +264,9 @@ export function createGameProgressStyles(colors: Colors) {
       marginHorizontal: 25,
     },
     gridScoreText: {
-      fontSize: 16,
-      fontWeight: "bold",
+      ...typography.compactScore,
       color: colors.primaryDark,
-      marginHorizontal: 8,
+      marginHorizontal: spacing[2],
     },
     teamScoreContainer: {
       flexDirection: "row",
@@ -353,8 +350,8 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gameplayMatchCard: {
       ...baseCard,
-      margin: 6,
-      padding: 10,
+      margin: spacing[1.5],
+      padding: spacing[2.5],
       borderWidth: 1,
       borderColor: colors.borderLight,
       boxShadow: `0px 1px 1.5px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
@@ -363,7 +360,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gridItem: {
       flex: 1,
-      height: 90,
+      minHeight: 90,
     },
 
     // ============ Match Header & Content Styles ============
@@ -582,7 +579,7 @@ export function createGameProgressStyles(colors: Colors) {
       flexDirection: "row",
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: spacing[3],
     },
     teamColumn: {
       alignItems: "center",
@@ -599,17 +596,16 @@ export function createGameProgressStyles(colors: Colors) {
       justifyContent: "space-around",
       borderTopWidth: 1,
       borderTopColor: colors.borderLight,
-      paddingTop: 8,
+      paddingTop: spacing[2],
     },
     statItem: {
       flexDirection: "row",
       alignItems: "center",
     },
     statValue: {
-      fontSize: 13,
-      fontWeight: "500",
+      ...typography.label,
       color: colors.textSecondary,
-      marginLeft: 4,
+      marginLeft: spacing[1],
     },
     playerPreview: {
       fontSize: 11,
@@ -831,9 +827,8 @@ export function createGameProgressStyles(colors: Colors) {
       marginBottom: 2,
     },
     playerBadgeText: {
-      fontSize: 11,
+      ...typography.metadata,
       color: colors.primaryDark,
-      fontWeight: "500",
     },
     countBadge: {
       backgroundColor: colors.background,
@@ -842,9 +837,8 @@ export function createGameProgressStyles(colors: Colors) {
       paddingHorizontal: 6,
     },
     countBadgeText: {
-      fontSize: 11,
+      ...typography.metadata,
       color: colors.textMuted,
-      fontWeight: "500",
     },
 
     // ============ Drink Stats & Counter Styles ============
@@ -1201,7 +1195,7 @@ export function createGameProgressStyles(colors: Colors) {
       paddingHorizontal: 6,
     },
     matchList_ScoreText: {
-      fontSize: 26,
+      ...typography.score,
     },
     matchList_StatusText: {
       fontSize: 20,
