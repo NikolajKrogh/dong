@@ -1,120 +1,34 @@
 import React from "react";
-import TestRenderer from "react-test-renderer";
+import { act } from "react-test-renderer";
 import { actCreate } from "../../../test-utils/render";
+import { TamaguiTestProvider } from "../../../test-utils/tamagui";
+import HistoryHeader from "../../../features/history/HistoryHeader";
 
-const mockUseWindowDimensions = jest.fn(() => ({
-  width: 390,
-  height: 844,
-  scale: 1,
-  fontScale: 1,
-}));
+it.each([true, false])("preserves History actions with showSortButton=%s", (showSortButton) => {
+  const onBack = jest.fn();
+  const onOpenSortModal = jest.fn();
+  const renderer = actCreate(
+    <TamaguiTestProvider>
+      <HistoryHeader
+        title="Game History"
+        onBack={onBack}
+        showSortButton={showSortButton}
+        sortDirection="desc"
+        onOpenSortModal={onOpenSortModal}
+      />
+    </TamaguiTestProvider>,
+  );
+  const back = renderer.root.findAllByProps({ testID: "HistoryHeaderBackButton" })[0];
+  const sort = renderer.root.findAllByProps({ testID: "HistoryHeaderSortButton" });
 
-jest.mock("react-native", () => ({
-  Platform: { OS: "web", select: (o: Record<string, unknown>) => o.web ?? o.default },
-  Text: "Text",
-  TouchableOpacity: "TouchableOpacity",
-  View: "View",
-  useWindowDimensions: () => mockUseWindowDimensions(),
-}));
+  act(() => back.props.onPress());
+  expect(onBack).toHaveBeenCalledTimes(1);
 
-jest.mock("../../../styles/theme", () => ({
-  useColors: () => ({
-    primary: "#123456",
-    textPrimary: "#111111",
-    textSecondary: "#222222",
-    borderLighter: "#cccccc",
-    surface: "#ffffff",
-  }),
-}));
-
-jest.mock("../../../features/history/historyStyles", () => ({
-  createHistoryStyles: () => ({
-    pageHeader: {},
-    pageHeaderWide: { testStyle: "pageHeaderWide" },
-    headerBackButton: {},
-    headerTitle: {},
-    headerSortButton: { testStyle: "headerSortButton" },
-    rightPlaceholder: { testStyle: "rightPlaceholder" },
-  }),
-}));
-
-jest.mock("../../../components/ui/AppIcon", () => () => null);
-
-describe("HistoryHeader responsive layout", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockUseWindowDimensions.mockReturnValue({
-      width: 390,
-      height: 844,
-      scale: 1,
-      fontScale: 1,
-    });
-  });
-
-  it("renders the back and sort actions for the games tab", () => {
-    const onBack = jest.fn();
-    const onOpenSortModal = jest.fn();
-    const HistoryHeader =
-      require("../../../features/history/HistoryHeader").default;
-
-    const renderer = actCreate(
-      React.createElement(HistoryHeader, {
-        title: "Game History",
-        onBack,
-        showSortButton: true,
-        sortDirection: "desc",
-        onOpenSortModal,
-      }),
-    );
-
-    const backButton = renderer.root.findByProps({
-      testID: "HistoryHeaderBackButton",
-    });
-    const sortButton = renderer.root.findByProps({
-      testID: "HistoryHeaderSortButton",
-    });
-
-    TestRenderer.act(() => {
-      backButton.props.onPress();
-      sortButton.props.onPress();
-    });
-
-    expect(onBack).toHaveBeenCalledTimes(1);
+  if (showSortButton) {
+    act(() => sort[0].props.onPress());
     expect(onOpenSortModal).toHaveBeenCalledTimes(1);
-  });
-
-  it("adds the wide header treatment on desktop-sized viewports", () => {
-    mockUseWindowDimensions.mockReturnValue({
-      width: 1280,
-      height: 900,
-      scale: 1,
-      fontScale: 1,
-    });
-
-    const HistoryHeader =
-      require("../../../features/history/HistoryHeader").default;
-
-    const renderer = actCreate(
-      React.createElement(HistoryHeader, {
-        title: "Game History",
-        onBack: jest.fn(),
-        showSortButton: false,
-        sortDirection: "asc",
-        onOpenSortModal: jest.fn(),
-      }),
-    );
-
-    const container = renderer.root.findByProps({
-      testID: "HistoryHeaderContainer",
-    });
-    const placeholder = renderer.root.findByProps({
-      testID: "HistoryHeaderPlaceholder",
-    });
-
-    expect(container.props.style).toEqual([
-      {},
-      { testStyle: "pageHeaderWide" },
-    ]);
-    expect(placeholder.props.style).toEqual({ testStyle: "rightPlaceholder" });
-  });
+  } else {
+    expect(sort).toHaveLength(0);
+  }
+  act(() => renderer.unmount());
 });

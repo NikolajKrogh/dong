@@ -37,7 +37,6 @@ jest.mock("react-native", () => ({
 }));
 
 jest.mock("tamagui", () => ({ Text: "Text", YStack: "View" }));
-jest.mock("../../../styles/responsive", () => ({ isWideLayout: (width: number) => width >= 768 }));
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }) }));

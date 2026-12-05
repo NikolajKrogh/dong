@@ -7,17 +7,19 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   FlatList,
   Image,
   Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { ShellActionButton } from "../../components/ui";
 import { createUserPreferencesStyles } from "./preferencesStyles";
 import { LeagueEndpoint } from "../../constants/leagues";
 import { useLeagueLogo } from "../football-matches/useLeagueLogo";
 import { useColors } from "../../styles/theme";
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /** Props for `ManageLeaguesModal`. */
 interface ManageLeaguesModalProps {
@@ -144,6 +146,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
     () => createUserPreferencesStyles(colors),
     [colors]
   );
+  const reduceMotion = useReducedMotion();
   const fadeAnims = useRef<{ [key: string]: Animated.Value }>({});
   const [showResetConfirm, setShowResetConfirm] = React.useState(false);
 
@@ -165,7 +168,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
 
   const handleRemoveLeagueWithAnimation = React.useCallback((leagueCode: string) => {
     const anim = fadeAnims.current[leagueCode];
-    if (anim) {
+    if (anim && !reduceMotion) {
       Animated.timing(anim, {
         toValue: 0, // Fade out and shrink
         duration: 300,
@@ -176,10 +179,9 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
         delete fadeAnims.current[leagueCode];
       });
     } else {
-      // Fallback if animation value not found (should not happen)
       removeLeague(leagueCode);
     }
-  }, [removeLeague]);
+  }, [reduceMotion, removeLeague]);
 
   const renderLeague = React.useCallback(({ item }: { item: LeagueEndpoint }) => {
     // Ensure animation value exists, initialize if new to the list.
@@ -207,7 +209,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
   }, [resetLeaguesToDefaults]);
 
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       animationType="slide"
       transparent={false}
@@ -224,14 +226,16 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
           <Text style={manageLeaguesModalStyles.headerTitle}>
             Manage Leagues
           </Text>
-          <TouchableOpacity
+          <ShellActionButton
             onPress={handleOpenResetConfirm}
-            accessibilityRole="button"
             accessibilityLabel="Reset leagues to defaults"
-            style={manageLeaguesModalStyles.resetButton}
-          >
-            <Ionicons name="refresh-outline" size={22} color={colors.danger} />
-          </TouchableOpacity>
+            variant="text"
+            widthMode="fit"
+            alignSelf="center"
+            flexShrink={0}
+            padding="$0"
+            icon={<Ionicons name="refresh-outline" size={22} color={colors.danger} />}
+          />
         </View>
 
         <View style={manageLeaguesModalStyles.contentContainer}>
@@ -300,7 +304,7 @@ const ManageLeaguesModal: React.FC<ManageLeaguesModalProps> = ({
           </View>
         )}
       </SafeAreaView>
-    </Modal>
+    </MotionModal>
   );
 };
 

@@ -36,7 +36,7 @@ When("the host opens the {word} step", async ({ page }, stepName: string) => {
   if (!key) {
     throw new Error(`Unknown wizard step "${stepName}"`);
   }
-  const stepButton = page.getByRole("tab", { name: new RegExp(`^${stepName}, step `) });
+  const stepButton = page.getByRole("button", { name: new RegExp(`^${stepName}, step `) });
   await expect(stepButton).toBeVisible({ timeout: 10_000 });
   await stepButton.click();
 });
@@ -88,7 +88,7 @@ When(
   async ({ page }) => {
     // The Common step is the wizard's own card grid, the same one single player
     // uses, rather than a per-row "Make Common Match" button in a pool list.
-    await page.getByRole("tab", { name: /^Common, step / }).click();
+    await page.getByRole("button", { name: /^Common, step / }).click();
     const commonCard = page.getByTestId("common-match-option-match-1").filter({ visible: true });
     await expect(commonCard).toBeVisible({ timeout: 10_000 });
     await commonCard.click();

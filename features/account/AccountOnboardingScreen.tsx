@@ -1,3 +1,4 @@
+import { pageMaxWidth } from "../../styles/responsive";
 import React from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,7 +23,7 @@ const AccountOnboardingScreen = () => {
     : (prefillNameValue ?? "");
 
   return (
-    <ShellScreen padded={false} centerContent contentMaxWidth={720}>
+    <ShellScreen padded={false} centerContent contentMaxWidth={pageMaxWidth.form}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <AuthHeader title="Choose username" />
         <KeyboardAvoidingView

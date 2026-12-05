@@ -181,13 +181,15 @@ describe("PlayerPickPanel", () => {
   });
 
   it("restores authoritative picks after a failed save finishes with unchanged server picks", () => {
-    const renderer = render();
+    const renderer = render({ showSaveFeedback: true });
     TestRenderer.act(() => list(renderer).props.onToggleMatch("m1"));
     const { PlayerPickPanel } = require("../../../features/rooms/PlayerPickPanel");
     const { TamaguiTestProvider } = require("../../../test-utils/tamagui");
     for (const isBusy of [true, false]) {
       TestRenderer.act(() => renderer.update(React.createElement(TamaguiTestProvider, null,
-        React.createElement(PlayerPickPanel, { matches: MATCHES, myPicks: [], cap: 2, onSetPicks: jest.fn(), isBusy }))));
+        React.createElement(PlayerPickPanel, { matches: MATCHES, myPicks: [], cap: 2, onSetPicks: jest.fn(), isBusy, showSaveFeedback: true }))));
+      expect(list(renderer).props.pendingMatchId).toBe(isBusy ? "m1" : undefined);
+      expect(list(renderer).props.keepDisabledMatchesReadable).toBe(isBusy);
     }
     expect(list(renderer).props.selectedMatchIds).toEqual([]);
   });

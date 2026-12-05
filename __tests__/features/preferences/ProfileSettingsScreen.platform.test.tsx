@@ -42,10 +42,10 @@ jest.mock("../../../features/preferences/ProfileSection", () => () => {
   return R.createElement(RN.Text, null, "Display name form");
 });
 
-jest.mock("../../../features/preferences/SettingsMenuRow", () => ({ label, onPress }: any) => {
+jest.mock("../../../features/preferences/SettingsMenuRow", () => ({ label, href, onPress }: any) => {
   const R = require("react");
   const RN = require("react-native");
-  return R.createElement(RN.TouchableOpacity, { testID: `row-${label}`, onPress }, R.createElement(RN.Text, null, label));
+  return R.createElement(RN.TouchableOpacity, { testID: `row-${label}`, onPress: href ? () => mockPush(href) : onPress }, R.createElement(RN.Text, null, label));
 });
 
 jest.mock("../../../components/ui", () => ({

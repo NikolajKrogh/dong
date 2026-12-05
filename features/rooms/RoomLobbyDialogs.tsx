@@ -1,13 +1,13 @@
 import {
   useCallback
 } from "react";
-import { Modal } from "react-native";
 import { Text, YStack } from "tamagui";
 import { ShellActionButton } from "../../components/ui";
 import { ASSIGNMENT_MODE_LABELS } from "../../types/room";
 import { LobbyAssignmentController, RoomLobbyExit } from "./RoomLobbyWizard";
 import { SuccessorChooserModal } from "./SuccessorChooserModal";
 import { RoomLobbyConfigure } from "./useLobbyAssignmentController";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 export function RoomLobbyDialogs({
   assignment,
@@ -119,7 +119,7 @@ function AssignmentModeSwitchDialog({
 }) {
   const pendingMode = assignment.pendingModeSwitch;
   return (
-    <Modal
+    <MotionModal
       visible={pendingMode !== null}
       transparent
       animationType="fade"
@@ -168,7 +168,7 @@ function AssignmentModeSwitchDialog({
           <ShellActionButton variant="surface" label="Cancel" onPress={onCancel} />
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
   );
 }
 
@@ -184,7 +184,7 @@ function EndGameConfirmationDialog({
   onConfirm: () => void;
 }) {
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       transparent
       animationType="fade"
@@ -220,7 +220,7 @@ function EndGameConfirmationDialog({
           <ShellActionButton variant="surface" label="Cancel" onPress={onClose} />
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
   );
 }
 
@@ -234,7 +234,7 @@ function CloseRoomConfirmationDialog({
   onConfirm: () => void;
 }) {
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       transparent
       animationType="fade"
@@ -269,6 +269,6 @@ function CloseRoomConfirmationDialog({
           <ShellActionButton variant="surface" label="Cancel" onPress={onCancel} />
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
   );
 }

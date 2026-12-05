@@ -1,5 +1,6 @@
 import React from "react";
 import TestRenderer from "react-test-renderer";
+import { CounterControl } from "../../../components/ui/CounterControl";
 import { actCreate } from "../../../test-utils/render";
 
 const mockUseWindowDimensions = jest.fn(() => ({
@@ -11,7 +12,6 @@ const mockUseWindowDimensions = jest.fn(() => ({
 
 const mockStyles = {
   playerCard: { testStyle: "playerCard" },
-  playerCardWide: { testStyle: "playerCardWide" },
   cardHeader: {},
   playerName: {},
   statusBadge: {},
@@ -30,9 +30,6 @@ const mockStyles = {
   statBlock: {},
   requiredValue: {},
   requiredLabel: {},
-  controlsContainer: {},
-  controlButton: {},
-  actionButton: {},
   valueContainer: {},
   controlValue: {},
   controlLabel: {},
@@ -48,10 +45,11 @@ jest.mock("react-native", () => ({
   Platform: { OS: "web", select: (o: Record<string, unknown>) => o.web ?? o.default },
   FlatList: "FlatList",
   Text: "Text",
-  TouchableOpacity: "TouchableOpacity",
   View: "View",
   useWindowDimensions: () => mockUseWindowDimensions(),
 }));
+
+jest.mock("tamagui", () => ({ YStack: "YStack" }));
 
 jest.mock("react-native-reanimated", () => ({
   __esModule: true,
@@ -59,7 +57,10 @@ jest.mock("react-native-reanimated", () => ({
     View: "View",
   },
   useAnimatedStyle: () => ({}),
-  useSharedValue: (value: number) => ({ value }),
+  useSharedValue: (value: number) => ({
+    value,
+    set(next: number) { this.value = next; },
+  }),
   withSequence: (...values: unknown[]) => values[0],
   withTiming: (value: number) => value,
 }));
@@ -74,7 +75,9 @@ jest.mock("../../../features/game-progress/gameProgressStyles", () => ({
   createGameProgressStyles: () => mockStyles,
 }));
 
-jest.mock("../../../components/ui/AppIcon", () => () => null);
+jest.mock("../../../components/ui/CounterControl", () => ({
+  CounterControl: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 const renderPlayersList = (disabled = false) => {
   const PlayersList =
@@ -153,14 +156,13 @@ describe("PlayersList responsive layout", () => {
         item: { id: "p1", name: "Alice", drinksTaken: 1 },
       }),
     );
-    const increment = card.root.findByProps({ testID: "DrinkIncrement-p1" });
-    const decrement = card.root.findByProps({ testID: "DrinkDecrement-p1" });
+    const { increment, decrement } = card.root.findByType(CounterControl).props;
 
-    expect(increment.props.disabled).toBe(true);
-    expect(decrement.props.disabled).toBe(true);
+    expect(increment.disabled).toBe(true);
+    expect(decrement.disabled).toBe(true);
     TestRenderer.act(() => {
-      increment.props.onPress();
-      decrement.props.onPress();
+      increment.onPress();
+      decrement.onPress();
     });
     expect(mockDrinkIncrement).not.toHaveBeenCalled();
     expect(mockDrinkDecrement).not.toHaveBeenCalled();

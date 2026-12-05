@@ -23,7 +23,7 @@ import { useHomeRoomActions } from "./useHomeRoomActions";
 import { useHistory } from "../history";
 import { getTopDrinker, getTotalDrinks } from "./homeStats";
 import createStyles from "./homeStyles";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { useColors } from "../../styles/theme";
 import { isWebPlatform } from "../../platform/environment";
 
@@ -99,7 +99,7 @@ const HomeScreen = () => {
       <ShellScreen
         padded={false}
         centerContent={wideLayout}
-        contentMaxWidth={wideLayout ? 960 : undefined}
+        contentMaxWidth={wideLayout ? pageMaxWidth.standard : undefined}
       >
         <SafeAreaView style={{ flex: 1 }}>
           <ScrollView

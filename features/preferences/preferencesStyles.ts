@@ -1,3 +1,4 @@
+import { spacing, typography } from "../../styles/typeAndSpacing";
 import { StyleSheet, TextStyle, ViewStyle } from "react-native";
 import { useColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
@@ -57,38 +58,14 @@ export const createUserPreferencesStyles = (
       backgroundColor: colors.backgroundLight,
     },
     contentContainer: {
-      padding: 16,
-    },
-  });
-
-  const headerStyles = StyleSheet.create({
-    header: {
-      ...baseRow,
-      // Fixed content height to ensure vertical centering within the header box
-      minHeight: 48,
-      paddingVertical: 8,
-      alignItems: "center",
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderSubtle,
-      boxShadow: `0px 2px 2px ${hexWithAlpha(colors.textPrimary, 0.2)}`,
-      ...androidElevationFallback(2),
-    },
-    backButton: {
-      padding: 8,
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginLeft: 8,
+      padding: spacing[4],
     },
   });
 
   const settingsStyles = StyleSheet.create({
     preferenceRow: {
       ...baseRow,
-      paddingVertical: 14,
+      paddingVertical: spacing[3.5],
       paddingHorizontal: 0,
       borderBottomWidth: 1,
       borderBottomColor: colors.borderLighter,
@@ -102,24 +79,23 @@ export const createUserPreferencesStyles = (
       flex: 1,
     },
     prefIcon: {
-      marginRight: 12,
+      marginRight: spacing[3],
       color: colors.secondary,
     },
     preferenceLabel: {
-      fontSize: 16,
+      ...typography.body,
       color: colors.textPrimary,
       flex: 1,
     },
     manageButton: {
       backgroundColor: colors.backgroundSubtle,
-      paddingVertical: 6,
-      paddingHorizontal: 12,
+      paddingVertical: spacing[1.5],
+      paddingHorizontal: spacing[3],
       borderRadius: 6,
     },
     manageButtonText: {
-      fontSize: 14,
+      ...typography.label,
       color: colors.textSecondary,
-      fontWeight: "500",
     },
     onboardingButton: {
       ...baseButton,
@@ -380,9 +356,6 @@ export const createUserPreferencesStyles = (
       fontSize: 20,
       fontWeight: "600",
       color: colors.textPrimary,
-    },
-    resetButton: {
-      padding: 8,
     },
     contentContainer: {
       flex: 1,
@@ -797,7 +770,6 @@ export const createUserPreferencesStyles = (
 
   return {
     commonStyles,
-    headerStyles,
     settingsStyles,
     addLeagueModalStyles,
     manageLeaguesModalStyles,

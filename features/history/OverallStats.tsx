@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text } from "tamagui";
@@ -18,7 +19,7 @@ export default function OverallStats({ history, availableWidth, onGamePress }: O
   const colors = useColors();
   const window = useWindowDimensions();
   const width = availableWidth ?? window.width;
-  const columns = window.fontScale >= 1.5 || width < 360 ? 1 : width >= 1024 ? 3 : 2;
+  const columns = window.fontScale >= 1.5 || width < 360 ? 1 : isWideViewport(width) ? 3 : 2;
   const [selectedPlayerKey, setSelectedPlayerKey] = useState<string | null>(null);
   const playerStats = useMemo(() => calculateLifetimePlayerStats(history), [history]);
   const totalParticipations = history.reduce((sum, game) => sum + game.players.length, 0);

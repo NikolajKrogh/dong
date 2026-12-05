@@ -29,6 +29,11 @@ jest.mock("react-native", () => ({
   useWindowDimensions: () => mockUseWindowDimensions(),
 }));
 
+jest.mock("tamagui", () => {
+  const { Text, View } = require("react-native");
+  return { Text, XStack: View, styled: (component: React.ElementType) => component };
+});
+
 jest.mock("../../../styles/theme", () => ({
   useColors: () => ({
     primary: "#123456",
@@ -41,15 +46,6 @@ jest.mock("../../../features/game-progress/gameProgressStyles", () => ({
     tabNavContainer: {},
     tabBarContainer: {},
     tabBarContainerWide: { testStyle: "tabBarContainerWide" },
-    tabBar: {},
-    tabBarWide: { testStyle: "tabBarWide" },
-    tabButton: {},
-    tabButtonWide: { testStyle: "tabButtonWide" },
-    activeTabButton: {},
-    tabButtonText: {},
-    activeTabButtonText: {},
-    tabBadge: {},
-    tabBadgeText: {},
     tabNavContentContainer: {},
     tabPage: {},
   }),
@@ -135,18 +131,14 @@ describe("TabNavigation platform adoption", () => {
     const tabBarContainer = renderer.root.findByProps({
       testID: "GameProgressTabBarContainer",
     });
-    const tabs = renderer.root.findAllByProps({
-      testID: "GameProgressTabButton",
-    });
-
     expect(tabBarContainer.props.style).toEqual([
       {},
       { testStyle: "tabBarContainerWide" },
     ]);
-    expect(tabs[0].props.style).toEqual([
-      {},
-      { testStyle: "tabButtonWide" },
-      {},
-    ]);
+    const tabs = renderer.root.findAllByType(TouchableOpacity);
+    expect(tabs.map((tab) => tab.props.active)).toEqual([true, false]);
+    TestRenderer.act(() => {
+      renderer.unmount();
+    });
   });
 });

@@ -1,10 +1,10 @@
 import { teamLogoDetails } from "../../football-matches/teamLogoDetails";
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
 import { Platform, Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../../../components/ui/AppIcon";
 import { useColors } from "../../../styles/theme";
 import { formatMatchScore, getMatchPresentation } from "../../football-matches/matchPresentation";
-import { TeamBadge } from "../../football-matches/TeamBadge";
+import { TeamCrest } from "../../football-matches/TeamBadge";
 import { createGameProgressStyles } from "../gameProgressStyles";
 import { MatchItemProps } from "./types";
 
@@ -16,16 +16,17 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
   openQuickActions,
 }) => {
   const colors = useColors();
+  const descriptionId = useId();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
-
-
   const { homeScore, awayScore, displayStatus, showStatus } = getMatchPresentation(match, liveMatch);
-  const statusDisplay =
-    showStatus ? (
-      <Text style={styles.minutesPlayedText}>{displayStatus}</Text>
-    ) : (
-      <Text style={styles.vsText}>-</Text>
-    );
+  const homeTeam = teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails);
+  const awayTeam = teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails);
+  const homeLabel = homeTeam?.shortName?.trim() || match.homeTeam;
+  const awayLabel = awayTeam?.shortName?.trim() || match.awayTeam;
+  const homeScoreText = formatMatchScore(homeScore);
+  const awayScoreText = formatMatchScore(awayScore);
+  const needsFullNames = homeLabel !== match.homeTeam || awayLabel !== match.awayTeam;
+  const fixtureLabel = `Open quick actions for ${match.homeTeam} versus ${match.awayTeam}, ${homeScoreText} to ${awayScoreText}`;
 
   /**
    * Build compact player badge list.
@@ -87,44 +88,58 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
       onPress={() => openQuickActions(match.id)}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={Platform.OS === "web" ? undefined : `Open quick actions for ${match.homeTeam} versus ${match.awayTeam}`}
+      {...(Platform.OS === "web"
+        ? { "aria-describedby": descriptionId }
+        : { accessibilityLabel: showStatus ? `${fixtureLabel}, ${displayStatus}` : fixtureLabel })}
     >
+      {Platform.OS === "web" ? (
+        <>
+          <Text nativeID={descriptionId} style={{ display: "none" }}>
+            {showStatus ? `${fixtureLabel}, ${displayStatus}` : fixtureLabel}
+          </Text>
+          {needsFullNames ? (
+            <Text style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>
+              {`${match.homeTeam} versus ${match.awayTeam}`}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
       {/* Common indicator */}
       {match.id === commonMatchId && <View style={styles.commonIndicator} />}
 
       <View style={styles.teamsContainer}>
-        {/* Team logos with scores positioned horizontally */}
-        <View style={styles.logosRow}>
-          {/* Home team: Logo on LEFT */}
+        <View style={styles.gridCrestRow}>
           <View style={styles.teamLogoContainer}>
-            <TeamBadge
-              accessibilityLabel={match.homeTeam}
-              teamName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)}
-              style={styles.teamLogo}
-              resizeMode="contain"
+            <TeamCrest
+              teamName={match.homeTeam}
+              team={homeTeam}
+              size={32}
             />
           </View>
 
-          <View style={styles.scoresContainer}>
-            <Text style={styles.gridScoreText}>{formatMatchScore(homeScore)}</Text>
-
-            {statusDisplay}
-
-            <Text style={styles.gridScoreText}>{formatMatchScore(awayScore)}</Text>
+          <View style={styles.gridScoreLine}>
+            <Text style={styles.gridScoreValue}>{homeScoreText}</Text>
+            <Text style={styles.gridScoreDivider}>–</Text>
+            <Text style={styles.gridScoreValue}>{awayScoreText}</Text>
           </View>
 
-          {/* Away team: Logo on RIGHT */}
           <View style={styles.teamLogoContainer}>
-            <TeamBadge
-              accessibilityLabel={match.awayTeam}
-              teamName={match.awayTeam} team={teamLogoDetails(match.catalogSnapshot?.awayTeam, match.awayTeamDetails)}
-              style={styles.teamLogo}
-              resizeMode="contain"
+            <TeamCrest
+              teamName={match.awayTeam}
+              team={awayTeam}
+              size={32}
             />
           </View>
         </View>
 
-        {/* Stats row remains the same */}
+        <View style={styles.gridClubNames}>
+          <Text style={styles.gridClubName} numberOfLines={2}>{homeLabel}</Text>
+          <Text style={styles.gridClubName} numberOfLines={2}>{awayLabel}</Text>
+        </View>
+        <Text style={styles.gridMatchStatus} numberOfLines={1}>
+          {showStatus ? displayStatus : null}
+        </Text>
+
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <AppIcon name="people-outline" size={13} color={colors.textMuted} />

@@ -246,7 +246,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
     },
     assignmentCardGradient: { padding: 10 },
     assignmentCardLogo: { width: 40, height: 40, borderRadius: 20 },
-    assignmentCardTeamLogo: { width: 30, height: 30 },
     assignmentCardTeamName: { marginTop: 4 },
     assignmentCardKickoff: { marginTop: 6, paddingTop: 6 },
     assignmentCardKickoffText: { color: colors.primaryDark },
@@ -1699,8 +1698,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       borderRadius: 12,
       borderWidth: 1,
       borderColor: colors.border,
-      boxShadow: `0px 2px 4px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
-      ...androidElevationFallback(3),
       overflow: "hidden",
       position: "relative",
       marginHorizontal: 4,
@@ -1719,6 +1716,7 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
 
     matchTeamColumn: {
       flex: 2,
+      minWidth: 0,
       alignItems: "center",
       paddingHorizontal: 0,
     },
@@ -1834,8 +1832,6 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       marginBottom: 6,
       marginRight: 6,
       overflow: "hidden",
-      boxShadow: `0px 1px 2px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
-      ...androidElevationFallback(2),
     },
 
     selectedCompactMatchItem: {
@@ -1866,11 +1862,14 @@ const createSetupGameStyles = (colors: ReturnType<typeof useColors>) =>
       alignItems: "center",
     },
 
-    compactTeamLogo: {
-      width: 24,
-      height: 24,
-      resizeMode: "contain",
-    } as ImageStyle,
+    compactTeamName: {
+      width: "100%",
+      minHeight: 24,
+      fontSize: 10,
+      lineHeight: 12,
+      textAlign: "center",
+      color: colors.textPrimary,
+    },
 
     compactTeamPlaceholder: {
       width: 24,

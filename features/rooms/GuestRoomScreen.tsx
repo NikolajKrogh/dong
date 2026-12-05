@@ -1,16 +1,22 @@
+import { pageMaxWidth } from "../../styles/responsive";
 import React, { useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Modal, Platform, ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
 
 import { ShellActionButton, ShellCard, ShellScreen } from "../../components/ui";
+import { useTabKeyboard } from "../../components/ui/useTabKeyboard";
 import type { GuestRoomSession } from "../../types/guestRoom";
 import { GuestRoomContent } from "./GuestRoomContent";
 import { roomSnapshotToActiveRoster } from "./roomSnapshotAdapter";
 import { useGuestRoomSession, type UseGuestRoomSessionResult } from "./useGuestRoomSession";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
-type GuestRoomTab = "matches" | "room";
+const guestRoomTabs = ["matches", "room"] as const;
+// GuestRoomContent owns the existing guest-panel-* elements and keeps both panes mounted.
+const guestTabIdentity = { prefix: "guest", keys: guestRoomTabs };
+type GuestRoomTab = (typeof guestRoomTabs)[number];
 
 interface GuestRoomTabsProps {
   tab: GuestRoomTab;
@@ -19,66 +25,41 @@ interface GuestRoomTabsProps {
 }
 
 function GuestRoomTabs({ tab, participantCount, onSelect }: GuestRoomTabsProps): React.JSX.Element {
-  const buttons = useRef<Partial<Record<GuestRoomTab, HTMLButtonElement>>>({});
-
-  function handleKeyDown(event: React.KeyboardEvent, name: GuestRoomTab): void {
-    let next: GuestRoomTab;
-    switch (event.key) {
-      case "Home":
-        next = "matches";
-        break;
-      case "End":
-        next = "room";
-        break;
-      case "ArrowLeft":
-      case "ArrowRight":
-        next = name === "matches" ? "room" : "matches";
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    onSelect(next);
-    buttons.current[next]?.focus();
-  }
-
-  function renderTab(name: GuestRoomTab, label: string): React.JSX.Element {
-    const selected = tab === name;
-    return (
-      <ShellActionButton
-        label={label}
-        role="tab"
-        accessibilityRole="tab"
-        accessibilityState={{ selected }}
-        {...(Platform.OS === "web" ? {
-          ref: (node: HTMLButtonElement | null) => {
-            if (node) buttons.current[name] = node;
-          },
-          id: `guest-tab-${name}`,
-          "aria-controls": `guest-panel-${name}`,
-          tabIndex: selected ? 0 : -1,
-          onKeyDown: (event: React.KeyboardEvent) => handleKeyDown(event, name),
-        } : {})}
-        variant={selected ? "primary" : "surface"}
-        flex={1}
-        widthMode="fit"
-        alignSelf="stretch"
-        paddingHorizontal="$2"
-        onPress={() => onSelect(name)}
-      />
-    );
-  }
+  const { keyboardProps, tabProps } = useTabKeyboard(guestRoomTabs.indexOf(tab), (index) => {
+    onSelect(guestRoomTabs[index]);
+  }, guestTabIdentity);
 
   return (
-    <XStack gap="$2" paddingBottom="$3" role="tablist" accessibilityRole="tablist" accessibilityLabel="Guest room sections">
-      {renderTab("matches", "Matches")}
-      {renderTab("room", `Room · ${participantCount} players`)}
+    <XStack
+      gap="$2"
+      paddingBottom="$3"
+      {...(Platform.OS === "web"
+        ? { role: "tablist" as const, "aria-label": "Guest room sections" }
+        : { accessibilityRole: "tablist" as const, accessibilityLabel: "Guest room sections" })}
+      {...keyboardProps}
+    >
+      {guestRoomTabs.map((name, index) => {
+        const { nativeID, ...semantics } = tabProps(index);
+        return (
+          <ShellActionButton
+            key={name}
+            label={name === "matches" ? "Matches" : `Room · ${participantCount} players`}
+            {...semantics}
+            {...(Platform.OS === "web" ? { id: nativeID } : { nativeID })}
+            variant={tab === name ? "primary" : "surface"}
+            flex={1}
+            widthMode="fit"
+            alignSelf="stretch"
+            paddingHorizontal="$2"
+            onPress={() => onSelect(name)}
+          />
+        );
+      })}
     </XStack>
   );
 }
 
-function getGuestRoomStatusMessage({ session, status, isBusy }: UseGuestRoomSessionResult): string {
-  if (isBusy) return "Saving picks…";
+function getGuestRoomStatusMessage({ session, status }: UseGuestRoomSessionResult): string {
   if (status === "renewing") return "Renewing guest access… Room actions are paused.";
   if (status === "pending_leave") return "Departure pending. We will retry when connected.";
   if (session?.snapshot.finalOnly || session?.snapshot.state === "completed") {
@@ -169,7 +150,7 @@ export function GuestRoomScreen(): React.JSX.Element {
   }
 
   return (
-    <ShellScreen padded={false} centerContent contentMaxWidth={960}>
+    <ShellScreen padded={false} centerContent contentMaxWidth={pageMaxWidth.standard}>
       <SafeAreaView style={{ flex: 1 }}>
         <YStack flex={1} paddingHorizontal="$4">
           <GuestRoomHeader
@@ -196,7 +177,7 @@ export function GuestRoomScreen(): React.JSX.Element {
             </YStack>
           </ScrollView>
         </YStack>
-        <Modal visible={isLeaveConfirmationVisible && !areRoomActionsPaused} transparent animationType="fade" onRequestClose={() => setLeaveConfirmationVisible(false)}>
+        <MotionModal visible={isLeaveConfirmationVisible && !areRoomActionsPaused} transparent animationType="fade" onRequestClose={() => setLeaveConfirmationVisible(false)}>
           <YStack flex={1} alignItems="center" justifyContent="center" padding="$4" backgroundColor="$backgroundModalOverlay">
             <ShellCard padding="$5" gap="$4" width="100%" maxWidth={420}>
               <Text color="$color" fontSize={20} fontWeight="700">Leave this room?</Text>
@@ -205,7 +186,7 @@ export function GuestRoomScreen(): React.JSX.Element {
               <ShellActionButton label="Stay in room" variant="surface" onPress={() => setLeaveConfirmationVisible(false)} />
             </ShellCard>
           </YStack>
-        </Modal>
+        </MotionModal>
       </SafeAreaView>
     </ShellScreen>
   );

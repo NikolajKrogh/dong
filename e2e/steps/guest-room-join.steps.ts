@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 import { createGuestRoomHostFixture } from "../fixtures";
@@ -26,20 +26,26 @@ import {
 } from "./browser-flow.helpers";
 
 const { Given, When, Then } = createBdd();
+const failedGuestCrest = "https://crests.example.test/guest-broken.png";
 
-Given("a guest layout fixture at {int} pixels in {string} theme", async ({ page }, width: number, theme: string) => {
-  await page.setViewportSize({ width, height: 900 });
+Given(/^a guest layout fixture at (\d+) pixels in "(light|dark)" theme(?: with (\d+) additional matches per player)?$/, async ({ page }, width: string, theme: string, target: string | null) => {
+  await page.setViewportSize({ width: Number(width), height: 900 });
   await page.addInitScript((chosenTheme) => {
     localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: chosenTheme }, version: 0 }));
   }, theme);
   const fixture = createGuestRoomHostFixture();
+  await page.route(failedGuestCrest, (route) => route.abort());
   await mockGuestRoomRpcServices(page, createGuestRoomHostFixture({
-    assignmentMode: "player_picked", matchesPerPlayer: 4,
+    assignmentMode: "player_picked", matchesPerPlayer: target === null ? 4 : Number(target),
     participants: fixture.participants.map((participant) => ({ ...participant,
       displayName: `${participant.displayName} with a deliberately long display name` })),
     matches: [...fixture.matches, ...Array.from({ length: 12 }, (_, i) => ({
       ...fixture.matches[0], id: `layout-${i}`, sourceMatchId: `layout-${i}`,
-      homeTeamName: "Wolverhampton Wanderers", awayTeamName: "Brighton & Hove Albion",
+      homeTeamName: i === 0 ? "Club Atlético Independiente" : "Wolverhampton Wanderers",
+      awayTeamName: i === 0 ? "San Lorenzo de Almagro" : "Brighton & Hove Albion",
+      ...(i === 0 ? { homeTeamDetails: {
+        name: "Club Atlético Independiente", shortName: null, sourceTeamId: null, logoUrl: failedGuestCrest,
+      } } : {}),
     }))],
   }));
 });
@@ -50,8 +56,27 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   const room = page.getByRole("tab", { name: /^Room/ });
   await expect(page.getByTestId("guest-player-pick-panel-option-layout-11")).toBeAttached();
   await expect(page.getByTestId("guest-player-pick-panel-option-match-1")).toHaveCount(0);
-  await page.getByTestId("guest-player-pick-panel-option-layout-0").click();
+  await expect(page.getByRole("heading", { name: "Common match" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Matches" }).getByText("Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Additional matches, 0 of 4 additional matches" })).toBeVisible();
+  const fallbackPick = page.getByTestId("guest-player-pick-panel-option-layout-0");
+  await expect(fallbackPick).toHaveAccessibleName("Club Atlético Independiente versus San Lorenzo de Almagro");
+  await expect(fallbackPick.getByText("Club Atlético Independiente", { exact: true })).toBeVisible();
+  await expect(fallbackPick.getByText("San Lorenzo de Almagro", { exact: true })).toBeVisible();
+  await expect(fallbackPick.getByTestId("team-crest-fallback")).toHaveText(["CA", "SL"]);
+  const bundledPick = page.getByTestId("guest-player-pick-panel-option-layout-1");
+  await expect.poll(() => bundledPick.locator("img").evaluateAll((images: HTMLImageElement[]) =>
+    images.filter(image => image.naturalWidth > 0).length,
+  )).toBe(2);
+  for (const crest of await fallbackPick.getByTestId("team-crest").or(bundledPick.getByTestId("team-crest")).all()) {
+    const bounds = await crest.boundingBox();
+    expect(bounds?.width).toBe(30);
+    expect(bounds?.height).toBe(30);
+  }
+  await fallbackPick.click();
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
+  await expect(page.getByRole("status", { name: "1 of 4 additional matches", exact: true })).toBeVisible();
+  await expect(page.getByText("3 additional matches left to choose.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Clear picks" })).toBeEnabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: $testInfo.outputPath("guest-matches.png") });
@@ -59,8 +84,23 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await page.keyboard.press("ArrowRight");
   await expect(room).toBeFocused();
   await expect(room).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Casey", { exact: true })).toBeVisible();
-  await expect(page.getByText("Common match", { exact: true })).toBeVisible();
+  const roomPanel = page.getByRole("tabpanel", { name: /^Room/ });
+  const commonMatch = roomPanel.getByRole("region", { name: "Common match" });
+  const players = roomPanel.getByRole("region", { name: "Players" });
+  await expect(commonMatch.getByText("Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(commonMatch.getByText("Common match counts separately.")).toBeVisible();
+  await expect(players.getByText("Casey", { exact: true })).toBeVisible();
+  await expect(players.getByText("Host Owner with a deliberately long display name", { exact: true })).toBeVisible();
+  await expect(roomPanel.getByText("Guest access is temporary and only applies to this room on this device.")).toBeVisible();
+  const countHeading = players.getByText("Additional matches", { exact: true });
+  await expect(countHeading).toHaveCount(1);
+  const counts = players.getByRole("status");
+  await expect(counts).toHaveText(["0/4", "0/4", "1/4"]);
+  const headingBounds = (await countHeading.boundingBox())!;
+  for (const count of await counts.all()) {
+    const bounds = (await count.boundingBox())!;
+    expect(Math.abs(bounds.x + bounds.width - headingBounds.x - headingBounds.width)).toBeLessThan(1);
+  }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: $testInfo.outputPath("guest-room.png") });
   await page.keyboard.press("Home");
@@ -72,6 +112,109 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await page.getByRole("button", { name: "Continue Game" }).click();
   await expect(page).toHaveURL(/\/guestRoom/);
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
+  for (const index of [1, 2, 3]) {
+    await page.getByTestId(`guest-player-pick-panel-option-layout-${index}`).click();
+  }
+  await expect(page.getByRole("status", { name: "4 of 4 additional matches", exact: true })).toHaveText("4/4");
+  await expect(page.getByText("All additional matches chosen. Select a pick to change it.")).toBeVisible();
+});
+
+Then("the guest sees the common match separately from the zero additional picks", async ({ page }) => {
+  const count = page.getByTestId("guest-player-pick-panel-count");
+  await expect(count).toHaveText("0/0");
+  await expect(count).toHaveAttribute("aria-label", "0 of 0 additional matches");
+  await expect(page.getByRole("heading", { name: "Common match" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Matches" }).getByText("Arsenal vs Chelsea", { exact: true })).toBeVisible();
+  await expect(page.getByText("No additional picks needed.", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("guest-player-pick-panel-option-layout-0")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Clear picks", exact: true })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Matches", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: /^Room/ })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: /^Room/ }).getByText("Common match", { exact: true })).toBeVisible();
+  const players = page.getByRole("region", { name: "Players" });
+  const progress = players.getByTestId("guest-pick-progress-guest-mocked-participant");
+  await expect(progress).toHaveText("0/0");
+  await expect(progress).toHaveAttribute("aria-label", "0 of 0 additional matches");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
+});
+
+Then(/^a delayed guest pick stays readable until it (succeeds|fails)$/, async ({ page, $testInfo }, outcome: string) => {
+  const succeeds = outcome === "succeeds";
+  const panel = page.getByTestId("guest-player-pick-panel");
+  const count = panel.getByTestId("guest-player-pick-panel-count");
+  const pending = panel.getByTestId(`guest-player-pick-panel-option-layout-${succeeds ? 0 : 1}`);
+  const unrelated = panel.getByTestId("guest-player-pick-panel-option-layout-2");
+  const saving = panel.getByText("Saving…", { exact: true });
+  const endpoint = "**/functions/v1/guest-room-access";
+  let releaseResponse = () => {};
+  const responseGate = new Promise<void>(resolve => { releaseResponse = resolve; });
+  const handlePick = async (route: Route) => {
+    if (route.request().method() !== "POST" || route.request().postDataJSON().operation !== "set_my_room_picks_as_guest") {
+      await route.fallback();
+      return;
+    }
+    await responseGate;
+    if (succeeds) await route.fallback();
+    else await route.fulfill({ json: { ok: false, code: "unknown_error" } });
+  };
+  await page.route(endpoint, handlePick);
+  try {
+    await pending.scrollIntoViewIfNeeded();
+    const box = (await pending.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    if (succeeds) {
+      await pending.focus();
+      await expect(pending).toBeFocused();
+      await page.keyboard.press("Space");
+    } else {
+      const touch = await page.context().newCDPSession(page);
+      try {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+        });
+        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } finally {
+        await touch.detach();
+      }
+    }
+    await expect(saving).toBeVisible();
+    await expect(count).toHaveText(succeeds ? "1/4" : "2/4");
+    await expect(pending).toHaveAttribute("aria-busy", "true");
+    await expect(unrelated).not.toHaveAttribute("aria-busy", "true");
+    const pendingTeams = succeeds
+      ? ["Club Atlético Independiente", "San Lorenzo de Almagro"]
+      : ["Wolverhampton Wanderers", "Brighton & Hove Albion"];
+    for (const [card, [home, away]] of [
+      [pending, pendingTeams],
+      [unrelated, ["Wolverhampton Wanderers", "Brighton & Hove Albion"]],
+    ] as const) {
+      await expect(card).toBeDisabled();
+      await expect(card).toHaveCSS("opacity", "1");
+      await expect(card).toHaveAccessibleName(`${home} versus ${away}`);
+      await expect(card.getByText(home, { exact: true })).toBeVisible();
+      await expect(card.getByText(away, { exact: true })).toBeVisible();
+    }
+    await expect(panel.getByRole("button", { name: "Clear picks" })).toBeDisabled();
+    expect(Math.abs((await count.boundingBox())!.y - (await saving.boundingBox())!.y)).toBeLessThan(16);
+    const screenshot = $testInfo.outputPath(`pending-pick-${outcome}.png`);
+    await panel.screenshot({ path: screenshot });
+    await $testInfo.attach(`pending-pick-${outcome}`, { path: screenshot, contentType: "image/png" });
+  } finally {
+    releaseResponse();
+    await page.unroute(endpoint, handlePick);
+  }
+  await expect(saving).toBeHidden();
+  await expect(pending).not.toHaveAttribute("aria-busy", "true");
+  await expect(pending).toBeEnabled();
+  await expect(count).toHaveText("1/4");
+  if (succeeds) await expect(pending).toBeChecked();
+  else {
+    await expect(pending).not.toBeChecked();
+    await expect(page.locator("#guest-join-error")).toBeVisible();
+  }
+  expect(getMockGuestRoomPicks()).toHaveLength(1);
 });
 const EXPIRED_GUEST_PARTICIPANT_ID = "expired-guest-participant";
 let activeRosterHostPage: Page | null = null;
@@ -698,9 +841,12 @@ When("the guest opens the Room tab", async ({ page }) => {
   await expect(page).toHaveURL(/tab=room/);
 });
 Then("the Room tab shows the guest pick progress", async ({ page }) => {
-  await expect(page.getByText("Common match", { exact: true })).toBeVisible();
-  await expect(page.getByText("Casey", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("guest-pick-progress-guest-mocked-participant")).toHaveText("1/2 picked");
+  await expect(page.getByRole("tabpanel", { name: /^Room/ }).getByText("Common match", { exact: true })).toBeVisible();
+  const players = page.getByRole("region", { name: "Players" });
+  await expect(players.getByText("Casey", { exact: true })).toBeVisible();
+  const progress = players.getByTestId("guest-pick-progress-guest-mocked-participant");
+  await expect(progress).toHaveText("1/2");
+  await expect(players.getByText("Additional matches", { exact: true })).toBeVisible();
 });
 When("the guest returns to the Matches tab", async ({ page }) => {
   await page.getByRole("tab", { name: "Matches", exact: true }).click();

@@ -69,7 +69,7 @@ function MatchesToFollow({ controls }: { controls: GoalNotificationControls }) {
   if (!scope) return null;
   return (
     <YStack gap="$2">
-      <Text color="$color" fontSize="$4" fontWeight="700" fontFamily="system-ui">Matches to follow</Text>
+      <Text color="$color" fontSize="$4" fontWeight="700" fontFamily="$body">Matches to follow</Text>
       <XStack role="group" aria-label="Matches to follow" backgroundColor="$backgroundLight"
         borderColor="$borderColor" borderWidth={1} borderRadius={999} padding="$1">
         {matchChoices.map(choice => {
@@ -83,12 +83,12 @@ function MatchesToFollow({ controls }: { controls: GoalNotificationControls }) {
               onPress={() => controls.changeScope(choice.scope)}>
               <Ionicons name={choice.icon} size={18} color={selected ? colors.primaryDark : colors.textMuted} aria-hidden />
               <Text color={selected ? "$primaryDark" : "$colorMuted"} flexShrink={1} fontSize="$3" fontWeight="600"
-                fontFamily="system-ui">{choice.label}</Text>
+                fontFamily="$body">{choice.label}</Text>
             </Button>
           );
         })}
       </XStack>
-      <Text color="$colorMuted" fontSize="$3" fontFamily="system-ui">
+      <Text color="$colorMuted" fontSize="$3" fontFamily="$body">
         {scope === "all_room_matches"
           ? "All eligible matches in this game."
           : controls.commonPreference ? "Your assigned matches and the common match." : "Your assigned matches."}
@@ -106,7 +106,7 @@ function RegisteredControls({ controls }: { controls: GoalNotificationControls }
     <>
       <XStack alignItems="center" gap="$3" minHeight={48} paddingBottom="$2" borderBottomWidth={1} borderBottomColor="$borderColor">
         <Ionicons color={colors.primaryDark} name="notifications-outline" size={22} accessible={false} aria-hidden />
-        <Text color="$color" flex={1} fontFamily="system-ui" fontSize="$4">{label}</Text>
+        <Text color="$color" flex={1} fontFamily="$body" fontSize="$4">{label}</Text>
         <Switch
           aria-label={label}
           checked={enabled}

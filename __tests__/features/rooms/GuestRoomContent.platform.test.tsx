@@ -259,8 +259,14 @@ describe("GuestRoomContent", () => {
       .flatMap((node: any) => node.props.children)
       .join("");
 
-    expect(renderedText).toContain("1/1 picked");
-    expect(renderedText).toContain("0/1 picked");
+    const findProgress = (participantId: string) => tree.root
+      .findAllByType(Text)
+      .find((node) => node.props.testID === `guest-pick-progress-${participantId}`);
+    expect(findProgress("guest-1")?.props.children.join("")).toBe("1/1");
+    expect(findProgress("owner-1")?.props.children.join("")).toBe("0/1");
+    expect(findProgress("guest-1")?.props.accessibilityLabel).toBe("1 of 1 additional match");
+    expect(renderedText).toContain("Additional matches");
+    expect(renderedText).toContain("Common match counts separately.");
 
     TestRenderer.act(() => tree.unmount());
   });

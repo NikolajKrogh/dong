@@ -86,7 +86,7 @@ const expectLocatorWithinViewport = async (
 
 const setAppearanceTheme = async (page: Page, useDarkTheme: boolean) => {
   if ((await page.getByTestId("ThemeSettingSwitch").count()) === 0) {
-    await page.getByRole("button", { name: "Appearance" }).click();
+    await page.getByRole("link", { name: "Appearance" }).click();
   }
   const themeSwitch = page.getByRole("switch").first();
   const isDarkTheme = await themeSwitch.isChecked();
@@ -486,8 +486,8 @@ Then(
   },
 );
 
-Given("a game is in progress", async ({ page }) => {
-  await page.evaluate((storageKey) => {
+Given(/^a game is in progress(?: in (light|dark) mode)?$/, async ({ page }, theme: string | null) => {
+  await page.evaluate(({ storageKey, theme }) => {
     const state = {
       state: {
         players: [
@@ -510,13 +510,43 @@ Given("a game is in progress", async ({ page }) => {
         },
         matchesPerPlayer: 1,
         history: [],
-        theme: "light",
+        theme,
       },
       version: 0,
     };
     localStorage.setItem(storageKey, JSON.stringify(state));
-  }, PERSISTED_STORE_KEY);
+  }, { storageKey: PERSISTED_STORE_KEY, theme: theme ?? "light" });
   await page.reload();
+});
+
+Then("the active game card should emphasize Continue Game in {word} mode", async ({ page }, theme: string) => {
+  const card = page.getByTestId("home-current-game-card");
+  const continueGame = card.getByRole("link", { name: "Continue Game" });
+  const cancelGame = card.getByRole("button", { name: "Cancel Game" });
+
+  await expect(continueGame).toHaveCSS("background-color", "rgb(33, 133, 57)");
+  await expect(cancelGame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cancelGame.getByText("Cancel Game")).toHaveCSS(
+    "color",
+    theme === "dark" ? "rgb(255, 117, 130)" : "rgb(173, 31, 48)",
+  );
+  const continueBox = await getRequiredBox(continueGame);
+  const cancelBox = await getRequiredBox(cancelGame);
+  expect(cancelBox.width).toBeLessThan(continueBox.width);
+  expect(cancelBox.width).toBeGreaterThanOrEqual(44);
+  expect(cancelBox.height).toBeGreaterThanOrEqual(44);
+});
+
+When("the user presses the {string} button", async ({ page }, name: string) => {
+  await page.getByRole("button", { name, exact: true }).click();
+});
+
+Then("the {string} button should be hidden", async ({ page }, name: string) => {
+  await expect(page.getByRole("button", { name, exact: true })).toBeHidden();
+});
+
+Then("the {string} element should be hidden", async ({ page }, testID: string) => {
+  await expect(page.getByTestId(testID)).toBeHidden();
 });
 
 Given("the user has game history", async ({ page }) => {

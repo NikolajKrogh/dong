@@ -1,14 +1,18 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { Platform, View, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getCurrentColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
 
 const RandomMatchesToast = {
-  themedSuccess: (props: { text1?: string; text2?: string }) => {
+  themedSuccess: (props: { text1?: string; text2?: string; props?: { announce?: boolean } }) => {
     const colors = getCurrentColors();
     return (
       <View
+        {...(props.props?.announce ? Platform.select({
+          web: { role: "status", "aria-live": "polite", "aria-atomic": true },
+          default: { accessibilityLiveRegion: "polite" as const },
+        }) : {})}
         style={{
           width: "92%",
           alignSelf: "center",

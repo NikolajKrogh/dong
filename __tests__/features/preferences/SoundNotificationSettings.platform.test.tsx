@@ -1,5 +1,7 @@
 import React from "react";
 import TestRenderer from "react-test-renderer";
+import { Text as TamaguiText } from "tamagui";
+import { TamaguiTestProvider } from "../../../test-utils/tamagui";
 import { actCreate } from "../../../test-utils/render";
 
 jest.mock("../../../styles/theme", () => ({
@@ -9,18 +11,6 @@ jest.mock("../../../styles/theme", () => ({
     switchTrackOn: "#34C759",
     thumbOn: "#fff",
     thumbOff: "#fff",
-  }),
-}));
-
-jest.mock("../../../features/preferences/preferencesStyles", () => ({
-  createUserPreferencesStyles: () => ({
-    settingsStyles: {
-      preferenceRow: {},
-      preferenceRowLast: {},
-      labelContainer: {},
-      prefIcon: {},
-      preferenceLabel: {},
-    },
   }),
 }));
 
@@ -51,27 +41,29 @@ jest.mock("../../../components/ui", () => ({
 }));
 
 describe("SoundNotificationSettings", () => {
-  it("renders both synced toggles with their current values", () => {
+  it("names both synced toggles and renders their current values", () => {
     const SoundNotificationSettings =
       require("../../../features/preferences/SoundNotificationSettings").default;
 
     const renderer = actCreate(
-      React.createElement(SoundNotificationSettings, {
+      React.createElement(TamaguiTestProvider, null, React.createElement(SoundNotificationSettings, {
         soundEnabled: true,
         setSoundEnabled: jest.fn(),
         commonMatchNotificationsEnabled: false,
         setCommonMatchNotificationsEnabled: jest.fn(),
-      }),
+      })),
     );
 
     const { Text, Switch } = require("react-native");
-    const texts = renderer.root.findAllByType(Text);
+    const texts = [...renderer.root.findAllByType(Text), ...renderer.root.findAllByType(TamaguiText)];
     const labels = texts.flatMap((node: any) => node.props.children);
     const toggles = renderer.root.findAllByType(Switch);
 
     expect(labels).toContain("Sound & Notifications");
     expect(labels).toContain("Enable Sound");
     expect(labels).toContain("Common Match Notifications");
+    expect(toggles[0].props.accessibilityLabel).toBe("Enable Sound");
+    expect(toggles[1].props.accessibilityLabel).toBe("Common Match Notifications");
     expect(toggles[0].props.value).toBe(true);
     expect(toggles[1].props.value).toBe(false);
 
@@ -87,12 +79,12 @@ describe("SoundNotificationSettings", () => {
       require("../../../features/preferences/SoundNotificationSettings").default;
 
     const renderer = actCreate(
-      React.createElement(SoundNotificationSettings, {
+      React.createElement(TamaguiTestProvider, null, React.createElement(SoundNotificationSettings, {
         soundEnabled: true,
         setSoundEnabled,
         commonMatchNotificationsEnabled: false,
         setCommonMatchNotificationsEnabled,
-      }),
+      })),
     );
 
     const { Switch } = require("react-native");

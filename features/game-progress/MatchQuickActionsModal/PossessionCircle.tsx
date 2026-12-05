@@ -1,9 +1,8 @@
-import React, { useMemo } from "react";
-import { Text, View } from "react-native";
+import React from "react";
+import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useColors } from "../../../styles/theme";
 import { describeArc } from "./svgArc";
-import { createStyles } from "./styles";
 
 /**
  * Doughnut possession chart (home vs away) rendered with two opposing arc paths.
@@ -18,7 +17,6 @@ export const PossessionCircle = ({
   awayValue: number | null;
 }) => {
   const colors = useColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
   const complete = homeValue !== null && awayValue !== null;
   const total = (homeValue ?? 0) + (awayValue ?? 0);
   const normalizedHome = complete && total > 0 ? Math.round((homeValue / total) * 100) : 0;
@@ -51,42 +49,33 @@ export const PossessionCircle = ({
     awayAngle > 0 ? describeArc(cx, cy, radius, 0, awayAngle) : "";
 
   return (
-    <View style={styles.possessionContainer}>
-      <Text style={styles.statValue}>{homeValue === null ? "–" : `${homeValue}%`}</Text>
-
-      <View style={styles.possessionCircleContainer}>
-        <Text style={styles.statProgressLabel}>Possession</Text>
-        <View style={styles.circleWrapper}>
-          <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-            <Path
-              d={trackPath}
-              stroke={trackColor}
-              strokeWidth={strokeWidth}
-              fill="none"
-            />
-            {homeArcPath ? (
-              <Path
-                d={homeArcPath}
-                stroke={homeColor}
-                strokeWidth={strokeWidth}
-                fill="none"
-                strokeLinecap="round"
-              />
-            ) : null}
-            {awayArcPath ? (
-              <Path
-                d={awayArcPath}
-                stroke={awayColor}
-                strokeWidth={strokeWidth}
-                fill="none"
-                strokeLinecap="round"
-              />
-            ) : null}
-          </Svg>
-        </View>
-      </View>
-
-      <Text style={styles.statValue}>{awayValue === null ? "–" : `${awayValue}%`}</Text>
+    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Path
+          d={trackPath}
+          stroke={trackColor}
+          strokeWidth={strokeWidth}
+          fill="none"
+        />
+        {homeArcPath ? (
+          <Path
+            d={homeArcPath}
+            stroke={homeColor}
+            strokeWidth={strokeWidth}
+            fill="none"
+            strokeLinecap="round"
+          />
+        ) : null}
+        {awayArcPath ? (
+          <Path
+            d={awayArcPath}
+            stroke={awayColor}
+            strokeWidth={strokeWidth}
+            fill="none"
+            strokeLinecap="round"
+          />
+        ) : null}
+      </Svg>
     </View>
   );
 };

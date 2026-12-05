@@ -8,11 +8,26 @@ Feature: Application Shell Launch
     Then the shell background should be visible
     And the "Start New Game" action should be visible
 
-  Scenario: Home screen shows current game card when game is in progress
-    Given a game is in progress
+  Scenario Outline: Home prioritizes continuing an active game in <theme> mode
+    Given a game is in progress in <theme> mode
     When the home screen loads
-    Then the "Continue Game" action should be visible
-    And the "Cancel Game" action should be visible
+    Then the active game card should emphasize Continue Game in <theme> mode
+    When the user presses the "Cancel Game" button
+    And the user presses the "No, Keep Game" button
+    Then the "Yes, Cancel Game" button should be hidden
+    When the user opens the active game
+    Then the "Players" action should be visible
+    When the user navigates back to home
+    And the user presses the "Cancel Game" button
+    And the user presses the "Yes, Cancel Game" button
+    Then the "Yes, Cancel Game" button should be hidden
+    And the "home-current-game-card" element should be hidden
+    And the "Start New Game" action should be visible
+
+    Examples:
+      | theme |
+      | light |
+      | dark  |
 
   Scenario: Home screen shows history stats when history exists
     Given the user has game history

@@ -5,7 +5,7 @@ import { GameSession } from "../../../features/history/historyTypes";
 
 jest.mock("react-native", () => ({
   Image: "Image",
-  Platform: { OS: "web", select: (options: Record<string, unknown>) => options.web ?? options.default },
+  Platform: { OS: "ios", select: (options: Record<string, unknown>) => options.ios ?? options.native ?? options.default },
   StyleSheet: {
     create: (styles: Record<string, unknown>) => styles,
     hairlineWidth: 1,
@@ -19,6 +19,7 @@ jest.mock("../../../styles/theme", () => ({
   useColors: () => ({
     backgroundLight: "#f8f9fa",
     borderSubtle: "#e9ecef",
+    link: "#58a6ff",
     primary: "#0275d8",
     primaryLight: "#e3f2fd",
     surface: "#ffffff",
@@ -82,6 +83,18 @@ const getRenderedText = (renderer: TestRenderer.ReactTestRenderer): string =>
     .join(" ");
 
 describe("GameHistoryItem", () => {
+  it("uses the shared link foreground for player chips and the details label", () => {
+    const { renderer } = renderGame(makeGame());
+    const text = renderer.root.findAllByType("Text" as React.ElementType);
+    const playerChip = text.find((node) =>
+      node.props.children === "Alice" && node.parent?.props.style.backgroundColor === "#e3f2fd",
+    );
+    const detailsLabel = text.find((node) => node.props.children === "View details");
+
+    expect(playerChip?.props.style.color).toBe("#58a6ff");
+    expect(detailsLabel?.props.style.color).toBe("#58a6ff");
+  });
+
   it("labels a provisional departure result", () => {
     const { renderer } = renderGame(makeGame({ isEarlyLeaveResult: true }));
     expect(getRenderedText(renderer)).toContain("Left early");
@@ -116,6 +129,7 @@ describe("GameHistoryItem", () => {
     expect(renderer.root.findAllByType("TouchableOpacity" as React.ElementType)).toHaveLength(1);
 
     const card = renderer.root.findByProps({ testID: "HistoryGameItem-game-1" });
+    expect(card.props.accessibilityLabel).toMatch(/^View details · 1 more match/);
     TestRenderer.act(() => card.props.onPress());
     expect(onDetailsPress).toHaveBeenCalledWith(game);
   });
@@ -129,6 +143,18 @@ describe("GameHistoryItem", () => {
     expect(content).not.toContain("HistoryMatchCard-");
     expect(content).toContain("View details");
   });
+
+  it.each([[0, "Matches"], [1, "Match"], [3, "Matches"]])(
+    "uses the correct summary label and accessible count for %i matches",
+    (count, label) => {
+      const [match] = makeGame().matches;
+      const matches = Array.from({ length: count }, (_, index) => ({ ...match, id: String(index) }));
+      const { renderer } = renderGame(makeGame({ matches }));
+      expect(getRenderedText(renderer)).toContain(`${count} ${label}`);
+      expect(renderer.root.findByProps({ testID: "HistoryGameItem-game-1" }).props.accessibilityLabel)
+        .toContain(`${count} ${label.toLowerCase()}.`);
+    },
+  );
 
   it("shows two player chips with overflow and a tied top summary for long names", () => {
     const game = makeGame({
@@ -156,11 +182,10 @@ describe("GameHistoryItem", () => {
     expect(card.props.accessibilityLabel).toContain("Alexandria Longname Player One");
     expect(card.props.accessibilityLabel).toContain("Alpha United 2 to 1 Beta City");
     expect(card.props.accessibilityLabel).toContain("drinks each");
-    expect(
-      renderer.root
-        .findAllByType("Text" as React.ElementType)
-        .find((node) => node.props.children === "Alexandria Longname Player One")
-        ?.props.numberOfLines,
-    ).toBe(1);
+    const renderedNames = renderer.root
+      .findAllByType("Text" as React.ElementType)
+      .filter((node) => node.props.children === "Alexandria Longname Player One");
+    expect(renderedNames).toHaveLength(2);
+    for (const name of renderedNames) expect(name.props.numberOfLines).toBeUndefined();
   });
 });

@@ -15,7 +15,7 @@ import { ScreenReaderHeading } from "../../components/ui/ScreenReaderHeading";
 import { Player, useGameStore } from "../../store/gameStore";
 import { createRandomAssignments, createTargetedAssignments, validateLocalAssignments } from "./createRandomAssignments";
 import { selectGameplayMatches } from "./selectGameplayMatches";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
 import { useGameStoreHydration } from "../../store/useGameStoreHydration";
@@ -208,7 +208,7 @@ const SetupGameScreen = () => {
       <ShellScreen
         padded={false}
         centerContent={wideLayout}
-        contentMaxWidth={wideLayout ? 1120 : undefined}
+        contentMaxWidth={wideLayout ? pageMaxWidth.workspace : undefined}
       >
         <ScreenReaderHeading>Set up game</ScreenReaderHeading>
         {!hydrated ? <Text>Loading your saved setup…</Text> : <>

@@ -8,45 +8,12 @@ import {
   type StyleProp,
   type TextStyle,
 } from "react-native";
-import { Text, XStack, YStack, styled } from "tamagui";
+import { Text, XStack, YStack } from "tamagui";
 import { ShellActionButton, ShellCard } from "../../components/ui";
+import { SegmentButton, SegmentLabel, SegmentTrack } from "../../components/ui/SegmentedControl";
 import { useColors } from "../../styles/theme";
 
 export type AuthMode = "signIn" | "signUp";
-
-const TabContainer = styled(XStack, {
-  backgroundColor: "$backgroundSubtle",
-  borderRadius: "$4",
-  padding: "$1",
-  gap: 0,
-});
-
-const TabPill = styled(XStack, {
-  flex: 1,
-  alignItems: "center",
-  justifyContent: "center",
-  paddingVertical: "$2",
-  borderRadius: "$3",
-  pressStyle: { opacity: 0.8 },
-  cursor: "pointer",
-  minHeight: 44,
-  borderWidth: 0,
-  focusVisibleStyle: { outlineWidth: 2, outlineStyle: "solid", outlineColor: "$primaryFocus", outlineOffset: 2 },
-  variants: {
-    active: {
-      true: {
-        backgroundColor: "$surface",
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.12,
-        shadowRadius: 3,
-        elevation: 2,
-      },
-      false: { backgroundColor: "transparent" },
-    },
-  } as const,
-  defaultVariants: { active: false },
-});
 
 interface AuthStatusCardProps {
   title: string;
@@ -511,38 +478,26 @@ export const AuthCredentialsForm = ({
   return (
     <ShellCard elevated>
       <YStack gap="$4">
-        <TabContainer>
-          <TabPill
+        <SegmentTrack>
+          <SegmentButton
             {...(Platform.OS === "web" ? { render: "button", type: "button" } : {})}
             {...(Platform.OS === "web" ? { role: "button" as const } : { accessibilityRole: "button" as const })}
             aria-pressed={mode === "signIn"}
             active={mode === "signIn"}
             onPress={() => onModeChange("signIn")}
           >
-            <Text
-              fontSize={15}
-              fontWeight={mode === "signIn" ? "700" : "500"}
-              color={mode === "signIn" ? "$color" : "$colorMuted"}
-            >
-              Sign in
-            </Text>
-          </TabPill>
-          <TabPill
+            <SegmentLabel active={mode === "signIn"}>Sign in</SegmentLabel>
+          </SegmentButton>
+          <SegmentButton
             {...(Platform.OS === "web" ? { render: "button", type: "button" } : {})}
             {...(Platform.OS === "web" ? { role: "button" as const } : { accessibilityRole: "button" as const })}
             aria-pressed={mode === "signUp"}
             active={mode === "signUp"}
             onPress={() => onModeChange("signUp")}
           >
-            <Text
-              fontSize={15}
-              fontWeight={mode === "signUp" ? "700" : "500"}
-              color={mode === "signUp" ? "$color" : "$colorMuted"}
-            >
-              Create account
-            </Text>
-          </TabPill>
-        </TabContainer>
+            <SegmentLabel active={mode === "signUp"}>Create account</SegmentLabel>
+          </SegmentButton>
+        </SegmentTrack>
 
         <Text fontSize={14} color={colors.primaryDark} textAlign="center" fontStyle="italic">
           {subtitle}

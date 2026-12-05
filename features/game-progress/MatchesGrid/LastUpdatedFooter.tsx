@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LastUpdatedFooterProps } from "./types";
+import { useReducedMotion } from "../../../platform/animation/useReducedMotion";
 import { useColors } from "../../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../../styles/shadows";
 
@@ -68,28 +69,23 @@ const LastUpdatedFooter: React.FC<LastUpdatedFooterProps> = ({
       }),
     [colors]
   );
-  // Keep animation for refresh indicator
+  const reduceMotion = useReducedMotion();
   const [spinValue] = React.useState(() => new Animated.Value(0));
 
-  // Create rotation animation when refreshing state changes
   React.useEffect(() => {
-    if (refreshing) {
-      // Start rotation animation
-      Animated.loop(
-        Animated.timing(spinValue, {
-          toValue: 1,
-          duration: 1000,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        })
-      ).start();
-    } else {
-      // Stop animation
+    if (!refreshing || reduceMotion) return;
+    const spin = Animated.loop(Animated.timing(spinValue, {
+      toValue: 1,
+      duration: 1000,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    }));
+    spin.start();
+    return () => {
+      spin.stop();
       spinValue.setValue(0);
-      // Ensure the loop is stopped explicitly if it was running
-      spinValue.stopAnimation();
-    }
-  }, [refreshing, spinValue]);
+    };
+  }, [refreshing, reduceMotion, spinValue]);
 
   // Create interpolated rotation value
   const spin = spinValue.interpolate({
@@ -106,7 +102,7 @@ const LastUpdatedFooter: React.FC<LastUpdatedFooterProps> = ({
         disabled={refreshing}
       >
         {refreshing ? (
-          <Animated.View style={{ transform: [{ rotate: spin }] }}>
+          <Animated.View style={reduceMotion ? undefined : { transform: [{ rotate: spin }] }}>
             <Ionicons name="sync" size={14} color={colors.textMuted} />
           </Animated.View>
         ) : (
@@ -121,7 +117,7 @@ const LastUpdatedFooter: React.FC<LastUpdatedFooterProps> = ({
                 hour: "2-digit",
                 minute: "2-digit",
               })
-            : "--:--"}
+            : "No updates yet"}
         </Text>
         {isPolling && !refreshing && <View style={styles.liveDot} />}
       </TouchableOpacity>

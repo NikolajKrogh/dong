@@ -9,7 +9,7 @@ import type { useFriends } from '../../../features/friends';
 jest.mock('../../../features/history/useSocialHistory',() => ({useSocialHistory:jest.fn(),usePersonalHistoryStats:jest.fn(),invalidateSocialHistory:jest.fn()}));
 jest.mock('../../../components/ui',() => ({ShellActionButton:(props:unknown) => require('react').createElement('Action',props)}));
 const stats=(id:string,games=24,total=48) => ({account_id:id,username:id,games_participated:games,total_drinks:total,average_drinks:games ? total/games : null});
-const view:ReturnType<typeof useSocialHistory>={checking:false,paging:false,error:null,timeline:null,
+const view:ReturnType<typeof useSocialHistory>={checking:false,paging:false,error:null,recoveryAction:null,timeline:null,
   refresh:jest.fn(),loadGames:jest.fn(),loadTimeline:jest.fn(),data:{scope:'all_time_completed_online',
     viewer:stats('viewer'),target:stats('Qwerty',30,60),games:{items:[],next_cursor:null},shared:{shared_games:12,
       viewer_total_drinks:18,target_total_drinks:24,viewer_average_drinks:1.5,target_average_drinks:2,

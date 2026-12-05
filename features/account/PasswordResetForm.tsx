@@ -176,7 +176,7 @@ const PasswordResetForm = ({ returnTo, recoveryCode }: PasswordResetFormProps) =
           </YStack>
 
           {errorMessage ? (
-            <Text fontSize={14} color="$danger">{errorMessage}</Text>
+            <Text fontSize={14} color="$dangerForeground">{errorMessage}</Text>
           ) : null}
           {recoveryConfirmationMessage ? (
             <Text fontSize={14} color="$textSecondary">{recoveryConfirmationMessage}</Text>
@@ -228,9 +228,9 @@ const PasswordResetForm = ({ returnTo, recoveryCode }: PasswordResetFormProps) =
           <XStack justifyContent="center">
             <Text
               fontSize={14}
-              color="$primary"
+              color="$link"
               fontWeight="600"
-              pressStyle={{ opacity: 0.7 }}
+              pressStyle={{ textDecorationLine: "underline" }}
               onPress={returnToSignIn}
             >
               Return to sign in
@@ -273,7 +273,7 @@ const PasswordResetForm = ({ returnTo, recoveryCode }: PasswordResetFormProps) =
         </YStack>
 
         {errorMessage ? (
-          <Text fontSize={14} color="$danger">{errorMessage}</Text>
+          <Text fontSize={14} color="$dangerForeground">{errorMessage}</Text>
         ) : null}
         {confirmationMessage ? (
           <Text fontSize={14} color="$textSecondary">{confirmationMessage}</Text>
@@ -288,9 +288,9 @@ const PasswordResetForm = ({ returnTo, recoveryCode }: PasswordResetFormProps) =
         <XStack justifyContent="center">
           <Text
             fontSize={14}
-            color="$primary"
+            color="$link"
             fontWeight="600"
-            pressStyle={{ opacity: 0.7 }}
+            pressStyle={{ textDecorationLine: "underline" }}
             onPress={returnToSignIn}
           >
             Return to sign in

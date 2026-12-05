@@ -160,6 +160,8 @@ describe("SetupGameScreen responsive layout", () => {
 
   it.each([
     { viewport: "phone", width: 390, height: 844, centerContent: false, contentMaxWidth: undefined },
+    { viewport: "tablet portrait", width: 768, height: 1024, centerContent: false, contentMaxWidth: undefined },
+    { viewport: "tablet landscape", width: 1024, height: 768, centerContent: true, contentMaxWidth: 1120 },
     { viewport: "desktop", width: 1280, height: 900, centerContent: true, contentMaxWidth: 1120 },
   ])("configures the shell for a $viewport viewport", ({ width, height, centerContent, contentMaxWidth }) => {
     mockUseWindowDimensions.mockReturnValue({ width, height, scale: 1, fontScale: 1 });

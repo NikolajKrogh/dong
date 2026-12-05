@@ -21,6 +21,8 @@ const ASSIGNMENT_ISSUE_MESSAGES: Record<AssignmentIssue["issue"], string> = {
   invalid_configuration: "Check the match counts and selections, then review a new preview. Your draft has been kept.",
 };
 
+export type AssignmentRequestState = "idle" | "reviewing" | "committing" | "reviewed" | "committed";
+
 export function useAssignmentPreview(sessionId: string, purpose: AssignmentPurpose, context: AssignmentContext, options?: { editable: boolean; poolIds: string[] }) {
   const contextKey = JSON.stringify([sessionId, context.revision, context.configuration, options?.poolIds]);
   const [draft, setDraft] = useState<{ sessionId: string; mode: AssignmentContext["configuration"]["assignmentMode"]; key: string; assignments: RoomAssignmentInput[]; status: "ungenerated" | "generated" | "edited" | "stale" }>(() => ({
@@ -42,7 +44,8 @@ export function useAssignmentPreview(sessionId: string, purpose: AssignmentPurpo
   const workflowOwnerRef = useRef<{ sessionId: string; purpose: string; assignmentWorkflow: ReturnType<typeof createRoomAssignments> } | null>(null);
   const [preview, setPreview] = useState<AssignmentPreview | null>(null);
   const [recoveryRequired, setRecoveryRequired] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const [requestState, setRequestState] = useState<AssignmentRequestState>("idle");
+  const isBusy = requestState === "reviewing" || requestState === "committing";
   const [error, setError] = useState<string | null>(null);
   const [issue, setIssue] = useState<AssignmentIssue["issue"] | null>(null);
   function getOrCreateAssignmentWorkflow() {
@@ -52,39 +55,48 @@ export function useAssignmentPreview(sessionId: string, purpose: AssignmentPurpo
     return workflowOwnerRef.current.assignmentWorkflow;
   }
   async function review(): Promise<void> {
-    setIsBusy(true);
+    setRequestState("reviewing");
     setError(null);
     setIssue(null);
     try {
       const result = await getOrCreateAssignmentWorkflow().preview();
-      if ("issue" in result) { setIssue(result.issue); setError(ASSIGNMENT_ISSUE_MESSAGES[result.issue]); setPreview(null); }
+      if ("issue" in result) {
+        setIssue(result.issue);
+        setError(result.issue === "unavailable"
+          ? "Could not prepare the assignments. Try again."
+          : ASSIGNMENT_ISSUE_MESSAGES[result.issue]);
+        setPreview(null);
+      }
       else {
         setPreview(result);
+        setRequestState("reviewed");
         if (options?.editable) setDraft({ sessionId, mode: context.configuration.assignmentMode, key: contextKey, status: "generated", assignments: Object.entries(result.assignments).flatMap(([participantId, ids]) => ids.map(matchId => ({ participantId, matchId }))) });
       }
-    } finally { setIsBusy(false); }
+    } finally { setRequestState(state => state === "reviewing" ? "idle" : state); }
   }
   async function commit(acceptRelaxedSharing = false) {
     if (options?.editable && activeDraft.status === "generated" && preview?.requiresSharingConsent && !acceptRelaxedSharing) {
       setIssue("confirmation_required"); setError("Confirm relaxed sharing before starting."); return null;
     }
     if (!options?.editable && !preview && !(purpose === ASSIGNMENT_PURPOSE.start && context.configuration.assignmentMode === ASSIGNMENT_MODE.playerPicked)) { setError("Review assignments before continuing."); return null; }
-    setIsBusy(true);
+    setRequestState("committing");
     setError(null);
     setIssue(null);
     try {
       const result = await getOrCreateAssignmentWorkflow().commit(preview, { acceptRelaxedSharing }, options?.editable ? assignments : undefined);
       if ("issue" in result) { setRecoveryRequired(result.issue === "busy" || result.issue === "unavailable"); setIssue(result.issue); setError(ASSIGNMENT_ISSUE_MESSAGES[result.issue]); return null; }
       setRecoveryRequired(false);
+      setRequestState("committed");
       return result;
-    } finally { setIsBusy(false); }
+    } finally { setRequestState(state => state === "committing" ? "idle" : state); }
   }
   function resetDraft() {
     setDraft({ sessionId, mode: context.configuration.assignmentMode, key: contextKey, status: "ungenerated", assignments: [] });
     setPreview(null);
+    setRequestState("idle");
   }
   return { assignments, valid, toggleAssignment, resetDraft,
     status: activeDraft.key !== contextKey ? "stale" as const : activeDraft.status,
     hasRandomized: activeDraft.status !== "ungenerated",
-    preview, recoveryRequired, isBusy, error, issue, review, commit };
+    preview, recoveryRequired, isBusy, requestState, error, issue, review, commit };
 }

@@ -1,10 +1,11 @@
 import React from "react";
-import { Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import createStyles from "./homeStyles";
 import { useColors } from "../../styles/theme";
 import type { UseRoomExitResult } from "../rooms/useRoomExit";
 import type { MyActiveRoom } from "../../types/room";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface JoinRoomModalProps {
   visible: boolean;
@@ -273,7 +274,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = (props) => {
   const views = getVisibleViews(props.conflictRoom, props.exit);
 
   return (
-    <Modal
+    <MotionModal
       animationType="fade"
       transparent={true}
       visible={props.visible}
@@ -316,6 +317,6 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = (props) => {
           />
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };

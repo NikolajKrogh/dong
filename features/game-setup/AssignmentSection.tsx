@@ -46,6 +46,7 @@ interface AssignmentSectionProps {
 }
 
 interface ManualAssignmentSectionProps {
+  title: string;
   matchesPerPlayer: number;
   playerMatchCounts: Record<string, number>;
   setPlayerMatchCount?: (playerId: string, count: number | null) => void;
@@ -66,6 +67,7 @@ interface ManualAssignmentSectionProps {
 }
 
 const ManualAssignmentSection = ({
+  title,
   matchesPerPlayer,
   playerMatchCounts,
   setPlayerMatchCount,
@@ -93,7 +95,7 @@ const ManualAssignmentSection = ({
   return (
     <View style={styles.assignmentSection}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Manual Assignment</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
         <View style={styles.headerActionsRow}>
           <AssignmentLayoutToggle grid={useGridLayout} onToggle={onToggleLayout} />
 
@@ -240,10 +242,11 @@ const AssignmentSection: React.FC<AssignmentSectionProps> = ({
       startTime: match.startTime,
     }),
   );
+  const canGenerate = players.length > 0 && matches.length > 0 && !!commonMatchId;
 
   return (
     <View style={baseStyles.tabContent}>
-      {players.length > 0 && matches.length > 0 && commonMatchId ? <AssignmentRandomizer
+      {canGenerate ? <AssignmentRandomizer
         value={matchesPerPlayer}
         max={Math.min(MAX_ASSIGNMENT_COUNT, matches.length - COMMON_MATCH_COUNT)}
         disabled={isAssigning}
@@ -252,6 +255,7 @@ const AssignmentSection: React.FC<AssignmentSectionProps> = ({
         hasAssignments={Object.values(playerAssignments).some(ids => ids.some(id => id !== commonMatchId))}
       /> : null}
       <ManualAssignmentSection
+        title={canGenerate ? "Review and adjust picks" : "Manual Assignment"}
         matchesPerPlayer={matchesPerPlayer}
         playerMatchCounts={playerMatchCounts}
         setPlayerMatchCount={setPlayerMatchCount}

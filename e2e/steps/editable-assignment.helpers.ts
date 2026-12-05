@@ -1,6 +1,6 @@
 import type { Page, Route } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { buildHostRoomCreateResponse, buildHostRoomSnapshot, HOST_ROOM_PARTICIPANT_ID, HOST_ROOM_SESSION_ID,
+import { buildHostRoomCreateResponse, buildHostRoomSettingsRow, buildHostRoomSnapshot, HOST_ROOM_PARTICIPANT_ID, HOST_ROOM_SESSION_ID,
   mockHostRoomServices, mockConfigureStartGameServices } from "./browser-flow.helpers";
 import type { RoomAssignmentInput, RoomSnapshot } from "../../types/room";
 const member = "editable-member";
@@ -10,10 +10,15 @@ let committed: RoomAssignmentInput[] = [];
 let generationCount = 0;
 const reply = (route: Route, body: unknown) => route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
 
-export async function mockEditableAssignments(page: Page) {
+export async function mockEditableAssignments(page: Page, memberName = "Morgan", theme?: "light" | "dark") {
   await mockHostRoomServices(page);
   await mockConfigureStartGameServices(page);
-  snapshot = buildHostRoomSnapshot([{ id: member, displayName: "Morgan", membershipType: "registered", sessionRole: "member" }]);
+  if (theme) {
+    await page.route("**/rest/v1/settings**", route => reply(route, {
+      ...buildHostRoomSettingsRow(), settings_data: { theme },
+    }));
+  }
+  snapshot = buildHostRoomSnapshot([{ id: member, displayName: memberName, membershipType: "registered", sessionRole: "member" }]);
   snapshot = { ...snapshot, state: "joinable", assignmentPolicyVersion: 2, configurationToken: "initial",
     capabilities: { perPlayerMatchCounts: true, assignmentPreview: true, editableAutomaticAssignments: true },
     assignmentMode: "automatic", commonMatchId: "common", assignments: [], picks: [],

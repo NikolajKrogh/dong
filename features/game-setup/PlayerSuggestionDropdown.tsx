@@ -6,6 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
 import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
 import { PlayerSuggestion } from "./usePlayerSuggestions";
@@ -184,6 +185,7 @@ const PlayerSuggestionDropdown: React.FC<PlayerSuggestionDropdownProps> = ({
 }) => {
   const colors = useColors();
   const styles = React.useMemo(() => createSetupGameStyles(colors), [colors]);
+  const reduceMotion = useReducedMotion();
   const fadeProgress = useSharedValue(0);
   const scaleProgress = useSharedValue(0.95);
   const maxHeightProgress = useSharedValue(0);
@@ -213,22 +215,14 @@ const PlayerSuggestionDropdown: React.FC<PlayerSuggestionDropdownProps> = ({
   }, [suggestions, searchQuery]);
 
   React.useEffect(() => {
-    if (visible && sortedSuggestions.length > 0) {
-      fadeProgress.value = withTiming(1, { duration: 220 });
-      scaleProgress.value = withTiming(1, { duration: 250 });
-      maxHeightProgress.value = withTiming(400, { duration: 250 });
-    } else {
-      fadeProgress.value = withTiming(0, { duration: 180 });
-      scaleProgress.value = withTiming(0.95, { duration: 200 });
-      maxHeightProgress.value = withTiming(0, { duration: 200 });
-    }
-  }, [
-    visible,
-    sortedSuggestions.length,
-    fadeProgress,
-    scaleProgress,
-    maxHeightProgress,
-  ]);
+    const expanded = visible && sortedSuggestions.length > 0;
+    const opacity = expanded ? 1 : 0;
+    const scale = expanded ? 1 : 0.95;
+    const height = expanded ? 400 : 0;
+    fadeProgress.value = reduceMotion ? opacity : withTiming(opacity, { duration: expanded ? 220 : 180 });
+    scaleProgress.value = reduceMotion ? scale : withTiming(scale, { duration: expanded ? 250 : 200 });
+    maxHeightProgress.value = reduceMotion ? height : withTiming(height, { duration: expanded ? 250 : 200 });
+  }, [visible, sortedSuggestions.length, reduceMotion, fadeProgress, scaleProgress, maxHeightProgress]);
 
   const dropdownAnimatedStyle = useAnimatedStyle(() => {
     return {

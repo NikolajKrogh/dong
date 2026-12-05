@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Text } from "tamagui";
@@ -257,7 +258,7 @@ export default function PlayerStatsList({
   friendError,
 }: PlayerStatsListProps) {
   const window = useWindowDimensions();
-  const columns = (availableWidth ?? window.width) >= 1024 && window.fontScale < 1.5 ? 2 : 1;
+  const columns = isWideViewport(availableWidth ?? window.width) && window.fontScale < 1.5 ? 2 : 1;
   const [search, setSearch] = useState("");
   const [selectedPlayerKey, setSelectedPlayerKey] = useState<string | null>(null);
   const [comparisonState, dispatch] = React.useReducer(

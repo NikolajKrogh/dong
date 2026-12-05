@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
-import { useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Platform, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 import { Text, XStack, YStack } from "tamagui";
 import { ShellActionButton, ShellScreen } from "../../components/ui";
 import { ASSIGNMENT_MODE } from "../../types/room";
@@ -13,9 +14,10 @@ import { AssignmentSettingsPanel } from "./AssignmentSettingsPanel";
 import { RoomAssignmentPlayers } from "./RoomAssignmentPlayers";
 import { RoomIdentityPanel } from "./RoomIdentityPanel";
 import { AssignmentPreviewPanel } from "./AssignmentPreviewPanel";
+import { AssignmentRequestStatus } from "./AssignmentRequestStatus";
 import { useActiveGameRoomSync } from "./useActiveGameRoomSync";
 import { useRunningGameDraft } from "./useRunningGameDraft";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { useColors } from "../../styles/theme";
 import type { RoomSnapshot } from "../../types/room";
 import { roomSnapshotHasAssignmentTargets } from "./roomSnapshotAdapter";
@@ -33,7 +35,7 @@ export default function EditGameScreen(): React.JSX.Element {
   }
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <ShellScreen padded={false} centerContent={isWideLayout(width)} contentMaxWidth={isWideLayout(width) ? 1120 : undefined}>
+      <ShellScreen padded={false} centerContent={isWideLayout(width)} contentMaxWidth={isWideLayout(width) ? pageMaxWidth.workspace : undefined}>
         {ready && game.snapshot ? (
           <RunningGameEditor key={`${game.snapshot.sessionId}:${revision}`}
             snapshot={game.snapshot as RoomSnapshot} canEdit={game.isEditable}
@@ -72,7 +74,14 @@ function RunningGameEditor({ snapshot, canEdit, onSaved, onReload, onCancel }: {
   async function save(acceptRelaxedSharing = false): Promise<void> {
     if (busy) return;
     const saved = await draft.save(acceptRelaxedSharing);
-    if (saved) onSaved(saved);
+    if (saved) {
+      const message = "Assignments saved.";
+      Toast.show({ type: "themedSuccess", text1: message, position: "bottom", props: { announce: true } });
+      if (Platform.OS === "ios") {
+        AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
+      }
+      onSaved(saved);
+    }
   }
   if (!roomSnapshotHasAssignmentTargets(baseline)) return <RunningGameEditorUnavailable onReload={onReload} />;
   return <RunningGameEditorView baseline={baseline} draft={draft} step={step} setStep={setStep}
@@ -144,17 +153,17 @@ function RunningGameDraftStatus({ baseline, draft, onReload }: {
   draft: RunningGameDraft;
   onReload: () => Promise<void>;
 }): React.JSX.Element {
-  return <>
-    {draft.error ? <YStack paddingHorizontal="$4" gap="$2">
-      <Text accessibilityRole="alert" color="$danger">{draft.error}</Text>
-      {draft.hasConflict ? <ShellActionButton label="Reload room (discard edits)" onPress={() => { void onReload(); }} /> : null}
-    </YStack> : null}
+  let state = draft.assignmentPreview.requestState;
+  if (state === "committed") state = "idle";
+  else if (draft.isSaving && state !== "reviewing") state = "committing";
+  return <YStack paddingHorizontal="$4" gap="$2">
+    <AssignmentRequestStatus state={state} error={draft.error} intent="save" editable={draft.supportsEditable} />
+    {draft.error && draft.hasConflict ? <ShellActionButton label="Reload room (discard edits)" onPress={() => { void onReload(); }} /> : null}
     {!baseline.configurationToken ? <Text accessibilityRole="alert">This server must be updated before running games can be edited.</Text> : null}
-  </>;
+  </YStack>;
 }
 
 function getRunningGameFinalActionLabel(draft: RunningGameDraft): string {
-  if (draft.isSaving) return "Saving…";
   return draft.supportsTargets && !draft.supportsEditable ? "Review changes" : "Save changes";
 }
 

@@ -1,15 +1,16 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React from "react";
 import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from "react-native";
 import { useColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Props for the EndGameModal component.
@@ -38,7 +39,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
 }) => {
   const colors = useColors();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const isWideLayout = screenWidth >= 1024;
+  const isWideLayout = isWideViewport(screenWidth);
   const modalStyles = React.useMemo(
     () => createStyles(colors, screenWidth, screenHeight, isWideLayout),
     [colors, isWideLayout, screenHeight, screenWidth],
@@ -51,7 +52,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
     // applies real inset padding on Android (unlike react-native's, which is a bare
     // View there). That empty box was eating top+bottom insets of vertical space
     // from the game screen, clipping the match list and hiding the footer.
-    <Modal
+    <MotionModal
       animationType="slide"
       transparent={true}
       visible={isVisible}
@@ -94,7 +95,7 @@ const EndGameModal: React.FC<EndGameModalProps> = ({
           </View>
         </View>
       </TouchableOpacity>
-    </Modal>
+    </MotionModal>
   );
 };
 

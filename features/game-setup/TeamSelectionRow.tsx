@@ -4,7 +4,6 @@ import {
   FlatList,
   type GestureResponderEvent,
   type ListRenderItemInfo,
-  Modal,
   Text,
   TextInput,
   TouchableOpacity,
@@ -14,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import createSetupGameStyles from "./setupGameStyles";
 import { useColors } from "../../styles/theme";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 /**
  * Represents a selectable team option including optional league metadata.
@@ -157,7 +157,7 @@ const TeamPickerModal = ({
   );
 
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       transparent
       animationType="fade"
@@ -206,7 +206,7 @@ const TeamPickerModal = ({
           />
         </View>
       </SafeAreaView>
-    </Modal>
+    </MotionModal>
   );
 };
 

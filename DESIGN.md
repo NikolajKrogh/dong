@@ -12,15 +12,7 @@ This document describes the current DONG visual language as it exists in the pro
 
 The app presents itself as a clean, game-day utility: bright action blue, white or near-black surfaces, strong semantic feedback, and card-based sections that keep live match data readable at a glance. The interface is mobile-first, but several screens already include wider-layout behavior such as wrapped badge rows, two-up cards, constrained dialogs, and full-width tab panes.
 
-Primary audit sources:
-
-- `styles/palette.ts`
-- `styles/theme.ts`
-- `styles/indexStyles.ts`
-- `styles/setupGameStyles.ts`
-- `styles/gameProgressStyles.ts`
-- `styles/historyStyles.ts`
-- `styles/userPreferencesStyles.ts`
+The shared values live in `styles/palette.ts`, `styles/typeAndSpacing.ts` and `styles/responsive.ts`. Feature-owned styles and shared shell components apply them.
 
 ## Color Palette & Roles
 
@@ -28,9 +20,9 @@ Primary audit sources:
 
 | Role                 | Light value               | Dark value                 | Usage                                                                                 |
 | -------------------- | ------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| Primary              | `#0275d8`                 | `#0275d8`                  | Main call-to-action color, active UI accents, score emphasis, link-style interactions |
+| Primary              | `#0068c4`                 | `#0068c4`                  | Main call-to-action color, active UI accents, score emphasis, link-style interactions |
 | Primary dark         | `#0056b3`                 | `#58a6ff`                  | Hover/pressed emphasis and stronger contrast accent                                   |
-| Primary focus        | `#1976d2`                 | `#1976d2`                  | Focused or active input state treatment                                               |
+| Primary focus        | `#1976d2`                 | `#58a6ff`                  | Focused or active input state treatment                                               |
 | Primary light fill   | `#e3f2fd`                 | `#0b2947`                  | Selected tabs, soft highlighted states                                                |
 | Primary lighter fill | `#f0f8ff`                 | `#0a223a`                  | Subtle icon backplates and supportive tinted surfaces                                 |
 | Primary transparent  | `rgba(2, 117, 216, 0.08)` | `rgba(88, 166, 255, 0.12)` | Ghost buttons and lightweight status backgrounds                                      |
@@ -53,11 +45,11 @@ Primary audit sources:
 | -------------- | ----------- | ---------- | ----------------------------------------------- |
 | Text primary   | `#212529`   | `#e6edf3`  | Main reading text and most high-contrast labels |
 | Text secondary | `#333333`   | `#c9d1d9`  | Section titles, strong supporting text          |
-| Text muted     | `#6c757d`   | `#8b949e`  | Helper copy, metadata, subtitles                |
+| Text muted     | `#626b73`   | `#8b949e`  | Helper copy, metadata, subtitles                |
 | Text disabled  | `#adb5bd`   | `#6e7681`  | Disabled states and de-emphasized controls      |
 | Text light     | `#ffffff`   | `#ffffff`  | Text on filled buttons and dark surfaces        |
 | Placeholder    | `#999999`   | `#999999`  | Placeholder and low-priority hints              |
-| Link text      | `#0275d8`   | `#0275d8`  | Link-like navigation and inline actions         |
+| Link text      | `#0068c4`   | `#58a6ff`  | Link-like navigation and inline actions         |
 
 ### Borders and dividers
 
@@ -70,21 +62,23 @@ Primary audit sources:
 
 ### Semantic feedback colors
 
-| Role    | Light/base value | Dark support value     | Usage                                                                |
-| ------- | ---------------- | ---------------------- | -------------------------------------------------------------------- |
-| Success | `#28a745`        | `#12361c` support fill | Start and continue actions, positive confirmation, active game state |
-| Danger  | `#dc3545`        | `#3b1519` support fill | Cancel, reset, destructive confirmation, alert contexts              |
-| Warning | `#ffc107`        | `#3b2e0d` support fill | Warning emphasis and medal/highlight usage                           |
-| Info    | `#17a2b8`        | `#11343a` support fill | Informational cues and subtle live context                           |
+Filled primary, success and danger actions use light labels. Primary is DONG blue in both themes, success is `#218539` and danger is `#dc3545`. For status text on tinted surfaces, use the matching foreground and fill.
 
-Semantic hue stays stable across themes. Dark mode changes the surrounding support surfaces rather than inventing new semantic colors.
+| Foreground / fill | Light | Dark |
+| --- | --- | --- |
+| `successForeground` / `successFill` | `#155724` / `#e8f5e9` | `#7ee787` / `#12361c` |
+| `dangerForeground` / `dangerFill` | `#ad1f30` / `#ffebee` | `#ff7582` / `#3b1519` |
+| `warningForeground` / `warningFill` | `#704e00` / `#fff8e1` | `#f2cc60` / `#3b2e0d` |
+| `infoForeground` / `infoFill` | `#125b68` / `#e0f7fa` | `#75d9e7` / `#11343a` |
+
+The light and dark theme contrast tests check these four pairs, `onAction` on `primary`, `link` on `surface`, and `muted` on `background` at 4.5:1 or higher. They check the `focus` indicator against `surface` at 3:1 or higher.
 
 ### Contextual accents
 
 | Role                   | Value                           | Usage                                                  |
 | ---------------------- | ------------------------------- | ------------------------------------------------------ |
 | Away team              | `#fd7e14`                       | Alternate team accent when teams need differentiation  |
-| Live indicator         | `#e74c3c`                       | Live badges, minute indicators, urgent in-game context |
+| Live indicator         | `#bc3223` light, `#ff8a80` dark                       | Live badges, minute indicators, urgent in-game context |
 | Count badge border     | `#81d4fa`                       | Filter result count chips                              |
 | Owed positive border   | `#e57373`                       | Drink/owed status framing                              |
 | Owed zero border       | `#81c784`                       | Balanced or resolved owed state framing                |
@@ -92,31 +86,25 @@ Semantic hue stays stable across themes. Dark mode changes the surrounding suppo
 
 ## Typography Rules
 
-The current system uses platform-default sans-serif typography. There is no custom font family token yet, so hierarchy is carried by size, weight, casing, spacing, and color.
+The shared roles in `styles/typeAndSpacing.ts` also name the configured Tamagui fonts. Each font uses the platform family (`system-ui` on web, `sans-serif` on Android, `System` by default).
 
-| Token                    | Specs                                          | Usage                                                            |
-| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------------- |
-| Display / Hero           | `40px`, `bold`                                 | Large home-screen titles and standout hero text                  |
-| Screen title             | `18-20px`, `600` to `bold`                     | Page headers, modal titles, key section headers                  |
-| Section title            | `16-20px`, `600` to `bold`                     | Card headers, filter headers, content section labels             |
-| Body / Row label         | `15-16px`, `400` to `500`                      | Main content rows, inputs, supporting actions                    |
-| Button label             | `16-18px`, `600` to `bold`                     | Primary CTAs, start/continue actions, prominent buttons          |
-| Supporting text          | `13-14px`, `400` to `500`                      | Subtitles, helper copy, filter details, empty-state support text |
-| Caption / Micro          | `11-12px`, `500` to `600`                      | Compact badges, category chips, score metadata                   |
-| Eyebrow / Settings label | `14px`, `600`, uppercase, `letterSpacing: 0.5` | Settings section labels and compact organizational labels        |
+| Role | Font size | Line height | Weight |
+| --- | ---: | ---: | ---: |
+| `heading` | 18 | 24 | 700 |
+| `sectionHeading` | 20 | 28 | 700 |
+| `body` | 16 | 24 | 400 |
+| `label` | 14 | 20 | 500 |
+| `metadata` | 12 | 16 | 500 |
+| `score` | 26 | 32 | 700 |
+| `compactScore` | 18 | 24 | 700 |
 
-Typography behavior notes:
-
-- Primary emphasis usually uses bold weight plus the primary blue rather than larger size alone.
-- Supporting labels lean on muted color before reduced opacity.
-- Button labels almost always pair icon + text, with a consistent `6-10px` visual gap.
-- Compact chips and badges generally drop to `11-13px` to stay readable without dominating dense layouts.
+The table gives each font�s default size, line height and weight. Existing components also set local values. For example, `ShellSection` titles use 16px semibold.
 
 ## Component Primitives
 
-## Host Profile And Synced Settings Surface
+### Host profile and synced settings
 
-The new host profile and synced settings work stays inside the existing Settings language rather than introducing a separate account-management aesthetic.
+The host profile and synced settings work stays inside the existing Settings language rather than introducing a separate account-management aesthetic.
 
 - The `Profile` section uses the same shell card framing, muted helper copy, and simple labeled field rhythm already used in onboarding and other settings surfaces.
 - Validation and expired-session messaging use the existing danger color rather than a bespoke alert pattern, keeping recovery states visually consistent with the rest of Settings.
@@ -250,7 +238,7 @@ Common score and counter characteristics:
 
 ## Spacing System
 
-The system behaves like an `8px` base grid with `4px` half-steps for dense controls.
+Tamagui space tokens use the shared `spacing` object directly. Keys 0 through 8 resolve to multiples of 4, with half-steps 0.5, 1.5, 2.5 and 3.5 for 2, 6, 10 and 14. The default is 16. The following examples include feature-local values.
 
 | Value     | Typical usage                                                 |
 | --------- | ------------------------------------------------------------- |
@@ -317,16 +305,16 @@ Theme implementation guidance:
 
 ## Responsive Rules
 
-The app is mobile-first. There is no centralized breakpoint token system yet, so responsive behavior is content-driven and implemented through width caps, `Dimensions`, minimum widths, and wrapping rules.
+Layouts start with a single column. In `styles/responsive.ts`, `isWideLayout(width)` becomes true at 1024 inclusive. Tamagui�s `$wide` media query uses the same minimum. Width caps bound the content inside the page.
 
-### Current responsive behavior
+| `pageMaxWidth` role | Cap | Current examples |
+| --- | ---: | --- |
+| `form` | 720 | Sign-in, onboarding and password recovery |
+| `standard` | 960 | Wide home and settings pages |
+| `workspace` | 1120 | Wide setup, pre-start lobby and history |
+| `gameBoard` | 1280 | Wide running game |
 
-- **Single-column by default**: most screens stack content vertically with card padding and full-width CTAs.
-- **Tabbed full-width panes**: history uses viewport-width tab content based on `Dimensions.get("window").width`, creating one full-screen panel per tab.
-- **Two-up utility grids**: stat cards often use roughly `48%` width, and league grid items use `maxWidth: 46%` with `minWidth: 100` to create two columns when room allows.
-- **Constrained dialogs**: settings confirmation dialogs cap at `maxWidth: 400`, preventing oversized modal bodies on wider screens.
-- **Badge wrapping over scrolling first**: filter badges wrap when possible and are also constrained by `maxWidth: 110` and container caps such as `maxWidth: 85%`.
-- **Minimum score widths**: score and player metric containers use minimum widths such as `50` or `70` to keep numbers aligned as content changes.
+History measures the available content width and bounds it by the window and workspace cap. The running game can show two columns of players at wide widths. Local dialog caps, wrapping rows and score minimum widths still serve individual components.
 
 ### Layout rules to preserve
 
@@ -338,10 +326,8 @@ The app is mobile-first. There is no centralized breakpoint token system yet, so
 
 ## Exceptions & Legacy Notes
 
-- **No custom font family token exists yet**: the system currently depends on platform-default typography plus size and weight.
 - **Some radii are local flourishes**: `14`, `18`, `30`, `40`, and `50` appear in special contexts such as counters, floating buttons, or oversized circular shells and should not be treated as the default radius scale.
 - **The home screen uses oversized branded assets**: the logo and splash animation dimensions are branding-specific and not reusable layout tokens.
-- **Some layout behavior is hard-coded to viewport width**: history tab panes and a few modal layouts use direct `Dimensions` values instead of reusable layout tokens.
 - **Selected ribbons and glow states are decorative exceptions**: rotated ribbons and strong selected-card shadows are state-specific treatments rather than universal primitives.
 - **A few component colors are local accents**: away-team orange, medal colors, and some owed-state borders are purposeful contextual accents, not primary brand colors.
 
@@ -351,9 +337,7 @@ The application shell is built on Tamagui-backed primitives exported from `compo
 
 ### Token bridge
 
-- `styles/tamaguiTokens.ts` maps the DONG palette into `createTokens` format (color, space, size, radius, zIndex).
-- `styles/tamaguiThemes.ts` defines `lightTheme` and `darkTheme` objects with ~30 semantic keys consumed by Tamagui components.
-- `tamagui.config.ts` assembles the final Tamagui config from tokens and themes.
+`styles/tamaguiTokens.ts` defines static neutral and contextual colors, space, size, radius and z-index. Semantic colors resolve through `styles/tamaguiThemes.ts`, which exposes the palette and compatibility aliases such as `colorMuted` and `colorLink`. The dark Tamagui theme uses `#3d4650` for secondary filled controls. `tamagui.config.ts` registers both themes, system fonts, animations and the wide media query.
 
 ### Provider
 
@@ -367,45 +351,15 @@ The application shell is built on Tamagui-backed primitives exported from `compo
 | `ShellScreen`       | `styled(YStack)` | Full-screen wrapper with `flex: 1` and theme background. Applies `$4` padding on **all** sides by default; `padded={false}` removes it. `centerContent` centres the viewport and `contentMaxWidth` caps content width — use both for wide layouts. |
 | `ShellSection`      | `styled(YStack)` | Vertical group with an optional title (16px semibold, `$colorSecondary` — not uppercase). Used for settings sections and content groups.               |
 | `ShellCard`         | `styled(YStack)` | Surface card with border, shadow, and radius. `elevated` variant adds stronger shadow. `compact` variant reduces padding. Supports `onPress` natively. |
-| `ShellActionButton` | `styled(XStack)` | Action button with `variant` (primary/success/danger/secondary/surface), `size` (small/large), and `disabled`. Label is optional for icon-only usage.  |
+| `ShellActionButton` | `styled(XStack)` | Action button with `variant` (primary/success/danger/secondary/surface/text), `size` (small/large), and `disabled`. Label is optional for icon-only usage.  |
 
-### Adoption pattern
+### Current adoption
 
-When migrating a screen to the shell:
-
-1. Wrap the screen root in `ShellScreen` (usually `padded={false}` when the screen manages its own SafeAreaView).
-2. Replace `View style={commonStyles.section}` + section title `Text` with `ShellSection title="..."`.
-3. Replace `View style={commonStyles.card}` with `ShellCard` (or `ShellCard elevated` for emphasis).
-4. Replace `TouchableOpacity` action buttons with `ShellActionButton variant="..." label="..."`.
-5. Add `jest.mock("../../components/ui", ...)` in tests to prevent loading the full Tamagui config chain. Mock each primitive as a simple `View`/`Text` with a `testID`.
-
-### Screens migrated
-
-- `app/_layout.tsx` — root shell with `TamaguiAppProvider`
-- `app/index.tsx` — home screen with `ShellScreen`, `ShellCard`, `ShellActionButton`
-- `app/userPreferences.tsx` — preferences with `ShellScreen`
-- `components/preferences/AppearanceSettings.tsx` — `ShellSection` + `ShellCard`
-- `components/preferences/SoundNotificationSettings.tsx` — `ShellSection` + `ShellCard`
-- `components/preferences/OnboardingButton.tsx` — `ShellSection`
-- `components/preferences/LeagueSettings.tsx` — `ShellSection` + `ShellCard`
-- `app/setupGame.tsx` — `ShellScreen` wrapping the setup wizard
-- `app/lobby/[sessionId].tsx` — fully migrated: `ShellScreen`, `ShellActionButton`, Tamagui cards throughout
-- `app/lobby/configureMatches.tsx` — `ShellScreen` + the wizard's panel/nav chrome
-- `components/lobby/*` — `ParticipantList`, `PlayerPickPanel`, `RoomEndedNotice`, `SuccessorChooserModal`
-- `features/rooms/` — `GuestRoomContent`, `GuestJoinForm`, `GuestJoinModal`
-- `components/auth/*` — all four forms, on `ShellCard elevated`
-- `components/home/CurrentGameCard.tsx`, `components/home/HistoryStatsCard.tsx`
-- `components/preferences/AccountSection.tsx`, `ProfileSection.tsx`, `LegacyHistoryImportSection.tsx`
+Expo Router entries live in `app/`. Their feature implementations include `features/home/HomeScreen.tsx`, `features/preferences/SettingsPage.tsx`, `features/game-setup/SetupGameScreen.tsx` and `features/rooms/RoomLobbyScreen.tsx`. These screens use the shared shell alongside feature-specific content.
 
 ### Shared match rendering
 
-`components/matchSelection/SelectableMatchList` is the one renderer for a match
-card, used by the single-player wizard's matches step, the room's Configure Matches
-screen, the lobby's player-pick panel, and the wizard's assign step. It owns no
-selection state — what "selected" means is the caller's decision ("in the pool" on
-the two match-selection surfaces, "one of my picks" on the pick panel). It is still
-react-native + `createSetupGameStyles` rather than Tamagui; migrating it would
-change all four surfaces at once and has not been attempted.
+`features/game-setup/MatchSelectionCard.tsx` supplies the Tamagui disclosure and count badge. `features/game-setup/SelectableMatchList.tsx` renders individual matches using React Native controls, gradients, team badges and setup styles. The callers own selection and expansion. Setup and room assignment flows share this presentation. Converting the match list to Tamagui remains future work.
 
 ## Account Auth & Redirects
 

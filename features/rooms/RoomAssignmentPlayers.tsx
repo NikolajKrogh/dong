@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Text, View } from "react-native";
+import { Text as AssignmentText } from "tamagui";
 import { AssignmentPlayerCard, AssignmentLayoutToggle } from "../game-setup/AssignmentPlayerCard";
+import { ADDITIONAL_MATCHES_LABEL, COMMON_MATCH_COUNT_NOTE } from "../game-setup/assignmentCountCopy";
 
 import type { RoomParticipantSummary } from "../../types/room";
 import createSetupGameStyles from "../game-setup/setupGameStyles";
@@ -44,6 +46,8 @@ export function RoomAssignmentPlayers({
   const styles = useMemo(() => createSetupGameStyles(colors), [colors]);
   const [useGridLayout, setUseGridLayout] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  let title = "Players";
+  if (onToggleAllocation) title = pending && editable ? "Review and adjust picks" : "Manual Assignment";
   const busyMatchIds = isBusy
     ? matches.map((match) => match.id)
     : undefined;
@@ -60,9 +64,11 @@ export function RoomAssignmentPlayers({
       style={[styles.assignmentSection, styles.compactAssignmentSection]}
     >
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, styles.compactAssignmentTitle]}>{onToggleAllocation ? "Manual Assignment" : "Players"}</Text>
+        <Text accessibilityRole="header" style={[styles.sectionTitle, styles.compactAssignmentTitle]}>{title}</Text>
         {onToggleAllocation ? <AssignmentLayoutToggle grid={useGridLayout} onToggle={() => setUseGridLayout(value => !value)} /> : null}
       </View>
+      <AssignmentText color="$color" fontSize={14} fontWeight="600">{ADDITIONAL_MATCHES_LABEL}</AssignmentText>
+      <AssignmentText color="$colorMuted" fontSize={13} marginBottom="$2">{COMMON_MATCH_COUNT_NOTE}</AssignmentText>
       {ownPicks}
       {participants.map((participant) => {
         const selected = selectedMatchIdsFor(participant.id);

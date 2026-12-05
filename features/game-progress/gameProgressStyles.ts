@@ -1,3 +1,4 @@
+import { spacing, typography } from "../../styles/typeAndSpacing";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 import type { darkColors as Dark, lightColors as Light } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
@@ -214,9 +215,8 @@ export function createGameProgressStyles(colors: Colors) {
       backgroundColor: colors.primaryTransparentLight,
     },
     lastUpdateText: {
-      fontSize: 12,
+      ...typography.metadata,
       color: colors.textSecondary,
-      fontWeight: "500",
       marginLeft: 4,
     },
     sortToggleButton: {
@@ -239,8 +239,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     liveText: {
       color: colors.textLight,
-      fontSize: 10,
-      fontWeight: "bold",
+      ...typography.metadata,
     },
     gridLiveIndicator: {
       position: "absolute",
@@ -254,8 +253,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gridLiveText: {
       color: colors.textLight,
-      fontSize: 8,
-      fontWeight: "bold",
+      ...typography.metadata,
     },
 
     // ============ Score Styles ============
@@ -266,10 +264,9 @@ export function createGameProgressStyles(colors: Colors) {
       marginHorizontal: 25,
     },
     gridScoreText: {
-      fontSize: 16,
-      fontWeight: "bold",
+      ...typography.compactScore,
       color: colors.primaryDark,
-      marginHorizontal: 8,
+      marginHorizontal: spacing[2],
     },
     teamScoreContainer: {
       flexDirection: "row",
@@ -283,7 +280,49 @@ export function createGameProgressStyles(colors: Colors) {
     },
     teamLogoContainer: {
       flex: 1,
+      minWidth: 0,
       alignItems: "center",
+    },
+    gridCrestRow: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    gridScoreLine: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing[0.5],
+    },
+    gridScoreValue: {
+      ...typography.compactScore,
+      color: colors.primaryDark,
+      fontVariant: ["tabular-nums"],
+      minWidth: 24,
+      textAlign: "center",
+    },
+    gridScoreDivider: {
+      ...typography.metadata,
+      color: colors.textSecondary,
+    },
+    gridClubNames: {
+      flexDirection: "row",
+      gap: spacing[1],
+      marginTop: spacing[1],
+      minHeight: 2 * typography.metadata.lineHeight,
+    },
+    gridClubName: {
+      ...typography.metadata,
+      flex: 1,
+      minWidth: 0,
+      textAlign: "center",
+      color: colors.textPrimary,
+    },
+    gridMatchStatus: {
+      ...typography.metadata,
+      color: colors.liveIndicator,
+      minHeight: typography.metadata.lineHeight,
+      marginBottom: spacing[1],
+      textAlign: "center",
     },
     scoresContainer: {
       flexDirection: "row",
@@ -353,8 +392,8 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gameplayMatchCard: {
       ...baseCard,
-      margin: 6,
-      padding: 10,
+      margin: spacing[1.5],
+      padding: spacing[2.5],
       borderWidth: 1,
       borderColor: colors.borderLight,
       boxShadow: `0px 1px 1.5px ${hexWithAlpha(colors.textPrimary, 0.1)}`,
@@ -363,7 +402,7 @@ export function createGameProgressStyles(colors: Colors) {
     },
     gridItem: {
       flex: 1,
-      height: 90,
+      minHeight: 90,
     },
 
     // ============ Match Header & Content Styles ============
@@ -582,16 +621,11 @@ export function createGameProgressStyles(colors: Colors) {
       flexDirection: "row",
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: spacing[3],
     },
     teamColumn: {
       alignItems: "center",
     },
-    teamLogo: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-    } as ImageStyle,
 
     // ============ Stats Row Styles ============
     statsRow: {
@@ -599,17 +633,16 @@ export function createGameProgressStyles(colors: Colors) {
       justifyContent: "space-around",
       borderTopWidth: 1,
       borderTopColor: colors.borderLight,
-      paddingTop: 8,
+      paddingTop: spacing[2],
     },
     statItem: {
       flexDirection: "row",
       alignItems: "center",
     },
     statValue: {
-      fontSize: 13,
-      fontWeight: "500",
+      ...typography.label,
       color: colors.textSecondary,
-      marginLeft: 4,
+      marginLeft: spacing[1],
     },
     playerPreview: {
       fontSize: 11,
@@ -707,10 +740,6 @@ export function createGameProgressStyles(colors: Colors) {
       padding: 16,
       marginBottom: 12,
     },
-    playerCardWide: {
-      flex: 1,
-      minWidth: 0,
-    },
     cardHeader: {
       flexDirection: "row",
       justifyContent: "space-between",
@@ -731,7 +760,7 @@ export function createGameProgressStyles(colors: Colors) {
       backgroundColor: colors.successLight,
     },
     pendingBadge: {
-      backgroundColor: colors.dangerLight,
+      backgroundColor: colors.dangerFill,
     },
     statusText: {
       fontSize: 13,
@@ -741,7 +770,7 @@ export function createGameProgressStyles(colors: Colors) {
       color: colors.successOwedText,
     },
     pendingText: {
-      color: colors.dangerOwedText,
+      color: colors.dangerForeground,
     },
     progressContainer: {
       marginBottom: 16,
@@ -783,17 +812,6 @@ export function createGameProgressStyles(colors: Colors) {
       color: colors.textMuted,
       marginTop: 2,
     },
-    controlsContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-    },
-    controlButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      justifyContent: "center",
-      alignItems: "center",
-    },
     decrementButton: {
       backgroundColor: colors.danger,
     },
@@ -831,9 +849,8 @@ export function createGameProgressStyles(colors: Colors) {
       marginBottom: 2,
     },
     playerBadgeText: {
-      fontSize: 11,
+      ...typography.metadata,
       color: colors.primaryDark,
-      fontWeight: "500",
     },
     countBadge: {
       backgroundColor: colors.background,
@@ -842,9 +859,8 @@ export function createGameProgressStyles(colors: Colors) {
       paddingHorizontal: 6,
     },
     countBadgeText: {
-      fontSize: 11,
+      ...typography.metadata,
       color: colors.textMuted,
-      fontWeight: "500",
     },
 
     // ============ Drink Stats & Counter Styles ============
@@ -1038,9 +1054,6 @@ export function createGameProgressStyles(colors: Colors) {
       boxShadow: `0px 2px 3.84px ${hexWithAlpha(colors.textPrimary, 0.25)}`,
       ...androidElevationFallback(3),
     },
-    actionButton: {
-      backgroundColor: colors.primary,
-    },
     quickActionButtonText: {
       fontSize: 24,
       fontWeight: "bold",
@@ -1179,10 +1192,6 @@ export function createGameProgressStyles(colors: Colors) {
       fontSize: 10,
       fontWeight: "600",
     },
-    matchList_LogoImage: {
-      width: 45,
-      height: 45,
-    },
     matchList_HomeLogoWrapper: {
       width: 40,
       height: 50,
@@ -1201,7 +1210,7 @@ export function createGameProgressStyles(colors: Colors) {
       paddingHorizontal: 6,
     },
     matchList_ScoreText: {
-      fontSize: 26,
+      ...typography.score,
     },
     matchList_StatusText: {
       fontSize: 20,
@@ -1329,66 +1338,6 @@ export function createGameProgressStyles(colors: Colors) {
       width: "100%",
       maxWidth: 680,
       alignSelf: "center",
-    },
-    tabBar: {
-      flexDirection: "row",
-      backgroundColor: colors.backgroundLight,
-      borderRadius: 18,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
-      padding: 6,
-      boxShadow: `0px 1px 4px ${hexWithAlpha(colors.textPrimary, 0.08)}`,
-      ...androidElevationFallback(2),
-    },
-    tabBarWide: {
-      // `stretch`, not `center`. Centering here sets the cross-axis size to the
-      // bar's own content, so the row stopped filling its container and the
-      // flex:1 buttons halved to ~167px on a wide viewport. The bar is already
-      // centered by tabBarContainerWide's alignSelf + maxWidth; this one only
-      // ever needed to fill what that container gives it.
-      alignSelf: "stretch",
-    },
-    tabButton: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 14,
-      minHeight: 48,
-      paddingHorizontal: 18,
-      paddingVertical: 12,
-      backgroundColor: colors.surface,
-    },
-    tabButtonWide: {
-      minHeight: 56,
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-    },
-    activeTabButton: {
-      backgroundColor: colors.primaryLight,
-    },
-    tabButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textMuted,
-      marginLeft: 8,
-    },
-    activeTabButtonText: {
-      color: colors.primaryDark,
-      fontWeight: "700",
-    },
-    tabBadge: {
-      minWidth: 26,
-      backgroundColor: colors.surface,
-      borderRadius: 13,
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      marginLeft: 8,
-      alignItems: "center",
-    },
-    tabBadgeText: {
-      fontSize: 12,
-      color: colors.textMuted,
     },
   });
 }

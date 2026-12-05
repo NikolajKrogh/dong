@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
   Pressable,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { createHistoryStyles } from "./historyStyles";
 import { useColors } from "../../styles/theme";
+import { MotionModal } from "../../platform/animation/MotionModal";
 /**
  * Tooltip / detail modal for comparison stat.
  * @description Displays title + description for a stat; hidden when not visible.
@@ -32,7 +32,7 @@ const TooltipModal: React.FC<TooltipModalProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createHistoryStyles(colors), [colors]);
   return (
-    <Modal
+    <MotionModal
       animationType="fade"
       transparent={true}
       visible={visible}
@@ -61,7 +61,7 @@ const TooltipModal: React.FC<TooltipModalProps> = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 

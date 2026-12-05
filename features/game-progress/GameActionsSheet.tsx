@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Platform } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Sheet, Button, Text, XStack, YStack } from "tamagui";
 
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
 import { useColors } from "../../styles/theme";
 import { GoalNotificationSettings } from "./GoalNotificationSettings";
 import type { useGoalNotifications } from "./useGoalNotifications";
@@ -20,7 +21,7 @@ interface GameActionsSheetProps {
   onLeaveGame?: () => void;
   showLeaveGame?: boolean;
   showEndGame: boolean;
-  floatingToggle: React.ReactNode;
+  closeButton: React.ReactNode;
   goalNotifications?: ReturnType<typeof useGoalNotifications>;
 }
 
@@ -144,17 +145,73 @@ function GameActionRows({
   );
 }
 
+function GameActionsSheetHeader({ backButtonRef, closeButton, notificationsOpen, onBack }: {
+  backButtonRef: React.Ref<React.ComponentRef<typeof Button>>;
+  closeButton: React.ReactNode;
+  notificationsOpen: boolean;
+  onBack: () => void;
+}) {
+  const colors = useColors();
+  return (
+    <XStack
+      alignItems="center"
+      alignSelf="center"
+      flexShrink={0}
+      gap="$2"
+      maxWidth={560}
+      paddingHorizontal="$4"
+      paddingVertical="$2"
+      testID="GameActionsSheetHeader"
+      width="100%"
+    >
+      {notificationsOpen && (
+        <Button
+          ref={backButtonRef}
+          aria-label="Back to game actions"
+          alignItems="center"
+          justifyContent="center"
+          borderRadius="$3"
+          focusVisibleStyle={{ outlineWidth: 2, outlineStyle: "solid", outlineColor: "$primaryFocus" }}
+          height={44}
+          onPress={onBack}
+          pressStyle={{ opacity: 0.82 }}
+          unstyled
+          width={44}
+        >
+          <Ionicons color={colors.primaryDark} name="arrow-back" size={24} accessible={false} aria-hidden />
+        </Button>
+      )}
+      <Text
+        color="$color"
+        flex={1}
+        fontFamily="$body"
+        fontSize="$5"
+        fontWeight="700"
+        {...(Platform.OS === "web" ? { role: "heading", "aria-level": 1 } : { accessibilityRole: "header" })}
+        testID="GameActionsSheetTitle"
+      >
+        {notificationsOpen ? "Goal notifications" : "Game actions"}
+      </Text>
+      {closeButton}
+    </XStack>
+  );
+}
+
 const GameActionsSheet: React.FC<GameActionsSheetProps> = ({
   open,
   position,
   onPositionChange,
   onOpenChange,
-  floatingToggle,
+  closeButton,
   goalNotifications,
   ...actionProps
 }) => {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+  // Keep the viewport-relative header position independent of the active pane.
+  const sheetHeight = Math.min(420, Math.floor((height - insets.top) * 0.8));
   const [showNotifications, setShowNotifications] = useState(false);
   const backButton = useRef<React.ComponentRef<typeof Button>>(null);
   const notificationRow = useRef<React.ComponentRef<typeof Button>>(null);
@@ -188,18 +245,11 @@ const GameActionsSheet: React.FC<GameActionsSheetProps> = ({
       onPositionChange={onPositionChange}
       open={open}
       position={position}
-      snapPointsMode="fit"
+      snapPoints={[sheetHeight]}
+      snapPointsMode="constant"
+      transitionConfig={reduceMotion ? { type: "timing", duration: 0 } : undefined}
     >
       <Sheet.Overlay backgroundColor={colors.backgroundModalOverlay} />
-      <XStack
-        justifyContent="flex-end"
-        paddingHorizontal="$4"
-        paddingBottom="$2"
-        pointerEvents="auto"
-      >
-        {floatingToggle}
-      </XStack>
-      <Sheet.Handle />
       <Sheet.Frame
         alignItems="stretch"
         backgroundColor="$surface"
@@ -208,10 +258,24 @@ const GameActionsSheet: React.FC<GameActionsSheetProps> = ({
         testID="GameActionsSheetFrame"
         width="100%"
       >
-        <Sheet.ScrollView
-          showsVerticalScrollIndicator={false}
-          width="100%"
-        >
+        <Sheet.Handle
+          alignSelf="center"
+          hitSlop={12}
+          marginHorizontal={0}
+          marginTop="$2"
+          testID="GameActionsSheetHandle"
+          width={48}
+        />
+        <GameActionsSheetHeader
+          backButtonRef={backButton}
+          closeButton={closeButton}
+          notificationsOpen={notificationsOpen}
+          onBack={() => {
+            returnFocusToRow.current = true;
+            setShowNotifications(false);
+          }}
+        />
+        <Sheet.ScrollView key={notificationsOpen ? "notifications" : "actions"} flex={1} width="100%">
           <YStack
             alignSelf="center"
             gap="$2"
@@ -222,39 +286,6 @@ const GameActionsSheet: React.FC<GameActionsSheetProps> = ({
             testID="GameActionsSheetContent"
             width="100%"
           >
-            <XStack alignItems="center" gap="$2" marginBottom="$2">
-              {notificationsOpen && (
-                <Button
-                  ref={backButton}
-                  aria-label="Back to game actions"
-                  alignItems="center"
-                  justifyContent="center"
-                  borderRadius="$3"
-                  focusVisibleStyle={{ outlineWidth: 2, outlineStyle: "solid", outlineColor: "$primaryFocus" }}
-                  height={44}
-                  onPress={() => {
-                    returnFocusToRow.current = true;
-                    setShowNotifications(false);
-                  }}
-                  pressStyle={{ opacity: 0.82 }}
-                  unstyled
-                  width={44}
-                >
-                  <Ionicons color={colors.primaryDark} name="arrow-back" size={24} accessible={false} aria-hidden />
-                </Button>
-              )}
-              <Text
-                color="$color"
-                flexShrink={1}
-                fontFamily={notificationsOpen ? "system-ui" : undefined}
-                fontSize="$5"
-                fontWeight="700"
-                {...(Platform.OS === "web" ? { role: "heading", "aria-level": 1 } : { accessibilityRole: "header" })}
-                testID="GameActionsSheetTitle"
-              >
-                {notificationsOpen ? "Goal notifications" : "Game actions"}
-              </Text>
-            </XStack>
             {activeNotifications ? (
               <GoalNotificationSettings controls={activeNotifications} />
             ) : (

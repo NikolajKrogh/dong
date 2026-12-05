@@ -156,13 +156,16 @@ export const createStyles = (
     // For editable matches - with controls
     goalActions: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
       justifyContent: "space-between",
+      rowGap: 8,
       width: "100%",
       paddingVertical: 8,
     },
     teamGoalControls: {
-      flex: 1,
+      flexGrow: 1,
+      minWidth: 120,
       alignItems: "center",
     },
     teamLabel: {
@@ -171,31 +174,14 @@ export const createStyles = (
       color: colors.textSecondary,
       marginBottom: 4,
     },
-    scoreControlRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-    },
     goalCounter: {
       alignItems: "center",
-      paddingHorizontal: 20,
+      paddingHorizontal: 8,
     },
     goalValue: {
       fontSize: 32,
       fontWeight: "bold",
       color: colors.primary,
-    },
-    actionButton: {
-      width: 32,
-      height: 32,
-      borderRadius: 22,
-      justifyContent: "center",
-      alignItems: "center",
-      boxShadow: `0px 2px 3px ${hexWithAlpha(colors.black, 0.1)}`,
-      ...androidElevationFallback(2),
-    },
-    blueButton: {
-      backgroundColor: colors.primary,
     },
     // Goal Scorers display
     goalScorersContainer: {
@@ -294,35 +280,47 @@ export const createStyles = (
       paddingVertical: 8,
       paddingHorizontal: 8,
     },
-    statProgressContainer: {
-      flexDirection: "row",
+    statComparison: {
       alignItems: "center",
-      marginVertical: 8, // Increased margin slightly
+      gap: 8,
+      marginBottom: 16,
+    },
+    statLabel: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.textSecondary,
+      textAlign: "center",
+    },
+    statTeams: {
+      flexDirection: "row",
+      gap: 12,
       width: "100%",
     },
-    statProgressWrapper: {
-      flex: 3,
-      marginHorizontal: 8, // Add some horizontal margin
-    },
-    statProgressLabel: {
+    statTeam: {
+      flex: 1,
+      minWidth: 0,
       fontSize: 12,
       color: colors.textSecondary,
-      textAlign: "center",
-      marginBottom: 4,
     },
-    svgProgressBarContainer: {
-      // New or repurposed style for SVG wrapper
-      flexDirection: "row",
-      alignItems: "center",
-      width: "100%",
-      height: 8, // Match barHeight
+    statAwayTeam: {
+      textAlign: "right",
     },
     statValue: {
-      flex: 1,
-      textAlign: "center",
-      fontSize: 14,
-      fontWeight: "bold",
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.textPrimary,
+    },
+    statUnavailableValue: {
+      fontSize: 12,
+      fontWeight: "600",
+    },
+    statisticsUnavailable: {
+      marginVertical: 8,
       color: colors.textSecondary,
+    },
+    svgProgressBarContainer: {
+      width: "100%",
+      height: 8,
     },
     homeProgressArea: {
       // Used for background color reference
@@ -346,24 +344,5 @@ export const createStyles = (
       // Used for borderRadius reference
       borderTopRightRadius: 3,
       borderBottomRightRadius: 3,
-    },
-    possessionContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginVertical: 15,
-      width: "100%",
-    },
-    possessionCircleContainer: {
-      flex: 3,
-      alignItems: "center",
-    },
-    circleWrapper: {
-      width: 100,
-      height: 100,
-      alignItems: "center",
-      justifyContent: "center",
-      position: "relative",
-      marginTop: 5,
     },
   });

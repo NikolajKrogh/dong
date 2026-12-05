@@ -1,69 +1,36 @@
-/**
- * @file HistoryHeader.tsx
- * @description Header component for the history view that contains sorting controls.
- */
 import React from "react";
-import { View, TouchableOpacity, Text, useWindowDimensions } from "react-native";
+import { TouchableOpacity } from "react-native";
 import AppIcon from "../../components/ui/AppIcon";
-import { createHistoryStyles } from "./historyStyles";
+import { TaskPageHeader } from "../../components/ui/TaskPageHeader";
 import { useColors } from "../../styles/theme";
-import { SortDirection } from "./SortHistoryModal";
+import { createHistoryStyles } from "./historyStyles";
+import type { SortDirection } from "./SortHistoryModal";
 
-/**
- * Props for the HistoryHeader component
- * @property {() => void} onBack Handler for the back action
- * @property {boolean} showSortButton Whether to show the sort action
- * @property {SortDirection} sortDirection Current sort direction (ascending/descending)
- * @property {() => void} onOpenSortModal Handler to show the sort modal
- */
-interface HistoryHeaderProps {
+type HistoryHeaderProps = {
   title?: string;
   onBack: () => void;
   showSortButton: boolean;
   sortDirection: SortDirection;
   onOpenSortModal: () => void;
-}
+};
 
-/**
- * Header component with sort controls
- * @description Displays a bar with sorting controls that opens a sort modal when clicked.
- * Shows the current sort direction with an up/down arrow.
- * @param props Component properties
- * @returns Header component with sort controls
- */
-const HistoryHeader: React.FC<HistoryHeaderProps> = ({
+export default function HistoryHeader({
   title = "Game History",
   onBack,
   showSortButton,
   sortDirection,
   onOpenSortModal,
-}) => {
+}: HistoryHeaderProps): React.JSX.Element {
   const colors = useColors();
-  const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
-  const styles = React.useMemo(
-    () => createHistoryStyles(colors, { screenWidth: width, isWideLayout }),
-    [colors, isWideLayout, width],
-  );
+  const styles = React.useMemo(() => createHistoryStyles(colors), [colors]);
 
   return (
-    <View
+    <TaskPageHeader
+      title={title}
+      onBack={onBack}
       testID="HistoryHeaderContainer"
-      style={[styles.pageHeader, isWideLayout && styles.pageHeaderWide]}
-    >
-      <TouchableOpacity
-        testID="HistoryHeaderBackButton"
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        style={styles.headerBackButton}
-        onPress={onBack}
-      >
-        <AppIcon name="arrow-back" size={24} color={colors.textPrimary} />
-      </TouchableOpacity>
-
-      <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
-
-      {showSortButton ? (
+      backTestID="HistoryHeaderBackButton"
+      trailing={showSortButton && (
         <TouchableOpacity
           testID="HistoryHeaderSortButton"
           accessibilityRole="button"
@@ -79,11 +46,7 @@ const HistoryHeader: React.FC<HistoryHeaderProps> = ({
           />
           <AppIcon name="funnel-outline" size={20} color={colors.primary} />
         </TouchableOpacity>
-      ) : (
-        <View testID="HistoryHeaderPlaceholder" style={styles.rightPlaceholder} />
       )}
-    </View>
+    />
   );
-};
-
-export default HistoryHeader;
+}

@@ -1,18 +1,27 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const query = "(prefers-reduced-motion: reduce)";
-const getPreference = () => typeof window !== "undefined" && typeof window.matchMedia === "function"
-  ? window.matchMedia(query).matches : true;
+
+function getMediaQuery() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(query)
+    : undefined;
+}
+
+function readPreference() {
+  return getMediaQuery()?.matches ?? true;
+}
+
+function subscribe(update: () => void) {
+  const media = getMediaQuery();
+  media?.addEventListener("change", update);
+  return () => media?.removeEventListener("change", update);
+}
+
+function readServerPreference() {
+  return true;
+}
 
 export function useReducedMotion(): boolean {
-  const [reduceMotion, setReduceMotion] = useState(getPreference);
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia(query);
-    const update = () => setReduceMotion(media.matches);
-    media.addEventListener("change", update);
-    update();
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return reduceMotion;
+  return useSyncExternalStore(subscribe, readPreference, readServerPreference);
 }

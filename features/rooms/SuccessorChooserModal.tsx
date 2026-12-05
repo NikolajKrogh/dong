@@ -1,9 +1,9 @@
 import React from "react";
-import { Modal } from "react-native";
 import { Text, YStack } from "tamagui";
 
 import type { RoomParticipantSummary } from "../../types/room";
 import { ShellActionButton } from "../../components/ui";
+import { MotionModal } from "../../platform/animation/MotionModal";
 
 interface SuccessorChooserModalProps {
   visible: boolean;
@@ -19,7 +19,7 @@ export const SuccessorChooserModal: React.FC<SuccessorChooserModalProps> = ({
   onCancel,
 }) => {
   return (
-    <Modal
+    <MotionModal
       visible={visible}
       transparent
       animationType="fade"
@@ -64,6 +64,6 @@ export const SuccessorChooserModal: React.FC<SuccessorChooserModalProps> = ({
           />
         </YStack>
       </YStack>
-    </Modal>
+    </MotionModal>
   );
 };

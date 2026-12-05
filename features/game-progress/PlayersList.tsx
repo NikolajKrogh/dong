@@ -1,11 +1,12 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React, { useEffect, useMemo } from "react";
 import {
   FlatList,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
+import { YStack } from "tamagui";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -14,7 +15,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { calculateDrinkBalance } from "./drinkBalance";
 
-import AppIcon from "../../components/ui/AppIcon";
+import { useReducedMotion } from "../../platform/animation/useReducedMotion";
+import { CounterControl } from "../../components/ui/CounterControl";
 import { Match, Player } from "../../store/gameStore";
 import { useColors } from "../../styles/theme";
 import { createGameProgressStyles } from "./gameProgressStyles";
@@ -54,9 +56,8 @@ interface PlayerCardProps {
   handleDrinkIncrement: (playerId: string) => void;
   /** Decrement handler. */
   handleDrinkDecrement: (playerId: string) => void;
-  /** Whether the current viewport uses the wide layout branch. */
-  isWideLayout: boolean;
   disabled: boolean;
+  reduceMotion: boolean;
 }
 
 /**
@@ -75,13 +76,13 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
     balanceLabel,
     handleDrinkIncrement,
     handleDrinkDecrement,
-    isWideLayout,
     disabled,
+    reduceMotion,
   }) => {
     const colors = useColors();
     const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
     const valueScale = useSharedValue(1);
-    const progressPercent = useSharedValue(0);
+    const progressPercent = useSharedValue(reduceMotion ? percentComplete : 0);
     const badgeScale = useSharedValue(1);
     const prevOwedRef = React.useRef(owed);
     const valueScaleStyle = useAnimatedStyle(() => {
@@ -102,6 +103,7 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
 
     /** Trigger consumed value scale animation. */
     const handleValueAnimation = () => {
+      if (reduceMotion) return;
       valueScale.set(withSequence(
         withTiming(1.2, { duration: 150 }),
         withTiming(1, { duration: 150 }),
@@ -110,12 +112,16 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
 
     // Update progress animation when percentComplete changes
     useEffect(() => {
-      progressPercent.value = withTiming(percentComplete, { duration: 600 });
-    }, [percentComplete, progressPercent]);
+      progressPercent.value = reduceMotion
+        ? percentComplete
+        : withTiming(percentComplete, { duration: 600 });
+      if (reduceMotion) valueScale.set(1);
+    }, [percentComplete, progressPercent, reduceMotion, valueScale]);
 
     // Animate badge when status changes (e.g., from owed to completed)
     useEffect(() => {
-      if (
+      if (reduceMotion) badgeScale.set(1);
+      else if (
         prevOwedRef.current !== owed &&
         ((prevOwedRef.current > 0 && owed === 0) || // Was owing, now completed
           (prevOwedRef.current === 0 && owed > 0)) // Was completed, now owing
@@ -126,7 +132,7 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
         ));
       }
       prevOwedRef.current = owed; // Update the ref for the next comparison
-    }, [owed, badgeScale]);
+    }, [owed, badgeScale, reduceMotion]);
 
     let progressFillVariant = styles.progressDanger;
     if (owed === 0) {
@@ -136,9 +142,10 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
     }
 
     return (
-      <View
+      <YStack
         testID={`GameProgressPlayerCard-${player.id}`}
-        style={[styles.playerCard, isWideLayout && styles.playerCardWide]}
+        style={styles.playerCard}
+        $wide={{ flex: 1, minWidth: 0 }}
       >
         {/* Player name and completion status */}
         <View style={styles.cardHeader}>
@@ -177,44 +184,35 @@ const PlayerCard: React.FC<PlayerCardProps> = React.memo(
             <Text style={styles.requiredLabel}>Required</Text>
           </View>
 
-          <View style={styles.controlsContainer}>
-            <TouchableOpacity
-              testID={`DrinkDecrement-${player.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Decrease drinks consumed by ${player.name}`}
-              style={[styles.controlButton, styles.actionButton]}
-              disabled={disabled}
-              onPress={() => {
+          <CounterControl
+            decrement={{
+              testID: `DrinkDecrement-${player.id}`,
+              accessibilityLabel: `Decrease drinks consumed by ${player.name}`,
+              disabled,
+              onPress: () => {
                 if (disabled) return;
                 handleDrinkDecrement(player.id);
                 handleValueAnimation();
-              }}
-            >
-              <AppIcon name="remove" size={18} color={colors.textLight} />
-            </TouchableOpacity>
-
+              },
+            }}
+            increment={{
+              testID: `DrinkIncrement-${player.id}`,
+              accessibilityLabel: `Increase drinks consumed by ${player.name}`,
+              disabled,
+              onPress: () => {
+                if (disabled) return;
+                handleDrinkIncrement(player.id);
+                handleValueAnimation();
+              },
+            }}
+          >
             <Animated.View style={[styles.valueContainer, valueScaleStyle]}>
               <Text style={styles.controlValue}>{consumed.toFixed(1)}</Text>
               <Text style={styles.controlLabel}>Consumed</Text>
             </Animated.View>
-
-            <TouchableOpacity
-              testID={`DrinkIncrement-${player.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Increase drinks consumed by ${player.name}`}
-              style={[styles.controlButton, styles.actionButton]}
-              disabled={disabled}
-              onPress={() => {
-                if (disabled) return;
-                handleDrinkIncrement(player.id);
-                handleValueAnimation();
-              }}
-            >
-              <AppIcon name="add" size={18} color={colors.textLight} />
-            </TouchableOpacity>
-          </View>
+          </CounterControl>
         </View>
-      </View>
+      </YStack>
     );
   },
 );
@@ -236,7 +234,8 @@ const PlayersList: React.FC<PlayersListProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const reduceMotion = useReducedMotion();
+  const isWideLayout = isWideViewport(width);
 
   /**
    * FlatList item renderer for PlayerCard.
@@ -258,8 +257,8 @@ const PlayersList: React.FC<PlayersListProps> = ({
         percentComplete={percentComplete}
         handleDrinkIncrement={handleDrinkIncrement}
         handleDrinkDecrement={handleDrinkDecrement}
-        isWideLayout={isWideLayout}
         disabled={disabled}
+        reduceMotion={reduceMotion}
       />
     );
   };
@@ -269,6 +268,7 @@ const PlayersList: React.FC<PlayersListProps> = ({
       testID="GameProgressPlayersList"
       data={players}
       keyExtractor={(item) => item.id}
+      key={isWideLayout ? "wide" : "narrow"}
       numColumns={isWideLayout ? 2 : 1}
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}

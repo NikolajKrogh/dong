@@ -2,6 +2,7 @@ import React from "react";
 import TestRenderer from "react-test-renderer";
 import { Modal } from "react-native";
 import { Calendar, TimePicker } from "react-native-paper-dates";
+import { TamaguiTestProvider } from "../../test-utils/tamagui";
 import { actCreate } from "../../test-utils/render";
 import { PlatformDatePicker } from "../../platform/date-input/PlatformDatePicker";
 import { PlatformTimePicker } from "../../platform/date-input/PlatformTimePicker";
@@ -19,11 +20,15 @@ jest.mock("react-native-paper-dates", () => ({
   TimePicker: jest.fn(() => null),
 }));
 
+function renderPicker(picker: React.ReactElement) {
+  return actCreate(<TamaguiTestProvider>{picker}</TamaguiTestProvider>);
+}
+
 describe("automatic schedule selection", () => {
   beforeEach(() => jest.clearAllMocks());
   it("shows a transparent centered dialog and supports Android Back", () => {
     const onDismiss = jest.fn();
-    const renderer = actCreate(
+    const renderer = renderPicker(
       <PickerDialog title="Select date" onDismiss={onDismiss} calendar>
         <></>
       </PickerDialog>,
@@ -37,7 +42,7 @@ describe("automatic schedule selection", () => {
     const date = new Date(2026, 9, 9);
     const onConfirm = jest.fn();
     const onCancel = jest.fn();
-    actCreate(
+    renderPicker(
       <PlatformDatePicker
         open
         date={date}
@@ -57,7 +62,7 @@ describe("automatic schedule selection", () => {
   it("waits until the minute gesture ends before applying local time", () => {
     const date = new Date(2026, 9, 9, 15, 0, 30);
     const onConfirm = jest.fn();
-    const renderer = actCreate(
+    const renderer = renderPicker(
       <PlatformTimePicker
         open
         date={date}

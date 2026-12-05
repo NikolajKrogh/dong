@@ -1,3 +1,4 @@
+import { pageMaxWidth } from "../../styles/responsive";
 import { useLocalSearchParams } from "expo-router";
 import React from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
@@ -22,7 +23,7 @@ const AuthScreen = () => {
     : (confirmationCodeValue ?? null);
 
   return (
-    <ShellScreen padded={false} centerContent contentMaxWidth={720}>
+    <ShellScreen padded={false} centerContent contentMaxWidth={pageMaxWidth.form}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <AuthHeader />
         <KeyboardAvoidingView

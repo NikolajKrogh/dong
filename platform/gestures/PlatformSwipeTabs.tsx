@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, PanResponder, View } from "react-native";
 
+import { useReducedMotion } from "../animation/useReducedMotion";
 import { supportsGestureEnhancement } from "./fallbacks";
 
 interface PlatformSwipeTabsProps {
@@ -11,6 +12,7 @@ interface PlatformSwipeTabsProps {
   pageStyle?: any;
   containerStyle?: any;
   refreshControl?: React.ReactElement;
+  getPageProps?: (index: number) => React.ComponentProps<typeof View> & { nativeID: string };
 }
 
 const DEFAULT_PAGE_WIDTH = 400;
@@ -41,22 +43,33 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
   pageStyle,
   containerStyle,
   refreshControl,
+  getPageProps,
 }) => {
   const pages = useMemo(() => React.Children.toArray(children), [children]);
   const [translateX] = useState(() => new Animated.Value(-activeIndex * pageWidth));
   const currentIndexRef = useRef(activeIndex);
   const startXRef = useRef(-activeIndex * pageWidth);
   const canSwipe = supportsGestureEnhancement("tabSwipe");
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    currentIndexRef.current = activeIndex;
+  const settlePage = React.useCallback((index: number) => {
+    const toValue = -index * pageWidth;
+    if (reduceMotion) {
+      translateX.setValue(toValue);
+      return;
+    }
     Animated.spring(translateX, {
-      toValue: -activeIndex * pageWidth,
+      toValue,
       useNativeDriver: true,
       friction: 10,
       tension: 80,
     }).start();
-  }, [activeIndex, pageWidth, translateX]);
+  }, [pageWidth, reduceMotion, translateX]);
+
+  useEffect(() => {
+    currentIndexRef.current = activeIndex;
+    if (canSwipe) settlePage(activeIndex);
+  }, [activeIndex, canSwipe, settlePage]);
 
   const panResponder = useMemo(() => {
     if (!canSwipe || pages.length <= 1) {
@@ -93,12 +106,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
         }
 
         if (nextIndex === currentIndexRef.current) {
-          Animated.spring(translateX, {
-            toValue: -currentIndexRef.current * pageWidth,
-            useNativeDriver: true,
-            friction: 10,
-            tension: 80,
-          }).start();
+          settlePage(currentIndexRef.current);
           return;
         }
 
@@ -106,18 +114,34 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
         onIndexChange(nextIndex);
       },
     });
-  }, [canSwipe, onIndexChange, pageWidth, pages.length, translateX]);
+  }, [canSwipe, onIndexChange, pageWidth, pages.length, settlePage, translateX]);
 
   if (!canSwipe) {
+    if (!getPageProps) {
+      return (
+        <View style={containerStyle}>
+          <View style={[pageStyle, { width: pageWidth }]}>
+            {renderContent(pages[activeIndex] ?? null, activeIndex, refreshControl)}
+          </View>
+        </View>
+      );
+    }
+
     return (
       <View style={containerStyle}>
-        <View style={[pageStyle, { width: pageWidth }]}>
-          {renderContent(
-            pages[activeIndex] ?? null,
-            activeIndex,
-            refreshControl,
-          )}
-        </View>
+        {pages.map((page, index) => {
+          const props = getPageProps(index);
+          const selected = index === activeIndex;
+          return (
+            <View
+              key={props.nativeID}
+              {...props}
+              style={selected ? [pageStyle, { width: pageWidth }] : { display: "none" }}
+            >
+              {selected ? renderContent(page, index, refreshControl) : null}
+            </View>
+          );
+        })}
       </View>
     );
   }
@@ -139,6 +163,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
                 ? String(page.key)
                 : "tab-page"
             }
+            {...getPageProps?.(index)}
             style={[pageStyle, { width: pageWidth }]}
           >
             {renderContent(page, index, refreshControl)}

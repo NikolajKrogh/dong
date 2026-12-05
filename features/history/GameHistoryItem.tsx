@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 import AppIcon, { type AppIconName } from "../../components/ui/AppIcon";
+import { isWebPlatform } from "../../platform/environment";
 import { useColors } from "../../styles/theme";
 import { calculateTotalDrinks, calculateTotalGoals, findTopDrinkers } from "./historyCalculations";
 import { formatHistoryDate } from "./historyFormatting";
@@ -57,9 +58,6 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       flexDirection: "row",
       alignItems: "center",
       paddingVertical: 8,
-      paddingHorizontal: 9,
-      borderRadius: 12,
-      backgroundColor: colors.backgroundLight,
     },
     summaryIcon: { marginRight: 7 },
     summaryText: {
@@ -88,6 +86,11 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
     matchSection: {
       marginBottom: 12,
     },
+    matchPreview: {
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      paddingHorizontal: 0,
+    },
     playerSection: {
       marginBottom: 11,
     },
@@ -98,14 +101,14 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       gap: 6,
     },
     playerChip: {
-      maxWidth: "70%",
+      maxWidth: "100%",
       paddingHorizontal: 9,
       paddingVertical: 5,
       borderRadius: 14,
       backgroundColor: colors.primaryLight,
     },
     playerChipText: {
-      color: colors.primary,
+      color: colors.link,
       fontSize: 13,
       fontWeight: "700",
     },
@@ -150,11 +153,8 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       fontWeight: "700",
     },
     topDrinkerChip: {
-      maxWidth: "65%",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
-      backgroundColor: colors.backgroundLight,
+      maxWidth: "100%",
+      paddingVertical: 5,
     },
     detailsLink: {
       flexDirection: "row",
@@ -166,7 +166,7 @@ const createHistoryItemStyles = (colors: HistoryItemColors) =>
       borderTopColor: colors.borderSubtle,
     },
     detailsLinkText: {
-      color: colors.primary,
+      color: colors.link,
       fontSize: 13,
       fontWeight: "700",
     },
@@ -187,7 +187,10 @@ const GameHistoryItem = React.memo(function GameHistoryItem({
   const topDrinkers = findTopDrinkers(game.players);
   const commonMatch = game.matches.find((match) => match.id === game.commonMatchId);
   const previewMatch = commonMatch ?? game.matches[0] ?? null;
-  const accessibilityLabel = createAccessibilityLabel({
+  const detailsLabel = formatDetailsLabel(game.matches.length);
+  // On web, the button's visible content supplies its name, including the action and game summary.
+  const accessibilityLabel = isWebPlatform ? undefined : createAccessibilityLabel({
+    detailsLabel,
     game,
     dateLabel,
     totalDrinks,
@@ -230,12 +233,13 @@ const GameHistoryItem = React.memo(function GameHistoryItem({
       />
       <PlayerChips game={game} styles={styles} />
       <TopDrinkerSummary game={game} topDrinkers={topDrinkers} styles={styles} colors={colors} />
-      <DetailsLink matchCount={game.matches.length} styles={styles} color={colors.primary} />
+      <DetailsLink label={detailsLabel} styles={styles} color={colors.link} />
     </TouchableOpacity>
   );
 });
 
 interface AccessibilityLabelArgs {
+  detailsLabel: string;
   game: GameSession;
   dateLabel: string;
   totalDrinks: number;
@@ -245,6 +249,7 @@ interface AccessibilityLabelArgs {
 }
 
 function createAccessibilityLabel({
+  detailsLabel,
   game,
   dateLabel,
   totalDrinks,
@@ -265,6 +270,7 @@ function createAccessibilityLabel({
     : "";
 
   return [
+    detailsLabel,
     game.isEarlyLeaveResult ? "Result at departure; game not yet completed" : "",
     dateLabel,
     `${game.players.length} ${game.players.length === 1 ? "player" : "players"}`,
@@ -286,11 +292,12 @@ interface HistorySummaryProps {
 }
 
 function HistorySummary({ game, totalDrinks, totalGoals, styles, color }: HistorySummaryProps) {
+  const matchCount = game.matches.length;
   const items = [
     { icon: "people", label: "Players", value: game.players.length },
     { icon: "beer", label: "Drinks", value: totalDrinks.toFixed(1) },
     { icon: "football", label: "Goals", value: totalGoals },
-    { icon: "trophy", label: "Matches", value: game.matches.length },
+    { icon: "trophy", label: matchCount === 1 ? "Match" : "Matches", value: matchCount },
   ] as const;
 
   return (
@@ -315,7 +322,7 @@ function MatchPreview({
   return (
     <View style={styles.matchSection}>
       <Text style={styles.sectionHeader}>Match preview</Text>
-      <MatchCard match={match} isCommon={match.id === commonMatchId} compact />
+      <MatchCard match={match} isCommon={match.id === commonMatchId} compact style={styles.matchPreview} />
     </View>
   );
 }
@@ -334,7 +341,7 @@ function PlayerChips({ game, styles }: { game: GameSession; styles: HistoryItemS
             key={getPlayerIdentityKey(player, game.id, index)}
             style={styles.playerChip}
           >
-            <Text style={styles.playerChipText} numberOfLines={1}>
+            <Text style={styles.playerChipText}>
               {player.name}
             </Text>
           </View>
@@ -381,7 +388,7 @@ function TopDrinkerSummary({
         <View style={styles.topDrinkerNames}>
           {visibleTopDrinkers.map(({ player, key }) => (
             <View key={key} style={styles.topDrinkerChip}>
-              <Text style={styles.topDrinkerName} numberOfLines={1}>
+              <Text style={styles.topDrinkerName}>
                 {player.name}
               </Text>
             </View>
@@ -397,20 +404,22 @@ function TopDrinkerSummary({
   );
 }
 
+function formatDetailsLabel(matchCount: number) {
+  const extraMatches = matchCount - 1;
+  return extraMatches > 0
+    ? `View details · ${extraMatches} more ${extraMatches === 1 ? "match" : "matches"}`
+    : "View details";
+}
+
 function DetailsLink({
-  matchCount,
+  label,
   styles,
   color,
 }: {
-  matchCount: number;
+  label: string;
   styles: HistoryItemStyles;
   color: string;
 }) {
-  const extraMatches = matchCount - 1;
-  const label = extraMatches > 0
-    ? `View details · ${extraMatches} more ${extraMatches === 1 ? "match" : "matches"}`
-    : "View details";
-
   return (
     <View style={styles.detailsLink}>
       <Text style={styles.detailsLinkText}>{label}</Text>

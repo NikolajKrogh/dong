@@ -73,23 +73,28 @@ it("does not replace picks with a stale generation response", async () => {
   mockPrepare.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
   let request!: Promise<void>;
   await act(async () => { request = hook.getLatest().review(); await Promise.resolve(); });
+  expect(hook.getLatest().requestState).toBe("reviewing");
   hook.change({ ...hook.context(), revision: "changed" });
   act(() => hook.rerender());
   await act(async () => { resolve({ proposalId: "old", assignments: { a: ["one"] } }); await request; });
   expect(hook.getLatest().issue).toBe("stale");
+  expect(hook.getLatest().requestState).toBe("idle");
   expect(hook.getLatest().assignments).toEqual([]);
 });
 
 it("keeps the draft and freezes editing until an uncertain commit is retried", async () => {
   const hook = fixture();
   await act(async () => { await hook.getLatest().review(); });
+  expect(hook.getLatest().requestState).toBe("reviewed");
   mockCommit.mockRejectedValueOnce(new Error("network failed"));
   await act(async () => { await hook.getLatest().commit(); });
   expect(hook.getLatest().recoveryRequired).toBe(true);
+  expect(hook.getLatest().requestState).toBe("idle");
   act(() => hook.getLatest().toggleAssignment("a", "two"));
   expect(hook.getLatest().assignments).toHaveLength(1);
   const first = mockCommit.mock.calls[0][0];
   await act(async () => { await hook.getLatest().commit(); });
   expect(mockCommit.mock.calls[1][0]).toBe(first);
   expect(hook.getLatest().recoveryRequired).toBe(false);
+  expect(hook.getLatest().requestState).toBe("committed");
 });

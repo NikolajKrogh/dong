@@ -1,9 +1,9 @@
+import { isWideLayout as isWideViewport } from "../../styles/responsive";
 import React, { ReactElement, ReactNode, useMemo, useState } from "react";
 import {
   LayoutChangeEvent,
   RefreshControlProps,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -11,7 +11,22 @@ import {
 import { createGameProgressStyles } from "./gameProgressStyles";
 import { useColors } from "../../styles/theme";
 import { PlatformSwipeTabs } from "../../platform";
+import { Text as TamaguiText, XStack, styled } from "tamagui";
+import { SegmentLabel, SegmentTrack, TouchableSegment } from "../../components/ui/SegmentedControl";
 import AppIcon, { AppIconName } from "../../components/ui/AppIcon";
+import { useTabKeyboard } from "../../components/ui/useTabKeyboard";
+
+const tabs = ["matches", "players"] as const;
+
+const CountBadge = styled(XStack, {
+  minWidth: "$6",
+  paddingHorizontal: "$1.5",
+  paddingVertical: "$0.5",
+  borderRadius: "$9",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "$surface",
+});
 
 /**
  * Props for the GameProgressTabs component.
@@ -50,19 +65,12 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { width } = useWindowDimensions();
-  const isWideLayout = width >= 1024;
+  const isWideLayout = isWideViewport(width);
   const [containerWidth, setContainerWidth] = useState(0);
-  const tabs = ["matches", "players"];
-  const activeIndex = Math.max(tabs.indexOf(activeTab), 0);
+  const activeIndex = activeTab === "players" ? 1 : 0;
+  const selectTab = (index: number) => setActiveTab(tabs[index] ?? tabs[0]);
+  const { keyboardProps, tabProps, panelProps } = useTabKeyboard(activeIndex, selectTab);
   const pageWidth = containerWidth > 0 ? containerWidth : width;
-
-  /**
-   * Animates to a new tab and updates active tab state.
-   * @param {string} tab Target tab identifier.
-   */
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
-  };
 
   /** Returns the numeric badge count for a tab. */
   const getTabCount = (tab: string) => {
@@ -91,47 +99,49 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
           isWideLayout && styles.tabBarContainerWide,
         ]}
       >
-        <View style={[styles.tabBar, isWideLayout && styles.tabBarWide]}>
-          {tabs.map((tab) => (
-            <TouchableOpacity
-              testID="GameProgressTabButton"
-              key={tab}
-              style={[
-                styles.tabButton,
-                isWideLayout && styles.tabButtonWide,
-                activeTab === tab && styles.activeTabButton,
-              ]}
-              onPress={() => handleTabChange(tab)}
-            >
-              <AppIcon
-                name={getTabIcon(tab)}
-                size={20}
-                color={activeTab === tab ? colors.primary : colors.textMuted}
-              />
-              <Text
-                style={[
-                  styles.tabButtonText,
-                  activeTab === tab && styles.activeTabButtonText,
-                ]}
+        <SegmentTrack role="tablist" aria-label="Game progress views" {...keyboardProps}>
+          {tabs.map((tab, index) => {
+            const selected = activeIndex === index;
+            return (
+              <TouchableSegment
+                testID="GameProgressTabButton"
+                key={tab}
+                {...tabProps(index)}
+                active={selected}
+                onActivate={() => selectTab(index)}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </Text>
-              <View style={styles.tabBadge}>
-                <Text style={styles.tabBadgeText}>{getTabCount(tab)}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+                <AppIcon
+                  name={getTabIcon(tab)}
+                  size={18}
+                  color={selected ? colors.primaryDark : colors.textMuted}
+                />
+                <SegmentLabel active={selected}>
+                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                </SegmentLabel>
+                <CountBadge>
+                  <TamaguiText
+                    color={selected ? "$primaryDark" : "$colorMuted"}
+                    fontSize={12}
+                    fontWeight="600"
+                  >
+                    {getTabCount(tab)}
+                  </TamaguiText>
+                </CountBadge>
+              </TouchableSegment>
+            );
+          })}
+        </SegmentTrack>
       </View>
 
       <View style={styles.tabNavContentContainer}>
         <PlatformSwipeTabs
           activeIndex={activeIndex}
-          onIndexChange={(index) => setActiveTab(tabs[index] ?? tabs[0])}
+          onIndexChange={selectTab}
           pageWidth={pageWidth}
           pageStyle={styles.tabPage}
           containerStyle={{ flex: 1 }}
           refreshControl={refreshControl}
+          getPageProps={panelProps}
         >
           {tabs.map((tab, index) => {
             const childNode = children[index];

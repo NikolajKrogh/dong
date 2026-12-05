@@ -1,3 +1,4 @@
+import { isWideLayout as isWideViewport } from "../../../styles/responsive";
 import React, { useCallback, useState } from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
 import { Match, Player } from "../../../store/gameStore";
@@ -50,7 +51,7 @@ const MatchesGridContainer: React.FC<MatchesGridProps> = ({
 
   // Calculate number of columns based on screen width
   const { width: screenWidth } = useWindowDimensions();
-  const isWideLayout = screenWidth >= 1024;
+  const isWideLayout = isWideViewport(screenWidth);
   const [layoutPreference, setLayoutPreference] = useState<
     "auto" | "grid" | "list"
   >("auto");

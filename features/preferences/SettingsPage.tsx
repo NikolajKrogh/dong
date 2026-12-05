@@ -4,7 +4,7 @@ import { Platform, ScrollView, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ShellScreen } from "../../components/ui";
-import { isWideLayout } from "../../styles/responsive";
+import { isWideLayout, pageMaxWidth } from "../../styles/responsive";
 import { useColors } from "../../styles/theme";
 import PreferencesHeader from "./PreferencesHeader";
 
@@ -27,7 +27,7 @@ export default function SettingsPage({
     <ShellScreen
       padded={false}
       centerContent={isWideLayout(width)}
-      contentMaxWidth={isWideLayout(width) ? 960 : undefined}
+      contentMaxWidth={isWideLayout(width) ? pageMaxWidth.standard : undefined}
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <PreferencesHeader

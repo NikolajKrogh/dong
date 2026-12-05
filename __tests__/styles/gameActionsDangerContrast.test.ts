@@ -1,7 +1,8 @@
 import { darkTheme, lightTheme } from "../../styles/tamaguiThemes";
 
 const luminance = (hex: string) => {
-  const channels = hex.match(/[a-f\d]{2}/gi)?.map((channel) => {
+  const expanded = hex.length === 4 ? hex.slice(1).split("").map((c) => c + c).join("") : hex;
+  const channels = expanded.match(/[a-f\d]{2}/gi)?.map((channel) => {
     const value = parseInt(channel, 16) / 255;
     return value <= 0.04045
       ? value / 12.92
@@ -23,3 +24,20 @@ it.each([lightTheme, darkTheme])(
     expect(contrastRatio(theme.dangerForeground, theme.dangerLight)).toBeGreaterThanOrEqual(4.5);
   },
 );
+
+it.each([lightTheme, darkTheme])("resolves legacy text aliases and readable semantic pairs", (theme) => {
+  expect(theme.colorMuted).toBe(theme.textMuted);
+  expect(theme.colorLink).toBe(theme.textLink);
+  for (const [foreground, background] of [
+    [theme.onAction, theme.primary],
+    [theme.link, theme.surface],
+    [theme.muted, theme.background],
+    [theme.successForeground, theme.successFill],
+    [theme.dangerForeground, theme.dangerFill],
+    [theme.warningForeground, theme.warningFill],
+    [theme.infoForeground, theme.infoFill],
+  ]) {
+    expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(contrastRatio(theme.focus, theme.surface)).toBeGreaterThanOrEqual(3);
+});
