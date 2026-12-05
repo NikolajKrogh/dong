@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 import AppIcon, { type AppIconName } from "../../components/ui/AppIcon";
+import { isWebPlatform } from "../../platform/environment";
 import { useColors } from "../../styles/theme";
 import { calculateTotalDrinks, calculateTotalGoals, findTopDrinkers } from "./historyCalculations";
 import { formatHistoryDate } from "./historyFormatting";
@@ -186,7 +187,10 @@ const GameHistoryItem = React.memo(function GameHistoryItem({
   const topDrinkers = findTopDrinkers(game.players);
   const commonMatch = game.matches.find((match) => match.id === game.commonMatchId);
   const previewMatch = commonMatch ?? game.matches[0] ?? null;
-  const accessibilityLabel = createAccessibilityLabel({
+  const detailsLabel = formatDetailsLabel(game.matches.length);
+  // On web, the button's visible content supplies its name, including the action and game summary.
+  const accessibilityLabel = isWebPlatform ? undefined : createAccessibilityLabel({
+    detailsLabel,
     game,
     dateLabel,
     totalDrinks,
@@ -229,12 +233,13 @@ const GameHistoryItem = React.memo(function GameHistoryItem({
       />
       <PlayerChips game={game} styles={styles} />
       <TopDrinkerSummary game={game} topDrinkers={topDrinkers} styles={styles} colors={colors} />
-      <DetailsLink matchCount={game.matches.length} styles={styles} color={colors.link} />
+      <DetailsLink label={detailsLabel} styles={styles} color={colors.link} />
     </TouchableOpacity>
   );
 });
 
 interface AccessibilityLabelArgs {
+  detailsLabel: string;
   game: GameSession;
   dateLabel: string;
   totalDrinks: number;
@@ -244,6 +249,7 @@ interface AccessibilityLabelArgs {
 }
 
 function createAccessibilityLabel({
+  detailsLabel,
   game,
   dateLabel,
   totalDrinks,
@@ -264,6 +270,7 @@ function createAccessibilityLabel({
     : "";
 
   return [
+    detailsLabel,
     game.isEarlyLeaveResult ? "Result at departure; game not yet completed" : "",
     dateLabel,
     `${game.players.length} ${game.players.length === 1 ? "player" : "players"}`,
@@ -396,20 +403,22 @@ function TopDrinkerSummary({
   );
 }
 
+function formatDetailsLabel(matchCount: number) {
+  const extraMatches = matchCount - 1;
+  return extraMatches > 0
+    ? `View details · ${extraMatches} more ${extraMatches === 1 ? "match" : "matches"}`
+    : "View details";
+}
+
 function DetailsLink({
-  matchCount,
+  label,
   styles,
   color,
 }: {
-  matchCount: number;
+  label: string;
   styles: HistoryItemStyles;
   color: string;
 }) {
-  const extraMatches = matchCount - 1;
-  const label = extraMatches > 0
-    ? `View details · ${extraMatches} more ${extraMatches === 1 ? "match" : "matches"}`
-    : "View details";
-
   return (
     <View style={styles.detailsLink}>
       <Text style={styles.detailsLinkText}>{label}</Text>

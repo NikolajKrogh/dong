@@ -5,7 +5,7 @@ import { GameSession } from "../../../features/history/historyTypes";
 
 jest.mock("react-native", () => ({
   Image: "Image",
-  Platform: { OS: "web", select: (options: Record<string, unknown>) => options.web ?? options.default },
+  Platform: { OS: "ios", select: (options: Record<string, unknown>) => options.ios ?? options.native ?? options.default },
   StyleSheet: {
     create: (styles: Record<string, unknown>) => styles,
     hairlineWidth: 1,
@@ -127,6 +127,7 @@ describe("GameHistoryItem", () => {
     expect(renderer.root.findAllByType("TouchableOpacity" as React.ElementType)).toHaveLength(1);
 
     const card = renderer.root.findByProps({ testID: "HistoryGameItem-game-1" });
+    expect(card.props.accessibilityLabel).toMatch(/^View details · 1 more match/);
     TestRenderer.act(() => card.props.onPress());
     expect(onDetailsPress).toHaveBeenCalledWith(game);
   });
