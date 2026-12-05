@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useRef, useState } from "react";
-import { Animated, Platform } from "react-native";
+import React, { useState } from "react";
+import { Platform } from "react-native";
 import { Button, XStack, YStack } from "tamagui";
 import { useColors } from "../../styles/theme";
 import { androidElevationFallback, hexWithAlpha } from "../../styles/shadows";
 import GameActionsSheet from "./GameActionsSheet";
 import type { useGoalNotifications } from "./useGoalNotifications";
-import { useReducedMotion } from "../../platform/animation/useReducedMotion";
 import { TaskOverlay } from "../../platform/navigation/taskNavigation";
 
 /**
@@ -34,7 +33,7 @@ interface FooterButtonsProps {
  * @component
  * @param {FooterButtonsProps} props Component props.
  * @returns {React.ReactElement} Footer menu UI.
- * @description Renders an animated FAB that rotates when expanded and delegates action-sheet behavior to GameActionsSheet.
+ * @description Renders the floating menu trigger and delegates action-sheet behavior to GameActionsSheet.
  */
 const FooterButtons: React.FC<FooterButtonsProps> = ({
   onHome,
@@ -48,48 +47,18 @@ const FooterButtons: React.FC<FooterButtonsProps> = ({
 }) => {
   const router = useRouter();
   const colors = useColors();
-  const reduceMotion = useReducedMotion();
   const [menuVisible, setMenuVisible] = useState(false);
   const [sheetPosition, setSheetPosition] = useState(0);
-  const rotationRef = useRef<Animated.Value | null>(null);
-  if (rotationRef.current === null) rotationRef.current = new Animated.Value(0);
-  const rotation = rotationRef.current;
-
-  /** Toggle menu visibility with rotation animation. */
-  const toggleMenu = () => {
-    const nextVisible = !menuVisible;
-
-    Animated.timing(rotation, {
-      toValue: nextVisible ? 1 : 0,
-      duration: reduceMotion ? 0 : 300,
-      useNativeDriver: true,
-    }).start();
-
-    if (nextVisible) setSheetPosition(0);
-    setMenuVisible(nextVisible);
+  const openMenu = () => {
+    setSheetPosition(0);
+    setMenuVisible(true);
   };
 
-  /** Close menu and reset rotation. */
   const closeMenu = () => {
-    Animated.timing(rotation, {
-      toValue: 0,
-      duration: reduceMotion ? 0 : 300,
-      useNativeDriver: true,
-    }).start();
-
     setMenuVisible(false);
   };
 
-  // Interpolate rotation value for the button animation
-  // The ref is intentionally read here because Animated.View needs the stable
-  // native animated node on every render.
-  // eslint-disable-next-line react-hooks/refs
-  const rotateInterpolate = rotation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "45deg"],
-  });
-
-  const renderToggle = (inSheet: boolean, onPress = toggleMenu) => (
+  const renderToggle = (inSheet: boolean, onPress: () => void) => (
     <Button
       unstyled
       testID={inSheet ? "GameProgressSheetMenuButton" : "GameProgressMenuButton"}
@@ -117,9 +86,7 @@ const FooterButtons: React.FC<FooterButtonsProps> = ({
           })}
       disabled={!inSheet && menuVisible}
     >
-      <Animated.View style={{ transform: [{ rotate: rotateInterpolate }] }}>
-        <Ionicons name="add" size={24} color={colors.white} />
-      </Animated.View>
+      <Ionicons name={inSheet ? "close" : "menu"} size={24} color={colors.white} accessible={false} aria-hidden />
     </Button>
   );
 
@@ -148,7 +115,7 @@ const FooterButtons: React.FC<FooterButtonsProps> = ({
       </TaskOverlay>
 
       <XStack paddingVertical={12} paddingHorizontal={24}>
-        {renderToggle(false)}
+        {renderToggle(false, openMenu)}
       </XStack>
     </YStack>
   );
