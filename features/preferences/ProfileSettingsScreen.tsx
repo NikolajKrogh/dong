@@ -61,12 +61,12 @@ export default function ProfileSettingsScreen() {
           <ProfileSection showSectionTitle={false} />
           <ShellSection title="Friends">
             <ShellCard compact>
-              <SettingsMenuRow label="Friends" icon="people-outline" last onPress={() => router.push('/friends' as never)} />
+              <SettingsMenuRow label="Friends" icon="people-outline" last href="/friends" />
             </ShellCard>
           </ShellSection>
           <ShellSection title="Account actions">
             <ShellCard compact>
-              <SettingsMenuRow label="Change password" icon="lock-closed-outline" onPress={() => router.push(buildAccountAuthRoute("/auth/change-password", "/userPreferences/profile") as never)} />
+              <SettingsMenuRow label="Change password" icon="lock-closed-outline" href={buildAccountAuthRoute("/auth/change-password", "/userPreferences/profile") as never} />
               <SettingsMenuRow label="Delete account" icon="trash-outline" danger last onPress={confirmDelete} />
             </ShellCard>
           </ShellSection>

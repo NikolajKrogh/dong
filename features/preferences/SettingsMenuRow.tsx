@@ -1,48 +1,57 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Platform, Pressable, Text } from "react-native";
+import { Link, type Href } from "expo-router";
+import type { ComponentProps } from "react";
+import { Platform } from "react-native";
+import { Text } from "tamagui";
 
 import { useColors } from "../../styles/theme";
+import { SettingsRowContent, SettingsRowFrame } from "./SettingsRow";
+
+type SettingsMenuRowProps = Pick<ComponentProps<typeof SettingsRowContent>, "icon" | "label" | "danger"> & {
+  value?: string;
+  last?: boolean;
+  testID?: string;
+} & (
+  | { href: Href; onPress?: never }
+  | { href?: never; onPress: () => void }
+);
 
 export default function SettingsMenuRow({
   label,
   icon,
   value,
+  href,
   onPress,
-  last = false,
-  danger = false,
+  last,
+  danger,
   testID,
-}: {
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  value?: string;
-  onPress: () => void;
-  last?: boolean;
-  danger?: boolean;
-  testID?: string;
-}) {
+}: SettingsMenuRowProps) {
   const colors = useColors();
-  return (
-    <Pressable
+  const accessibilityLabel = value ? `${label}, ${value}` : label;
+  const role = href === undefined ? "button" : "link";
+  const webElement = Platform.OS === "web"
+    ? href === undefined
+      ? <button type="button" aria-label={accessibilityLabel} />
+      : <a href={Link.resolveHref(href)} aria-label={accessibilityLabel} style={{ textDecoration: "none" }} />
+    : undefined;
+  const row = (
+    <SettingsRowFrame
       testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={Platform.OS === "web" ? undefined : value ? `${label}, ${value}` : label}
+      last={last}
+      interactive
+      {...(webElement ? {} : { accessibilityRole: role, accessibilityLabel })}
+      render={webElement}
+      backgroundColor="transparent"
+      paddingHorizontal={0}
       onPress={onPress}
-      style={{
-        minHeight: 52,
-        paddingVertical: 12,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: colors.borderSubtle,
-      }}
     >
-      <Ionicons aria-hidden accessible={false} name={icon} size={22} color={danger ? colors.danger : colors.primary} />
-      <Text style={{ flex: 1, fontSize: 16, color: danger ? colors.danger : colors.textPrimary }}>
-        {label}
-      </Text>
-      {value ? <Text style={{ color: colors.textMuted, fontSize: 14 }}>{value}</Text> : null}
-      <Ionicons aria-hidden accessible={false} name="chevron-forward" size={18} color={colors.textMuted} />
-    </Pressable>
+      <SettingsRowContent icon={icon} label={label} danger={danger}>
+        {value ? <Text color="$colorMuted" fontSize={14}>{value}</Text> : null}
+        {href === undefined ? null : (
+          <Ionicons aria-hidden accessible={false} name="chevron-forward" size={18} color={colors.textMuted} />
+        )}
+      </SettingsRowContent>
+    </SettingsRowFrame>
   );
+  return href === undefined ? row : <Link href={href} asChild push>{row}</Link>;
 }

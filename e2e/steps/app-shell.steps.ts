@@ -86,7 +86,7 @@ const expectLocatorWithinViewport = async (
 
 const setAppearanceTheme = async (page: Page, useDarkTheme: boolean) => {
   if ((await page.getByTestId("ThemeSettingSwitch").count()) === 0) {
-    await page.getByRole("button", { name: "Appearance" }).click();
+    await page.getByRole("link", { name: "Appearance" }).click();
   }
   const themeSwitch = page.getByRole("switch").first();
   const isDarkTheme = await themeSwitch.isChecked();

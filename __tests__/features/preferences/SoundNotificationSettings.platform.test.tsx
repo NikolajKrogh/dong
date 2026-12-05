@@ -1,5 +1,7 @@
 import React from "react";
 import TestRenderer from "react-test-renderer";
+import { Text as TamaguiText } from "tamagui";
+import { TamaguiTestProvider } from "../../../test-utils/tamagui";
 import { actCreate } from "../../../test-utils/render";
 
 jest.mock("../../../styles/theme", () => ({
@@ -9,18 +11,6 @@ jest.mock("../../../styles/theme", () => ({
     switchTrackOn: "#34C759",
     thumbOn: "#fff",
     thumbOff: "#fff",
-  }),
-}));
-
-jest.mock("../../../features/preferences/preferencesStyles", () => ({
-  createUserPreferencesStyles: () => ({
-    settingsStyles: {
-      preferenceRow: {},
-      preferenceRowLast: {},
-      labelContainer: {},
-      prefIcon: {},
-      preferenceLabel: {},
-    },
   }),
 }));
 
@@ -56,16 +46,16 @@ describe("SoundNotificationSettings", () => {
       require("../../../features/preferences/SoundNotificationSettings").default;
 
     const renderer = actCreate(
-      React.createElement(SoundNotificationSettings, {
+      React.createElement(TamaguiTestProvider, null, React.createElement(SoundNotificationSettings, {
         soundEnabled: true,
         setSoundEnabled: jest.fn(),
         commonMatchNotificationsEnabled: false,
         setCommonMatchNotificationsEnabled: jest.fn(),
-      }),
+      })),
     );
 
     const { Text, Switch } = require("react-native");
-    const texts = renderer.root.findAllByType(Text);
+    const texts = [...renderer.root.findAllByType(Text), ...renderer.root.findAllByType(TamaguiText)];
     const labels = texts.flatMap((node: any) => node.props.children);
     const toggles = renderer.root.findAllByType(Switch);
 
@@ -89,12 +79,12 @@ describe("SoundNotificationSettings", () => {
       require("../../../features/preferences/SoundNotificationSettings").default;
 
     const renderer = actCreate(
-      React.createElement(SoundNotificationSettings, {
+      React.createElement(TamaguiTestProvider, null, React.createElement(SoundNotificationSettings, {
         soundEnabled: true,
         setSoundEnabled,
         commonMatchNotificationsEnabled: false,
         setCommonMatchNotificationsEnabled,
-      }),
+      })),
     );
 
     const { Switch } = require("react-native");
