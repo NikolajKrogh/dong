@@ -43,6 +43,7 @@ function GuestMatches({ session, onSetPicks, isBusy, showPickProgress }: GuestMa
     return (
       <PlayerPickPanel
         flat
+        showSaveFeedback
         matches={matches}
         myPicks={myPicks}
         cap={snapshot.assignmentPlan.targetsByParticipantId?.[grant.participantId] ?? snapshot.assignmentPlan.matchesPerPlayer}
