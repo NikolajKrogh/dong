@@ -41,7 +41,7 @@ export function AssignmentSettingsPanel({
   const [showShared, setShowShared] = useState(false);
   if (mode === ASSIGNMENT_MODE.playerPicked) return <AssignmentDefaultCount value={plan.matchesPerPlayer} disabled={isBusy}
     testID="lobby-matches-per-player" onChange={matchesPerPlayer => onChange({ matchesPerPlayer, sharedMatchesPerPair: plan.sharedMatchesPerPair })} />;
-  if (onRandomize) return <AssignmentRandomizer testID="lobby-assignment-settings" value={plan.matchesPerPlayer}
+  if (onRandomize) return <AssignmentRandomizer compact testID="lobby-assignment-settings" value={plan.matchesPerPlayer}
     disabled={isBusy} hasAssignments={hasRandomized} onRandomize={onRandomize}
     onChange={matchesPerPlayer => onChange({ matchesPerPlayer, sharedMatchesPerPair: DEFAULT_SHARED_MATCHES_PER_PAIR })} />;
   return <DefaultAssignmentSettings

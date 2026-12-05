@@ -26,7 +26,7 @@ export function AssignmentPanel({ title, help, children, testID, compact = false
   const [showHelp, setShowHelp] = useState(false);
   return <YStack testID={testID} marginBottom={compact ? 0 : "$6"}>
     {title ? <XStack alignItems="center" justifyContent="space-between" marginBottom="$2">
-      <Text color="$color" fontSize={16} fontWeight="bold" marginTop={compact ? 0 : "$3"} marginBottom={compact ? 0 : "$2"}>{title}</Text>
+      <Text accessibilityRole="header" color="$color" fontSize={16} fontWeight="bold" marginTop={compact ? 0 : "$3"} marginBottom={compact ? 0 : "$2"}>{title}</Text>
       {help ? <ShellActionButton variant="text" widthMode="fit" padding={0}
         accessibilityLabel={`About ${title.toLowerCase()}`} onPress={() => setShowHelp(true)}
         icon={<Ionicons name="information-circle-outline" size={24} color={theme.primary.get()} />} /> : null}
@@ -69,10 +69,10 @@ export function AssignmentCounter({ label, description, value, min = 0, max = In
   </XStack>;
 }
 
-export function AssignmentRandomizer({ value, max = MAX_ASSIGNMENT_COUNT, disabled, hasAssignments, onChange, onRandomize, testID }:
-  { value: number; max?: number; disabled?: boolean; hasAssignments?: boolean; onChange: (count: number) => void; onRandomize: () => void; testID?: string }) {
+export function AssignmentRandomizer({ value, max = MAX_ASSIGNMENT_COUNT, disabled, hasAssignments, onChange, onRandomize, testID, compact }:
+  { value: number; max?: number; disabled?: boolean; hasAssignments?: boolean; onChange: (count: number) => void; onRandomize: () => void; testID?: string; compact?: boolean }) {
   const theme = useTheme();
-  return <AssignmentPanel title="Random Assignment" testID={testID}><YStack gap="$3">
+  return <AssignmentPanel title="Generate assignments" testID={testID} compact={compact}><YStack gap="$3">
     <AssignmentDefaultCount value={value} max={max} disabled={disabled} onChange={onChange}
       testID={testID ? "lobby-matches-per-player" : undefined} />
     <ShellActionButton disabled={disabled} onPress={onRandomize}
