@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { AccessibilityInfo, findNodeHandle, Modal, Platform, TouchableOpacity, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, Platform, TouchableOpacity } from 'react-native';
 import { Text, XStack, YStack } from 'tamagui';
 import { ShellActionButton, ShellCard } from '../../components/ui';
+import { ModalFrame, ModalScrollRegion } from "../../components/ui/ModalFrame";
 import { actionsForPerson, type FriendAction, type Person } from './friendsRepository';
 
 const labels: Record<FriendAction, string> = { send: 'Send request', accept: 'Accept', decline: 'Decline', cancel: 'Cancel request', unfriend: 'Unfriend', block: 'Block', unblock: 'Unblock' };
@@ -17,6 +18,8 @@ export default function FriendActions({ person, busy, working = false, onAction 
   const [confirmation, setConfirmation] = useState<FriendAction | null>(null);
   const trigger = useRef<React.ElementRef<typeof TouchableOpacity>>(null);
   const actions = actionsForPerson(person);
+  const confirmationLabel = confirmation === 'block' ? 'Block' : 'Unfriend';
+  const confirmationTitle = `${confirmationLabel} ${person.username}?`;
   const close = () => {
     setConfirmation(null); setMenuOpen(false);
     requestAnimationFrame(() => {
@@ -44,20 +47,28 @@ export default function FriendActions({ person, busy, working = false, onAction 
       {actions.filter(action => action === 'block' || action === 'unfriend' || action === 'cancel').map(action =>
         <ShellActionButton role="button" key={action} label={labels[action]} variant="surface" widthMode="fit" size="small" disabled={busy} onPress={() => choose(action)} />)}
     </XStack> : null}
-    <Modal transparent visible={confirmation !== null} animationType="fade" onRequestClose={close} onDismiss={close}>
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' }}>
-        <ShellCard accessibilityViewIsModal>
+    <ModalFrame
+      title={confirmationTitle}
+      visible={confirmation !== null}
+      animationType="fade"
+      onRequestClose={close}
+      onDismiss={close}
+      overlayStyle={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' }}
+      panel={{ width: '100%', maxWidth: 560, maxHeight: '100%', backgroundColor: 'transparent' }}
+    >
+      <ModalScrollRegion>
+        <ShellCard>
           <YStack gap="$4">
-            <Text color="$textPrimary" fontWeight="700" fontSize={22}>{confirmation === 'block' ? 'Block' : 'Unfriend'} {person.username}?</Text>
+            <Text accessibilityRole="header" color="$textPrimary" fontWeight="700" fontSize={22}>{confirmationTitle}</Text>
             <Text color="$textSecondary">{confirmation === 'block' ? 'Requests and friendship access will be stopped. Unblocking will not restore the friendship.' : 'Remove this friendship? Your game history will be kept.'}</Text>
             <XStack gap="$3" flexWrap="wrap">
               <ShellActionButton role="button" widthMode="fit" variant="surface" label="Cancel" onPress={close} />
-              <ShellActionButton role="button" widthMode="fit" variant="danger" label={confirmation === 'block' ? 'Block' : 'Unfriend'} disabled={busy}
+              <ShellActionButton role="button" widthMode="fit" variant="danger" label={confirmationLabel} disabled={busy}
                 onPress={() => { const action = confirmation; close(); if (action) void onAction(action, person); }} />
             </XStack>
           </YStack>
         </ShellCard>
-      </View>
-    </Modal>
+      </ModalScrollRegion>
+    </ModalFrame>
   </YStack>;
 }

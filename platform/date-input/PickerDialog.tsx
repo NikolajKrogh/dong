@@ -1,6 +1,7 @@
 import React from "react";
-import { Modal, Pressable, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { IconButton, Text } from "react-native-paper";
+import { ModalFrame, ModalScrollRegion } from "../../components/ui/ModalFrame";
 import { useColors } from "../../styles/theme";
 import { PickerTheme } from "./PickerTheme";
 
@@ -21,62 +22,47 @@ export function PickerDialog({
   const { height } = useWindowDimensions();
   return (
     <PickerTheme>
-      <Modal
-        transparent
-        visible
+      <ModalFrame
+        title={title}
         animationType="fade"
         onRequestClose={onDismiss}
+        overlayStyle={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: 16,
+          backgroundColor: colors.backgroundModalOverlay,
+        }}
+        onBackdropPress={onDismiss}
+        panel={{
+          testID,
+          width: "100%",
+          maxWidth: calendar ? 400 : 640,
+          maxHeight: "100%",
+          height: calendar ? Math.max(0, Math.min(520, height - 48)) : undefined,
+          borderRadius: 28,
+          overflow: "hidden",
+          paddingBottom: 16,
+        }}
       >
         <View
           style={{
-            flex: 1,
-            justifyContent: "center",
+            flexDirection: "row",
             alignItems: "center",
-            padding: 16,
+            paddingLeft: 24,
           }}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss picker"
+          <Text accessibilityRole="header" variant="titleMedium" style={{ flex: 1 }}>
+            {title}
+          </Text>
+          <IconButton
+            icon="close"
+            accessibilityLabel="Close"
             onPress={onDismiss}
-            style={{
-              position: "absolute",
-              inset: 0,
-              backgroundColor: colors.backgroundModalOverlay,
-            }}
           />
-          <View
-            testID={testID}
-            style={{
-              width: "100%",
-              maxWidth: calendar ? 400 : 640,
-              ...(calendar ? { height: Math.min(520, height - 48) } : {}),
-              borderRadius: 28,
-              overflow: "hidden",
-              backgroundColor: colors.surface,
-              paddingBottom: 16,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                paddingLeft: 24,
-              }}
-            >
-              <Text variant="titleMedium" style={{ flex: 1 }}>
-                {title}
-              </Text>
-              <IconButton
-                icon="close"
-                accessibilityLabel="Close"
-                onPress={onDismiss}
-              />
-            </View>
-            {children}
-          </View>
         </View>
-      </Modal>
+        {calendar ? children : <ModalScrollRegion>{children}</ModalScrollRegion>}
+      </ModalFrame>
     </PickerTheme>
   );
 }

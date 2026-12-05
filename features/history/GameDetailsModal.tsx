@@ -212,7 +212,6 @@ const GameDetailsModal: React.FC<GameDetailsModalProps> = ({
       onClose={onClose}
       title="Game details"
       closeLabel="Close game details"
-      scrollRegionLabel="Game details"
       testID="GameDetailsModalView"
     >
       {renderContent}

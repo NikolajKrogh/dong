@@ -77,6 +77,7 @@ jest.mock("react-native", () => {
     Modal: "Modal",
     Image: "Image",
     ScrollView: "ScrollView",
+    StyleSheet: { absoluteFill: { position: "absolute", inset: 0 } },
     TextInput: "TextInput",
     useWindowDimensions: () => mockUseWindowDimensions(),
   };

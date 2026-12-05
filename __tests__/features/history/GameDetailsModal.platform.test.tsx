@@ -5,6 +5,8 @@ import { actCreate } from "../../../test-utils/render";
 jest.mock("../../../components/ui/ShellActionButton", () => ({ShellActionButton:(props:unknown) =>
   require("react").createElement("SharedHistoryButton",props)}));
 
+jest.mock("tamagui", () => ({ YStack: "YStack" }));
+
 const mockUseWindowDimensions = jest.fn(() => ({
   width: 390,
   height: 844,
@@ -170,13 +172,13 @@ describe("GameDetailsModal responsive layout", () => {
 
     const modalView = renderer.root.find(
       (node) =>
-        node.type === ("View" as React.ElementType) &&
+        node.type === ("YStack" as React.ElementType) &&
         node.props.testID === "GameDetailsModalView",
     );
     const scrollView = renderer.root.findByType(ScrollView);
 
-    expect(modalView.props.style.width).toBe(960);
-    expect(modalView.props.style.maxHeight).toBe(836);
+    expect(modalView.props.width).toBe(960);
+    expect(modalView.props.maxHeight).toBe(836);
     expect(scrollView.props.contentContainerStyle.padding).toBe(18);
   });
 
