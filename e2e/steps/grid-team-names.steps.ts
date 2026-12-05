@@ -89,8 +89,10 @@ Given("a {string} match grid with long club names and missing crests", async ({ 
 async function checkGrid(page: Page) {
   const scored = page.getByTestId("GameProgressMatchCard-m1");
   const scheduled = page.getByTestId("GameProgressMatchCard-m2");
-  await expect(scored).toHaveAccessibleName(new RegExp(`${longHome} versus ${longAway}, 12 to 1, Live`));
-  await expect(scheduled).toHaveAccessibleName(/San Lorenzo de Almagro versus Arsenal, — to —, Scheduled/);
+  await expect(scored).toHaveAccessibleName(new RegExp(`${longHome}.*${longAway}`));
+  await expect(scored).toHaveAccessibleDescription(new RegExp(`${longHome} versus ${longAway}, 12 to 1, Live`));
+  await expect(scheduled).toHaveAccessibleName(/San Lorenzo de Almagro.*Arsenal/);
+  await expect(scheduled).toHaveAccessibleDescription(/San Lorenzo de Almagro versus Arsenal, — to —, Scheduled/);
   for (const [card, name] of [[scored, "Independiente"], [scored, "Wolves"], [scheduled, longScheduled], [scheduled, "Arsenal"]] as const) {
     await expect(card.getByText(name, { exact: true })).toBeVisible();
   }

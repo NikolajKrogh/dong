@@ -31,8 +31,8 @@ export default function SettingsMenuRow({
   const role = href === undefined ? "button" : "link";
   const webElement = Platform.OS === "web"
     ? href === undefined
-      ? <button type="button" aria-label={accessibilityLabel} />
-      : <a href={Link.resolveHref(href)} aria-label={accessibilityLabel} style={{ textDecoration: "none" }} />
+      ? <button type="button" />
+      : <a href={Link.resolveHref(href)} style={{ textDecoration: "none" }} />
     : undefined;
   const row = (
     <SettingsRowFrame

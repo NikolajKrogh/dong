@@ -1,6 +1,6 @@
 import { teamLogoDetails } from "../../football-matches/teamLogoDetails";
-import React, { useMemo } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import React, { useId, useMemo } from "react";
+import { Platform, Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../../../components/ui/AppIcon";
 import { useColors } from "../../../styles/theme";
 import { formatMatchScore, getMatchPresentation } from "../../football-matches/matchPresentation";
@@ -16,6 +16,7 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
   openQuickActions,
 }) => {
   const colors = useColors();
+  const descriptionId = useId();
   const styles = useMemo(() => createGameProgressStyles(colors), [colors]);
   const { homeScore, awayScore, displayStatus, showStatus } = getMatchPresentation(match, liveMatch);
   const homeTeam = teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails);
@@ -24,6 +25,7 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
   const awayLabel = awayTeam?.shortName?.trim() || match.awayTeam;
   const homeScoreText = formatMatchScore(homeScore);
   const awayScoreText = formatMatchScore(awayScore);
+  const needsFullNames = homeLabel !== match.homeTeam || awayLabel !== match.awayTeam;
   const fixtureLabel = `Open quick actions for ${match.homeTeam} versus ${match.awayTeam}, ${homeScoreText} to ${awayScoreText}`;
 
   /**
@@ -86,8 +88,22 @@ const MatchGridItem: React.FC<MatchItemProps> = ({
       onPress={() => openQuickActions(match.id)}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={showStatus ? `${fixtureLabel}, ${displayStatus}` : fixtureLabel}
+      {...(Platform.OS === "web"
+        ? { "aria-describedby": descriptionId }
+        : { accessibilityLabel: showStatus ? `${fixtureLabel}, ${displayStatus}` : fixtureLabel })}
     >
+      {Platform.OS === "web" ? (
+        <>
+          <Text nativeID={descriptionId} style={{ display: "none" }}>
+            {showStatus ? `${fixtureLabel}, ${displayStatus}` : fixtureLabel}
+          </Text>
+          {needsFullNames ? (
+            <Text style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>
+              {`${match.homeTeam} versus ${match.awayTeam}`}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
       {/* Common indicator */}
       {match.id === commonMatchId && <View style={styles.commonIndicator} />}
 
