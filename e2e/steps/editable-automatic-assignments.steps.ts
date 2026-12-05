@@ -50,8 +50,13 @@ async function enterStartedGame(page: Page) {
   }
 }
 
-Given("a host is editing an automatic room with editable assignments", async ({ page, baseURL, $testInfo }) => {
+Given(/^a host is editing an automatic room with editable assignments(?: in (light|dark) mode)?$/, async ({ page, baseURL, $testInfo }, theme: string | null) => {
   $testInfo.setTimeout(90_000);
+  if (theme) {
+    await page.addInitScript((themeName) => {
+      localStorage.setItem("dong-storage", JSON.stringify({ state: { theme: themeName }, version: 0 }));
+    }, theme);
+  }
   await mockEditableAssignments(page);
   await seedHostRoomAuthSession(page);
   await page.goto(baseURL!);
@@ -61,6 +66,16 @@ Given("a host is editing an automatic room with editable assignments", async ({ 
   await page.waitForURL(/\/lobby\//);
   await page.getByRole("button", { name: /^Assign, step/ }).click();
   await expect(page.getByRole("button", { name: "Randomize Matches", exact: true })).toBeVisible();
+});
+
+Then("generation and review are shown as one automatic workflow", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const generate = page.getByRole("heading", { name: "Generate assignments" });
+  const review = page.getByRole("heading", { name: "Review and adjust picks" });
+  await expect(generate).toBeVisible();
+  await expect(review).toBeVisible();
+  expect((await generate.boundingBox())!.y).toBeLessThan((await review.boundingBox())!.y);
+  await expect(page.getByRole("heading", { name: "Manual Assignment" })).toHaveCount(0);
 });
 
 When("the host adjusts a collapsed player's count and restores the default", async ({ page }) => {
@@ -73,7 +88,11 @@ When("the host adjusts a collapsed player's count and restores the default", asy
 });
 
 When("the host randomizes and edits the full match pool in both views", async ({ page }) => {
-  await page.getByRole("button", { name: "Randomize Matches", exact: true }).click();
+  const randomize = page.getByRole("button", { name: "Randomize Matches", exact: true });
+  await randomize.focus();
+  await expect(randomize).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Randomize Again", exact: true })).toBeEnabled();
   const card = page.getByTestId(`lobby-assignment-player-${HOST_ROOM_PARTICIPANT_ID}`);
   await expect(card.getByTestId(`lobby-allocation-status-${HOST_ROOM_PARTICIPANT_ID}`)).toHaveText("2/2");
   await card.getByRole("button", { expanded: false }).first().click();

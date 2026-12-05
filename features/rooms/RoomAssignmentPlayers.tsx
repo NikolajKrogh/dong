@@ -44,6 +44,8 @@ export function RoomAssignmentPlayers({
   const styles = useMemo(() => createSetupGameStyles(colors), [colors]);
   const [useGridLayout, setUseGridLayout] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  let title = "Players";
+  if (onToggleAllocation) title = pending && editable ? "Review and adjust picks" : "Manual Assignment";
   const busyMatchIds = isBusy
     ? matches.map((match) => match.id)
     : undefined;
@@ -60,7 +62,7 @@ export function RoomAssignmentPlayers({
       style={[styles.assignmentSection, styles.compactAssignmentSection]}
     >
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, styles.compactAssignmentTitle]}>{onToggleAllocation ? "Manual Assignment" : "Players"}</Text>
+        <Text accessibilityRole="header" style={[styles.sectionTitle, styles.compactAssignmentTitle]}>{title}</Text>
         {onToggleAllocation ? <AssignmentLayoutToggle grid={useGridLayout} onToggle={() => setUseGridLayout(value => !value)} /> : null}
       </View>
       {ownPicks}
