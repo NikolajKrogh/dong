@@ -43,7 +43,7 @@ export function ModalFrame({
             onResponderRelease={onBackdropPress}
           />
         ) : null}
-        <YStack backgroundColor="$surface" {...panel} accessibilityViewIsModal={!isWebPlatform}>
+        <YStack backgroundColor="$surface" {...panel} {...(isWebPlatform ? {} : { accessibilityViewIsModal: true })}>
           {children}
         </YStack>
       </View>
