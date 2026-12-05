@@ -14,6 +14,9 @@ import { PlatformSwipeTabs } from "../../platform";
 import { Text as TamaguiText, XStack, styled } from "tamagui";
 import { SegmentLabel, SegmentTrack, TouchableSegment } from "../../components/ui/SegmentedControl";
 import AppIcon, { AppIconName } from "../../components/ui/AppIcon";
+import { useTabKeyboard } from "../../components/ui/useTabKeyboard";
+
+const tabs = ["matches", "players"] as const;
 
 const CountBadge = styled(XStack, {
   minWidth: "$6",
@@ -64,17 +67,10 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
   const { width } = useWindowDimensions();
   const isWideLayout = isWideViewport(width);
   const [containerWidth, setContainerWidth] = useState(0);
-  const tabs = ["matches", "players"];
-  const activeIndex = Math.max(tabs.indexOf(activeTab), 0);
+  const activeIndex = activeTab === "players" ? 1 : 0;
+  const selectTab = (index: number) => setActiveTab(tabs[index] ?? tabs[0]);
+  const { keyboardProps, tabProps, panelProps } = useTabKeyboard(activeIndex, selectTab);
   const pageWidth = containerWidth > 0 ? containerWidth : width;
-
-  /**
-   * Animates to a new tab and updates active tab state.
-   * @param {string} tab Target tab identifier.
-   */
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
-  };
 
   /** Returns the numeric badge count for a tab. */
   const getTabCount = (tab: string) => {
@@ -103,15 +99,16 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
           isWideLayout && styles.tabBarContainerWide,
         ]}
       >
-        <SegmentTrack>
-          {tabs.map((tab) => {
-            const selected = activeTab === tab;
+        <SegmentTrack role="tablist" aria-label="Game progress views" {...keyboardProps}>
+          {tabs.map((tab, index) => {
+            const selected = activeIndex === index;
             return (
               <TouchableSegment
                 testID="GameProgressTabButton"
                 key={tab}
+                {...tabProps(index)}
                 active={selected}
-                onActivate={() => handleTabChange(tab)}
+                onActivate={() => selectTab(index)}
               >
                 <AppIcon
                   name={getTabIcon(tab)}
@@ -139,11 +136,12 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
       <View style={styles.tabNavContentContainer}>
         <PlatformSwipeTabs
           activeIndex={activeIndex}
-          onIndexChange={(index) => setActiveTab(tabs[index] ?? tabs[0])}
+          onIndexChange={selectTab}
           pageWidth={pageWidth}
           pageStyle={styles.tabPage}
           containerStyle={{ flex: 1 }}
           refreshControl={refreshControl}
+          getPageProps={panelProps}
         >
           {tabs.map((tab, index) => {
             const childNode = children[index];

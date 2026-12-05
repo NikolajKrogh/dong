@@ -1,5 +1,5 @@
 import { pageMaxWidth } from "../../styles/responsive";
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +12,7 @@ import { useHistory } from ".";
 import { ShellActionButton, ShellScreen } from "../../components/ui";
 import AppIcon from "../../components/ui/AppIcon";
 import { SegmentLabel, SegmentTrack, TouchableSegment } from "../../components/ui/SegmentedControl";
+import { useTabKeyboard } from "../../components/ui/useTabKeyboard";
 import { TaskOverlay } from "../../platform/navigation/taskNavigation";
 import { useColors } from "../../styles/theme";
 import { useFriends, type Person } from "../friends";
@@ -29,6 +30,9 @@ import SortHistoryModal, {
 } from "./SortHistoryModal";
 
 const TABS = ["Games", "Players", "Stats"];
+
+// History pushes a new route for each tab so browser Back can restore the previous view.
+let pendingKeyboardTab: number | undefined;
 
 const TAB_ICONS = ["calendar-outline", "people-outline", "stats-chart-outline"] as const;
 
@@ -110,6 +114,7 @@ export function HistoryContentView({
   state,
   actions,
   selectedResult,
+  routeFocused,
 }: {
   recovery?: React.ReactNode;
   data: HistoryContentData;
@@ -117,58 +122,18 @@ export function HistoryContentView({
   state: HistoryViewState;
   actions: HistoryActions;
   selectedResult: GameSession | undefined;
+  routeFocused: boolean;
 }) {
-  return data.history.length === 0 && state.activeTabIndex === 0
-    ? <HistoryEmptyScreen recovery={recovery} data={data} layout={layout} actions={actions} />
-    : <HistoryPage recovery={recovery} data={data} layout={layout} state={state} actions={actions} selectedResult={selectedResult} />;
-}
-
-function HistoryEmptyScreen({
-  recovery,
-  data,
-  layout,
-  actions,
-}: Pick<Parameters<typeof HistoryContentView>[0], "recovery" | "data" | "layout" | "actions">) {
-  const cloudStatus = <HistoryCloudStatus data={data} colors={layout.colors} onRetry={actions.onRetry} />;
-  return (
-    <SafeAreaView style={layout.styles.safeArea}>
-      <ShellScreen
-        padded={false}
-        centerContent={layout.shellWideLayout}
-        contentMaxWidth={layout.shellWideLayout ? pageMaxWidth.workspace : undefined}
-        contentProps={centeredContentProps}
-      >
-        <HistoryHeader title="History" onBack={actions.onBack} showSortButton={false} sortDirection="desc" onOpenSortModal={noop} />
-        {recovery}
-        {cloudStatus}
-        <HistoryTabBar activeTabIndex={0} styles={layout.styles} colors={layout.colors}
-          wideLayout={layout.wideLayout} onSwitchTab={actions.onSwitchTab} />
-        <View style={layout.styles.emptyStateContainer}>
-          <AppIcon name="calendar-outline" size={60} color={layout.colors.neutralGray} />
-          <Text style={layout.styles.emptyStateText}>
-            {getHistoryEmptyMessage(data.loading, data.error)}
-          </Text>
-        </View>
-      </ShellScreen>
-    </SafeAreaView>
-  );
-}
-
-function HistoryPage({
-  recovery,
-  data,
-  layout,
-  state,
-  actions,
-  selectedResult,
-}: {
-  recovery?: React.ReactNode;
-  data: HistoryContentData;
-  layout: HistoryLayout;
-  state: HistoryViewState;
-  actions: HistoryActions;
-  selectedResult: GameSession | undefined;
-}) {
+  const { activeTabIndex } = state;
+  const { keyboardProps, tabProps, panelProps, focusTab } = useTabKeyboard(activeTabIndex, (index) => {
+    pendingKeyboardTab = index;
+    actions.onSwitchTab(index);
+  });
+  useEffect(() => {
+    if (!routeFocused || pendingKeyboardTab !== activeTabIndex) return;
+    pendingKeyboardTab = undefined;
+    focusTab(activeTabIndex);
+  }, [activeTabIndex, focusTab, routeFocused]);
   return (
     <SafeAreaView style={layout.styles.safeArea}>
       <ShellScreen
@@ -180,7 +145,7 @@ function HistoryPage({
         <HistoryHeader
           title="History"
           onBack={actions.onBack}
-          showSortButton={state.activeTabIndex === 0}
+          showSortButton={activeTabIndex === 0 && data.history.length > 0}
           sortDirection={state.sortDirection}
           onOpenSortModal={actions.onOpenSort}
         />
@@ -196,23 +161,30 @@ function HistoryPage({
           />}
         </TaskOverlay>
         <HistoryTabBar
-          activeTabIndex={state.activeTabIndex}
+          activeTabIndex={activeTabIndex}
           styles={layout.styles}
           colors={layout.colors}
           wideLayout={layout.wideLayout}
           onSwitchTab={actions.onSwitchTab}
+          keyboardProps={keyboardProps}
+          tabProps={tabProps}
         />
         <View testID="HistoryContentViewport" style={historyLayoutStyles.viewport} onLayout={actions.onMeasureViewport}>
-          <View style={historyLayoutStyles.tabPanels}>
-            <HistoryTabContent
-              data={data}
-              layout={layout}
-              activeTabIndex={state.activeTabIndex}
-              sortField={state.sortField}
-              sortDirection={state.sortDirection}
-              onOpenGame={actions.onOpenGame}
-            />
-          </View>
+          {TABS.map((tab, index) => {
+            const selected = index === activeTabIndex;
+            return (
+              <View key={tab} {...panelProps(index)} style={selected ? historyLayoutStyles.tabPanels : { display: "none" }}>
+                {selected && <HistoryTabContent
+                  data={data}
+                  layout={layout}
+                  activeTabIndex={activeTabIndex}
+                  sortField={state.sortField}
+                  sortDirection={state.sortDirection}
+                  onOpenGame={actions.onOpenGame}
+                />}
+              </View>
+            );
+          })}
         </View>
       </ShellScreen>
       {state.isDetailVisible && selectedResult && (
@@ -257,12 +229,16 @@ function HistoryTabBar({
   colors,
   wideLayout,
   onSwitchTab,
+  keyboardProps,
+  tabProps,
 }: {
   activeTabIndex: number;
   styles: HistoryStyles;
   colors: HistoryColors;
   wideLayout: boolean;
   onSwitchTab: (index: number) => void;
+  keyboardProps: ReturnType<typeof useTabKeyboard>["keyboardProps"];
+  tabProps: ReturnType<typeof useTabKeyboard>["tabProps"];
 }) {
   return (
     <SegmentTrack
@@ -270,6 +246,7 @@ function HistoryTabBar({
         ? { role: "tablist" as const, "aria-label": "History views" }
         : { accessibilityRole: "tablist" as const, accessibilityLabel: "History views" })}
       style={[styles.tabsContainer, wideLayout && styles.tabsContainerWide]}
+      {...keyboardProps}
     >
       {TABS.map((tabName, index) => (
         <HistoryTabButton
@@ -280,6 +257,7 @@ function HistoryTabBar({
           selected={activeTabIndex === index}
           color={activeTabIndex === index ? colors.primaryDark : colors.textMuted}
           onSwitchTab={onSwitchTab}
+          semantics={tabProps(index)}
         />
       ))}
     </SegmentTrack>
@@ -293,6 +271,7 @@ function HistoryTabButton({
   selected,
   color,
   onSwitchTab,
+  semantics,
 }: {
   index: number;
   label: string;
@@ -300,15 +279,13 @@ function HistoryTabButton({
   selected: boolean;
   color: string;
   onSwitchTab: (index: number) => void;
+  semantics: ReturnType<ReturnType<typeof useTabKeyboard>["tabProps"]>;
 }) {
   const handlePress = useCallback(() => onSwitchTab(index), [index, onSwitchTab]);
-  const accessibilityState = useMemo(() => ({ selected }), [selected]);
   return (
     <TouchableSegment
       testID={`HistoryTab-${label}`}
-      accessibilityRole="tab"
-      accessibilityState={accessibilityState}
-      {...(Platform.OS === "web" ? { "aria-selected": selected } : {})}
+      {...semantics}
       active={selected}
       onActivate={handlePress}
     >
@@ -334,6 +311,16 @@ function HistoryTabContent({
   onOpenGame: (game: GameSession) => void;
 }) {
   if (activeTabIndex === 0) {
+    if (data.history.length === 0) {
+      return (
+        <View style={layout.styles.emptyStateContainer}>
+          <AppIcon name="calendar-outline" size={60} color={layout.colors.neutralGray} />
+          <Text style={layout.styles.emptyStateText}>
+            {getHistoryEmptyMessage(data.loading, data.error)}
+          </Text>
+        </View>
+      );
+    }
     return (
       <View style={layout.styles.tabContent}>
         <HistoryGameList
@@ -455,8 +442,6 @@ function HistoryGameRowItem({
 }
 
 const historyRowKeyExtractor = (item: HistoryGameRow) => item.id;
-
-const noop = () => undefined;
 
 function getHistoryEmptyMessage(loading: boolean, error: string | null) {
   if (loading) return "Loading game history…";

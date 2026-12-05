@@ -11,6 +11,7 @@ interface PlatformSwipeTabsProps {
   pageStyle?: any;
   containerStyle?: any;
   refreshControl?: React.ReactElement;
+  getPageProps?: (index: number) => React.ComponentProps<typeof View> & { nativeID: string };
 }
 
 const DEFAULT_PAGE_WIDTH = 400;
@@ -41,6 +42,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
   pageStyle,
   containerStyle,
   refreshControl,
+  getPageProps,
 }) => {
   const pages = useMemo(() => React.Children.toArray(children), [children]);
   const [translateX] = useState(() => new Animated.Value(-activeIndex * pageWidth));
@@ -109,15 +111,31 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
   }, [canSwipe, onIndexChange, pageWidth, pages.length, translateX]);
 
   if (!canSwipe) {
+    if (!getPageProps) {
+      return (
+        <View style={containerStyle}>
+          <View style={[pageStyle, { width: pageWidth }]}>
+            {renderContent(pages[activeIndex] ?? null, activeIndex, refreshControl)}
+          </View>
+        </View>
+      );
+    }
+
     return (
       <View style={containerStyle}>
-        <View style={[pageStyle, { width: pageWidth }]}>
-          {renderContent(
-            pages[activeIndex] ?? null,
-            activeIndex,
-            refreshControl,
-          )}
-        </View>
+        {pages.map((page, index) => {
+          const props = getPageProps(index);
+          const selected = index === activeIndex;
+          return (
+            <View
+              key={props.nativeID}
+              {...props}
+              style={selected ? [pageStyle, { width: pageWidth }] : { display: "none" }}
+            >
+              {selected ? renderContent(page, index, refreshControl) : null}
+            </View>
+          );
+        })}
       </View>
     );
   }
@@ -139,6 +157,7 @@ export const PlatformSwipeTabs: React.FC<PlatformSwipeTabsProps> = ({
                 ? String(page.key)
                 : "tab-page"
             }
+            {...getPageProps?.(index)}
             style={[pageStyle, { width: pageWidth }]}
           >
             {renderContent(page, index, refreshControl)}

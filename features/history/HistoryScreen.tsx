@@ -266,6 +266,7 @@ const HistoryContent = ({ route, params, ...historyState }: HistoryContentProps)
       data={data}
       layout={layout}
       state={{ ...viewState, isDetailVisible: viewState.isDetailVisible && routeFocused }}
+      routeFocused={routeFocused}
       actions={actions}
       selectedResult={selectedResult}
     />

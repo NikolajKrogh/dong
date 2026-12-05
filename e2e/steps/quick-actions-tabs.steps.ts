@@ -97,6 +97,12 @@ Then("the named quick actions tabs switch panels with the keyboard", async ({ pa
     if (await overview.evaluate((tab) => tab === document.activeElement)) break;
   }
   await expect(overview).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(statistics).toBeFocused();
+  await expect(statistics).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(overview).toBeFocused();
+  await expect(overview).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(statistics).toBeFocused();
   await expect(statistics).toHaveAttribute("aria-selected", "true");
