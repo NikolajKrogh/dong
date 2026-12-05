@@ -91,6 +91,64 @@ async function auditAccessibility(page: Page, testInfo: TestInfo, selector = "bo
 }
 
 for (const theme of ["light", "dark"] as const) {
+  for (const width of [320, 390]) {
+    test(`${theme} History details scroll by keyboard at ${width}px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 640 });
+      const players = Array.from({ length: 5 }, (_, index) => ({
+        id: `p${index}`, name: `Player ${index + 1}`, drinksTaken: index + 1,
+      }));
+      const matches = ["Arsenal", "Liverpool", "Everton", "Chelsea"].map((homeTeam, index) => ({
+        id: `m${index}`, homeTeam, awayTeam: "Newcastle", homeGoals: 2, awayGoals: 1,
+      }));
+      const game = {
+        id: "g1", date: "2026-10-29T10:00:00Z", matches, players,
+        playerAssignments: { p0: ["m0"] }, commonMatchId: "m0", matchesPerPlayer: 1,
+      };
+      await page.addInitScript(state => {
+        localStorage.setItem("hasLaunched", "true");
+        localStorage.setItem("dong-storage", JSON.stringify({ state, version: 0 }));
+      }, { theme, history: [game] });
+      await mockTeamDataCatalogue(page);
+
+      await page.goto("/history");
+      const opener = page.getByRole("button", { name: /View details/ });
+      await expect(opener).toBeVisible();
+      await opener.press("Enter");
+      await expect(page).toHaveURL(/[?&]gameId=g1/);
+      await expect(page.getByRole("button", { name: "Close game details" })).toBeFocused();
+      const bottomMatch = page.getByTestId("HistoryMatchCard-m3");
+      await expect(bottomMatch).not.toBeInViewport();
+
+      await page.addScriptTag({ content: axe.source });
+      const violations = await page.getByTestId("GameDetailsModalView").evaluate(async element => {
+        const { axe: browserAxe } = window as unknown as Window & { axe: typeof axe };
+        const result = await browserAxe.run(element, { runOnly: ["scrollable-region-focusable"] });
+        return result.violations;
+      });
+      await testInfo.attach("history-details-scroll-axe", {
+        body: JSON.stringify(violations), contentType: "application/json",
+      });
+      expect(violations).toEqual([]);
+
+      const scrollRegion = page.getByRole("region", { name: "Game details", exact: true });
+      await page.keyboard.press("Tab");
+      await expect(scrollRegion).toBeFocused();
+      await page.keyboard.press("End");
+      await expect(bottomMatch).toBeInViewport();
+      expect(await scrollRegion.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+      await testInfo.attach("history-details-keyboard-scrolled", {
+        body: await page.screenshot(), contentType: "image/png",
+      });
+
+      await page.keyboard.press("Escape");
+      await expect(page).not.toHaveURL(/[?&]gameId=/);
+      await expect(scrollRegion).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
+  }
+}
+
+for (const theme of ["light", "dark"] as const) {
   test(`${theme} seeded History card names its details action and supports keyboard activation`, async ({ page }, testInfo) => {
     const matches = [
       { id: "m1", homeTeam: "Arsenal", awayTeam: "Chelsea", homeGoals: 2, awayGoals: 1 },

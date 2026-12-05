@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { isWebPlatform } from "../../platform/environment";
 import { useColors } from "../../styles/theme";
 
 interface HistoryModalFrameProps {
@@ -16,6 +17,7 @@ interface HistoryModalFrameProps {
   onClose: () => void;
   title: string;
   closeLabel: string;
+  scrollRegionLabel?: string;
   testID?: string;
   children: (layout: {
     contentWidth: number;
@@ -30,10 +32,12 @@ export default function HistoryModalFrame({
   onClose,
   title,
   closeLabel,
+  scrollRegionLabel,
   testID,
   children,
 }: HistoryModalFrameProps) {
   const colors = useColors();
+  const webScrollLabel = isWebPlatform ? scrollRegionLabel : undefined;
   const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const panelWidth = Math.max(
@@ -113,6 +117,9 @@ export default function HistoryModalFrame({
             </TouchableOpacity>
           </View>
           <ScrollView
+            role={webScrollLabel ? "region" : undefined}
+            accessibilityLabel={webScrollLabel}
+            tabIndex={webScrollLabel ? 0 : undefined}
             style={{ flexShrink: 1 }}
             contentContainerStyle={{ padding: 18, paddingBottom: 24 }}
           >
