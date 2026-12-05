@@ -47,42 +47,11 @@ function getPickInstruction(cap: number, pickedCount: number): string {
   return `${remaining} additional ${matchLabel} left to choose.`;
 }
 
-/**
- * Lets one participant pick their own matches from the host's pool in
- * player-picked mode (FR-038, FR-040).
- *
- * Used by three call sites — the lobby's host branch, the lobby's member branch
- * (the host is an ordinary participant who picks too), and the guest surface.
- *
- * ## Why it holds local state
- *
- * Picks are submitted **replace-all**, and `myPicks` arrives from a poll that
- * lags by up to ~4s (~1s for guests). Deriving each submission from `myPicks`
- * alone would lose writes:
- *
- *     tap A → submit [A]                    (server: [A])
- *     tap B → myPicks still [] → submit [B] (server: [B], A silently gone)
- *
- * So the selection is held locally, seeded from `myPicks` and re-seeded whenever
- * the server's own view of it changes. `isBusy` still gates the controls, but the
- * local state is what makes a second tap additive rather than destructive.
- */
-export function PlayerPickPanel({
-  matches,
-  myPicks,
-  cap,
-  onSetPicks,
-  isBusy = false,
-  showSaveFeedback = false,
-  testID = "lobby-player-pick-panel",
-  title = "Your matches",
-  compact = false,
-  flat = false,
-  onSetCount,
-  defaultCount,
-  usesDefault,
-}: PlayerPickPanelProps): React.JSX.Element {
-  const [collapsed, setCollapsed] = useState(false);
+function usePlayerPicks({ matches, myPicks, cap, onSetPicks, isBusy, showSaveFeedback }:
+  Pick<PlayerPickPanelProps, "matches" | "myPicks" | "cap" | "onSetPicks"> & {
+    isBusy: boolean;
+    showSaveFeedback: boolean;
+  }) {
   const [localPicks, setLocalPicks] = useState<string[]>(myPicks);
   const [submittedMatchId, setSubmittedMatchId] = useState<string>();
 
@@ -141,6 +110,49 @@ export function PlayerPickPanel({
     setSubmittedMatchId(undefined);
     void onSetPicks([]);
   }, [onSetPicks]);
+
+  return { localPicks, submittedMatchId, disabledMatchIds, handleToggle, handleClearPicks };
+}
+
+/**
+ * Lets one participant pick their own matches from the host's pool in
+ * player-picked mode (FR-038, FR-040).
+ *
+ * Used by three call sites — the lobby's host branch, the lobby's member branch
+ * (the host is an ordinary participant who picks too), and the guest surface.
+ *
+ * ## Why it holds local state
+ *
+ * Picks are submitted **replace-all**, and `myPicks` arrives from a poll that
+ * lags by up to ~4s (~1s for guests). Deriving each submission from `myPicks`
+ * alone would lose writes:
+ *
+ *     tap A → submit [A]                    (server: [A])
+ *     tap B → myPicks still [] → submit [B] (server: [B], A silently gone)
+ *
+ * So the selection is held locally, seeded from `myPicks` and re-seeded whenever
+ * the server's own view of it changes. `isBusy` still gates the controls, but the
+ * local state is what makes a second tap additive rather than destructive.
+ */
+export function PlayerPickPanel({
+  matches,
+  myPicks,
+  cap,
+  onSetPicks,
+  isBusy = false,
+  showSaveFeedback = false,
+  testID = "lobby-player-pick-panel",
+  title = "Your matches",
+  compact = false,
+  flat = false,
+  onSetCount,
+  defaultCount,
+  usesDefault,
+}: PlayerPickPanelProps): React.JSX.Element {
+  const [collapsed, setCollapsed] = useState(false);
+  const { localPicks, submittedMatchId, disabledMatchIds, handleToggle, handleClearPicks } = usePlayerPicks({
+    matches, myPicks, cap, onSetPicks, isBusy, showSaveFeedback,
+  });
 
   const clearAction = localPicks.length > 0 ? (
     <ShellActionButton variant="text" widthMode="fit" label="Clear picks"

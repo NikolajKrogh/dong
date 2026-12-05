@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Text, XStack, styled } from "tamagui";
 
 import { useColors } from "../../styles/theme";
 import { typography } from "../../styles/typeAndSpacing";
 
-export const SettingsRowFrame = styled(XStack, {
+const StyledSettingsRow = styled(XStack, {
   minHeight: 52,
   paddingVertical: "$3",
   alignItems: "center",
@@ -27,6 +27,10 @@ export const SettingsRowFrame = styled(XStack, {
     },
   } as const,
 });
+
+export function SettingsRowFrame(props: ComponentProps<typeof StyledSettingsRow>) {
+  return <StyledSettingsRow {...props} />;
+}
 
 export function SettingsRowContent({
   icon,

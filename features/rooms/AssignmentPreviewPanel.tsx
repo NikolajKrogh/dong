@@ -174,6 +174,7 @@ function RelaxedSharingConsent({ checked, disabled, onChange }: {
 
 function PairInspection({ participants, assignments }: PairInspectionProps): React.JSX.Element {
   const [pair, setPair] = useState<string[]>([]);
+  const selectedIds = new Set(pair);
   const theme = useTheme();
   const names = new Map(participants.map(participant => [participant.id, participant.displayName]));
   let overlap: number | null = null;
@@ -194,7 +195,7 @@ function PairInspection({ participants, assignments }: PairInspectionProps): Rea
       <Text>Select two players to inspect their shared additional matches.</Text>
       <XStack flexWrap="wrap" gap="$2">
         {participants.map(participant => {
-          const selected = pair.includes(participant.id);
+          const selected = selectedIds.has(participant.id);
           return (
             <ShellActionButton
               key={participant.id}

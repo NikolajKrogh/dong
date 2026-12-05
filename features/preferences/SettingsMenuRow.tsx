@@ -27,20 +27,20 @@ export default function SettingsMenuRow({
   testID,
 }: SettingsMenuRowProps) {
   const colors = useColors();
-  const accessibilityLabel = value ? `${label}, ${value}` : label;
+  const accessibilityLabel = value ? `${label} ${value}` : label;
   const role = href === undefined ? "button" : "link";
-  const webElement = Platform.OS === "web"
-    ? href === undefined
-      ? <button type="button" />
-      : <a href={Link.resolveHref(href)} style={{ textDecoration: "none" }} />
+  const renderWebRow: ComponentProps<typeof SettingsRowFrame>["render"] = Platform.OS === "web"
+    ? ({ children, ...props }) => href === undefined
+      ? <button {...props} type="button">{children}</button>
+      : <a {...props} href={Link.resolveHref(href)} style={{ ...props.style, textDecoration: "none" }}>{children}</a>
     : undefined;
   const row = (
     <SettingsRowFrame
       testID={testID}
       last={last}
       interactive
-      {...(webElement ? {} : { accessibilityRole: role, accessibilityLabel })}
-      render={webElement}
+      {...(renderWebRow ? {} : { accessibilityRole: role, accessibilityLabel })}
+      render={renderWebRow}
       backgroundColor="transparent"
       paddingHorizontal={0}
       onPress={onPress}
