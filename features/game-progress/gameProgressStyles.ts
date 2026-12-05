@@ -723,7 +723,7 @@ export function createGameProgressStyles(colors: Colors) {
       backgroundColor: colors.successLight,
     },
     pendingBadge: {
-      backgroundColor: colors.dangerLight,
+      backgroundColor: colors.dangerFill,
     },
     statusText: {
       fontSize: 13,
@@ -733,7 +733,7 @@ export function createGameProgressStyles(colors: Colors) {
       color: colors.successOwedText,
     },
     pendingText: {
-      color: colors.dangerOwedText,
+      color: colors.dangerForeground,
     },
     progressContainer: {
       marginBottom: 16,
