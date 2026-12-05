@@ -169,6 +169,7 @@ jest.mock("../../../components/ui", () => {
 });
 
 jest.mock("../../../components/ui/AppIcon", () => () => null);
+jest.mock("../../../features/history/HistoryHeader", () => "HistoryHeader");
 
 jest.mock("../../../features/history/GameHistoryItem", () => {
   const ReactLocal = require("react");

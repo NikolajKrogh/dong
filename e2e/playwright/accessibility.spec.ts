@@ -11,6 +11,59 @@ const routes = [
 ] as const;
 
 for (const theme of ["light", "dark"] as const) {
+  test(`${theme} task page headers support keyboard Back`, async ({ page }) => {
+    await page.addInitScript(theme => {
+      localStorage.setItem("hasLaunched", "true");
+      localStorage.setItem("dong-storage", JSON.stringify({ state: { theme }, version: 0 }));
+    }, theme);
+    await mockTeamDataCatalogue(page);
+
+    await page.goto("/history");
+    const back = page.getByRole("button", { name: "Back", exact: true });
+    const historyGap = await expectTaskHeader(page, "History");
+    await page.keyboard.press("Tab");
+    await expect(back).toBeFocused();
+    await expect(back).toHaveCSS("outline-width", "2px");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    expect(await expectTaskHeader(page, "Settings")).toBeCloseTo(historyGap);
+    await page.getByRole("button", { name: "Sign in or create account", exact: true }).click();
+    expect(await expectTaskHeader(page, "Sign in or create account")).toBeCloseTo(historyGap);
+    await expect(page.getByText("Sign in", { exact: true })).toBeVisible();
+    await expect(page.getByText("Create account", { exact: true })).toBeVisible();
+
+    if (page.viewportSize()!.width < 500) {
+      await page.setViewportSize({ width: 280, height: 844 });
+      await expectTaskHeader(page, "Sign in or create account");
+      const heading = page.getByRole("heading", { level: 1, name: "Sign in or create account" });
+      expect((await heading.boundingBox())!.height).toBeGreaterThan(24);
+    }
+
+    await back.press("Space");
+    await expect(page).toHaveURL(/\/userPreferences$/);
+    await back.press("Enter");
+    await expect(page).toHaveURL(/\/$/);
+  });
+}
+
+async function expectTaskHeader(page: Page, title: string) {
+  const heading = page.getByRole("heading", { level: 1, name: title, exact: true });
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  await expect(heading).toBeVisible();
+  await expect(back).toBeVisible();
+  const backBox = (await back.boundingBox())!;
+  const headingBox = (await heading.boundingBox())!;
+  expect(backBox.width).toBeGreaterThanOrEqual(44);
+  expect(backBox.height).toBeGreaterThanOrEqual(44);
+  expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const gap = headingBox.x - backBox.x - backBox.width;
+  expect(gap).toBeGreaterThan(0);
+  return gap;
+}
+
+for (const theme of ["light", "dark"] as const) {
   for (const [route, marker] of routes) {
     test(`${theme} ${route} has no WCAG A/AA violations`, async ({ page }, testInfo) => {
       await page.addInitScript(theme => {

@@ -62,29 +62,6 @@ export const createUserPreferencesStyles = (
     },
   });
 
-  const headerStyles = StyleSheet.create({
-    header: {
-      ...baseRow,
-      // Fixed content height to ensure vertical centering within the header box
-      minHeight: 48,
-      paddingVertical: 8,
-      alignItems: "center",
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderSubtle,
-      boxShadow: `0px 2px 2px ${hexWithAlpha(colors.textPrimary, 0.2)}`,
-      ...androidElevationFallback(2),
-    },
-    backButton: {
-      padding: 8,
-    },
-    headerTitle: {
-      ...typography.heading,
-      color: colors.textPrimary,
-      marginLeft: spacing[2],
-    },
-  });
-
   const settingsStyles = StyleSheet.create({
     preferenceRow: {
       ...baseRow,
@@ -793,7 +770,6 @@ export const createUserPreferencesStyles = (
 
   return {
     commonStyles,
-    headerStyles,
     settingsStyles,
     addLeagueModalStyles,
     manageLeaguesModalStyles,

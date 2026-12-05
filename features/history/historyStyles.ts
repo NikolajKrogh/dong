@@ -27,13 +27,6 @@ const makeBaseText = (colors: Colors): TextStyle => ({
   color: colors.textPrimary,
 });
 
-const headerSortButton: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-  padding: 8,
-  marginLeft: "auto",
-};
-
 const makeTextTitle = (colors: Colors): TextStyle => ({
   ...makeBaseText(colors),
   fontWeight: "bold",
@@ -79,7 +72,6 @@ export function createHistoryStyles(
   const textValue = makeTextValue(colors);
   const textLabel = makeTextLabel(colors);
   const baseHeader = makeBaseHeader(colors);
-  const sortButton = headerSortButton;
   const screenWidth = layout.screenWidth ?? 390;
 
   return StyleSheet.create({
@@ -131,32 +123,12 @@ export function createHistoryStyles(
     },
 
     // --- Headers ---
-    pageHeader: {
-      // Main header for the history screen
-      ...baseHeader,
-      justifyContent: "space-between",
-      paddingVertical: 12,
-      elevation: 2,
-    } as ViewStyle,
-    pageHeaderWide: {
-      width: "100%",
-      maxWidth: 1120,
-      alignSelf: "center",
-      paddingHorizontal: 20,
-    } as ViewStyle,
-    headerTitle: {
-      // Title in pageHeader
-      ...textTitle,
-      ...typography.heading,
-      flex: 1,
-    } as TextStyle,
     headerSortButton: {
-      ...sortButton,
+      flexDirection: "row",
+      alignItems: "center",
+      flexShrink: 0,
+      padding: spacing[2],
     },
-    rightPlaceholder: {
-      width: 44,
-      height: 44,
-    } as ViewStyle,
 
     // --- Tabs ---
     tab: {
