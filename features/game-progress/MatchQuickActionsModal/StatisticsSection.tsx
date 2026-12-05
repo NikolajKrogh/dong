@@ -1,64 +1,74 @@
 import React from "react";
-import { View } from "react-native";
-import { MatchStatistics } from "../../../types/matchScores";
+import { Text, View } from "react-native";
+import type { MatchStatistics } from "../../../types/matchScores";
 import { PossessionCircle } from "./PossessionCircle";
 import { StatProgressBar } from "./StatProgressBar";
-import { createStyles } from "./styles";
+import type { createStyles } from "./styles";
+
+type ModalStyles = ReturnType<typeof createStyles>;
 
 interface StatisticsSectionProps {
   homeStats: MatchStatistics;
   awayStats: MatchStatistics;
-  styles: ReturnType<typeof createStyles>;
+  homeTeam: string;
+  awayTeam: string;
+  styles: ModalStyles;
 }
 
-/** Possession doughnut + per-stat progress bars for the Statistics tab. */
-export const StatisticsSection = ({
-  homeStats,
-  awayStats,
-  styles,
-}: StatisticsSectionProps) => {
+const metrics = [
+  { key: "possession", label: "Possession" },
+  { key: "shotsOnGoal", label: "Shots on Goal" },
+  { key: "shotAttempts", label: "Shot Attempts" },
+  { key: "fouls", label: "Fouls" },
+  { key: "yellowCards", label: "Yellow Cards" },
+  { key: "redCards", label: "Red Cards" },
+  { key: "cornerKicks", label: "Corner Kicks" },
+] as const;
+
+export function StatisticsUnavailable({ styles }: { styles: ModalStyles }) {
+  return <Text style={styles.statisticsUnavailable}>Match statistics are unavailable.</Text>;
+}
+
+function formatValue(value: number | null, percentage: boolean) {
+  if (value === null) return "Unavailable";
+  return percentage ? `${value}%` : String(value);
+}
+
+export function StatisticsSection({ homeStats, awayStats, homeTeam, awayTeam, styles }: StatisticsSectionProps) {
+  if (metrics.every(({ key }) => homeStats[key] === null && awayStats[key] === null)) {
+    return <StatisticsUnavailable styles={styles} />;
+  }
+
   return (
     <View style={styles.statisticsContainer}>
-      <PossessionCircle
-        homeValue={homeStats.possession}
-        awayValue={awayStats.possession}
-      />
+      {metrics.map(({ key, label }) => {
+        const homeValue = homeStats[key];
+        const awayValue = awayStats[key];
+        const possession = key === "possession";
 
-      <StatProgressBar
-        homeValue={homeStats.shotsOnGoal}
-        awayValue={awayStats.shotsOnGoal}
-        label="Shots on Goal"
-      />
-
-      <StatProgressBar
-        homeValue={homeStats.shotAttempts}
-        awayValue={awayStats.shotAttempts}
-        label="Shot Attempts"
-      />
-
-      <StatProgressBar
-        homeValue={homeStats.fouls}
-        awayValue={awayStats.fouls}
-        label="Fouls"
-      />
-
-      <StatProgressBar
-        homeValue={homeStats.yellowCards}
-        awayValue={awayStats.yellowCards}
-        label="Yellow Cards"
-      />
-
-      <StatProgressBar
-        homeValue={homeStats.redCards}
-        awayValue={awayStats.redCards}
-        label="Red Cards"
-      />
-
-      <StatProgressBar
-        homeValue={homeStats.cornerKicks}
-        awayValue={awayStats.cornerKicks}
-        label="Corner Kicks"
-      />
+        return (
+          <View key={key} style={styles.statComparison}>
+            <Text accessibilityRole="header" style={styles.statLabel}>{label}</Text>
+            <View style={styles.statTeams}>
+              <Text style={styles.statTeam}>
+                {homeTeam}{"\n"}
+                <Text style={homeValue === null ? styles.statUnavailableValue : styles.statValue}>
+                  {formatValue(homeValue, possession)}
+                </Text>
+              </Text>
+              <Text style={[styles.statTeam, styles.statAwayTeam]}>
+                {awayTeam}{"\n"}
+                <Text style={awayValue === null ? styles.statUnavailableValue : styles.statValue}>
+                  {formatValue(awayValue, possession)}
+                </Text>
+              </Text>
+            </View>
+            {possession
+              ? <PossessionCircle homeValue={homeValue} awayValue={awayValue} />
+              : <StatProgressBar homeValue={homeValue} awayValue={awayValue} styles={styles} />}
+          </View>
+        );
+      })}
     </View>
   );
-};
+}

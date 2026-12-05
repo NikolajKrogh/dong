@@ -24,7 +24,7 @@ import { MatchHeader } from "./MatchHeader";
 import { ModalTabBar } from "./ModalTabBar";
 import { PlayersSection } from "./PlayersSection";
 import { ScoreControls } from "./ScoreControls";
-import { StatisticsSection } from "./StatisticsSection";
+import { StatisticsSection, StatisticsUnavailable } from "./StatisticsSection";
 import { createStyles } from "./styles";
 import { MatchQuickActionsModalProps } from "./types";
 
@@ -45,7 +45,7 @@ type PlayerValues = Omit<
 type LiveMatch = NonNullable<MatchQuickActionsModalProps["liveMatches"]>[number];
 type TrackedMatch = MatchQuickActionsModalProps["matches"][number];
 
-type StatisticsValues = Omit<React.ComponentProps<typeof StatisticsSection>, "styles">;
+type StatisticsValues = Pick<React.ComponentProps<typeof StatisticsSection>, "homeStats" | "awayStats">;
 
 interface MatchOverviewProps {
   scoreControls: ScoreControlValues;
@@ -287,15 +287,25 @@ const MatchQuickActionsModalView = ({
                 <ModalTabBar
                   key={match.id}
                   overview={
-                    <MatchOverview
-                      scoreControls={scoreControls}
-                      isApiControlledMatch={isApiControlledMatch}
-                      goalScorers={goalScorers}
-                      players={players}
+                    <>
+                      <MatchOverview
+                        scoreControls={scoreControls}
+                        isApiControlledMatch={isApiControlledMatch}
+                        goalScorers={goalScorers}
+                        players={players}
+                        styles={styles}
+                      />
+                      {isApiControlledMatch && !statistics && <StatisticsUnavailable styles={styles} />}
+                    </>
+                  }
+                  statistics={statistics ? (
+                    <StatisticsSection
+                      {...statistics}
+                      homeTeam={match.homeTeam}
+                      awayTeam={match.awayTeam}
                       styles={styles}
                     />
-                  }
-                  statistics={statistics ? <StatisticsSection {...statistics} styles={styles} /> : null}
+                  ) : null}
                   styles={styles}
                 />
 
