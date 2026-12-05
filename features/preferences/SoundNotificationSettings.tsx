@@ -5,6 +5,9 @@ import { useColors } from "../../styles/theme";
 import { createUserPreferencesStyles } from "./preferencesStyles";
 import { ShellCard, ShellSection } from "../../components/ui";
 
+const SOUND_LABEL = "Enable Sound";
+const COMMON_MATCH_NOTIFICATIONS_LABEL = "Common Match Notifications";
+
 /**
  * Props for sound + notification settings.
  * @description Holds toggles for sound effects and common match notifications.
@@ -50,9 +53,10 @@ const SoundNotificationSettings: React.FC<SoundNotificationSettingsProps> = ({
               color={colors.textMuted}
               style={settingsStyles.prefIcon}
             />
-            <Text style={settingsStyles.preferenceLabel}>Enable Sound</Text>
+            <Text style={settingsStyles.preferenceLabel}>{SOUND_LABEL}</Text>
           </View>
           <Switch
+            accessibilityLabel={SOUND_LABEL}
             testID="SoundSettingSwitch"
             value={soundEnabled}
             onValueChange={(value) => setSoundEnabled(value)}
@@ -79,10 +83,11 @@ const SoundNotificationSettings: React.FC<SoundNotificationSettingsProps> = ({
               style={settingsStyles.prefIcon}
             />
             <Text style={settingsStyles.preferenceLabel}>
-              Common Match Notifications
+              {COMMON_MATCH_NOTIFICATIONS_LABEL}
             </Text>
           </View>
           <Switch
+            accessibilityLabel={COMMON_MATCH_NOTIFICATIONS_LABEL}
             testID="CommonMatchNotificationsSwitch"
             value={commonMatchNotificationsEnabled}
             onValueChange={(value) => setCommonMatchNotificationsEnabled(value)}
