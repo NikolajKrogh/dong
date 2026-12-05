@@ -103,10 +103,10 @@ const ChangePasswordForm = () => {
         </YStack>
 
         {errorMessage ? (
-          <Text fontSize={14} color="$danger">{errorMessage}</Text>
+          <Text fontSize={14} color="$dangerForeground">{errorMessage}</Text>
         ) : null}
         {successMessage ? (
-          <Text fontSize={14} color="$success">{successMessage}</Text>
+          <Text fontSize={14} color="$successForeground">{successMessage}</Text>
         ) : null}
 
         <ShellActionButton
