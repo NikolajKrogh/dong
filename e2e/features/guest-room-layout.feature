@@ -18,3 +18,16 @@ Feature: Responsive guest room layout
             | 768   | dark  |
             | 1280  | light |
             | 1280  | dark  |
+
+    Scenario Outline: Pending guest picks stay readable and reconcile after the response
+        Given a guest layout fixture at 320 pixels in "<theme>" theme
+        And the guest room app is running on web
+        When the user opens the guest join flow
+        And the guest joins the mocked room as "Casey"
+        Then a delayed guest pick stays readable until it succeeds
+        And a delayed guest pick stays readable until it fails
+
+        Examples:
+            | theme |
+            | light |
+            | dark  |

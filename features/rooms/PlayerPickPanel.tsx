@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { Text, YStack } from "tamagui";
+import { Text, XStack, YStack } from "tamagui";
 
 import { MatchSelectionCard } from "../game-setup/MatchSelectionCard";
 import { AssignmentPlayerCard } from "../game-setup/AssignmentPlayerCard";
@@ -28,6 +28,7 @@ interface PlayerPickPanelProps {
   onSetPicks: (matchIds: string[]) => void | Promise<void>;
   /** True while a submission and its follow-up refresh are in flight. */
   isBusy?: boolean;
+  showSaveFeedback?: boolean;
   testID?: string;
   title?: string;
   compact?: boolean;
@@ -73,6 +74,7 @@ export function PlayerPickPanel({
   cap,
   onSetPicks,
   isBusy = false,
+  showSaveFeedback = false,
   testID = "lobby-player-pick-panel",
   title = "Your matches",
   compact = false,
@@ -83,6 +85,7 @@ export function PlayerPickPanel({
 }: PlayerPickPanelProps): React.JSX.Element {
   const [collapsed, setCollapsed] = useState(false);
   const [localPicks, setLocalPicks] = useState<string[]>(myPicks);
+  const [submittedMatchId, setSubmittedMatchId] = useState<string>();
 
   // Re-seed when the server's view actually changes — including a reconciliation
   // that drops a pick the server refused, or one cascaded away by a removed
@@ -91,7 +94,10 @@ export function PlayerPickPanel({
   const myPicksKey = useMemo(() => [...myPicks].sort().join("|"), [myPicks]);
   const [seededFrom, setSeededFrom] = useState(myPicksKey);
   const [wasBusy, setWasBusy] = useState(isBusy);
-  if (wasBusy !== isBusy) setWasBusy(isBusy);
+  if (wasBusy !== isBusy) {
+    setWasBusy(isBusy);
+    if (!isBusy) setSubmittedMatchId(undefined);
+  }
   if (seededFrom !== myPicksKey || (wasBusy && !isBusy)) {
     // Adjusting state during render rather than in an effect: React discards this
     // render and immediately re-renders with the new state, so there is no commit
@@ -125,13 +131,15 @@ export function PlayerPickPanel({
       }
 
       setLocalPicks(next);
+      if (showSaveFeedback) setSubmittedMatchId(matchId);
       void onSetPicks(next);
     },
-    [cap, localPicks, onSetPicks],
+    [cap, localPicks, onSetPicks, showSaveFeedback],
   );
 
   const handleClearPicks = useCallback(() => {
     setLocalPicks([]);
+    setSubmittedMatchId(undefined);
     void onSetPicks([]);
   }, [onSetPicks]);
 
@@ -142,7 +150,9 @@ export function PlayerPickPanel({
   const content = <YStack gap="$2">
     {!onSetCount ? <Text color="$colorMuted" fontSize={13}>{getPickInstruction(cap, localPicks.length)}</Text> : clearAction}
     <SelectableMatchList density="compact" matches={matches} selectedMatchIds={localPicks}
-      onToggleMatch={handleToggle} testIDPrefix={`${testID}-option`} disabledMatchIds={disabledMatchIds} />
+      onToggleMatch={handleToggle} testIDPrefix={`${testID}-option`} disabledMatchIds={disabledMatchIds}
+      keepDisabledMatchesReadable={showSaveFeedback && isBusy}
+      pendingMatchId={showSaveFeedback && isBusy ? submittedMatchId : undefined} />
   </YStack>;
   const cardProps = {
     compact, flat, title, selectedCount: localPicks.length, totalCount: cap, collapsed,
@@ -153,6 +163,15 @@ export function PlayerPickPanel({
     {onSetCount ? <AssignmentPlayerCard {...cardProps} target={cap} defaultCount={defaultCount}
       usesDefault={usesDefault} onSetCount={onSetCount} disabled={isBusy}
       >{content}</AssignmentPlayerCard> :
-      <MatchSelectionCard {...cardProps} headerAction={clearAction}>{content}</MatchSelectionCard>}
+      <MatchSelectionCard {...cardProps} headerAction={clearAction}
+        renderBadge={showSaveFeedback ? badge => (
+          <XStack gap="$2" flexWrap="wrap" alignItems="center">
+            {badge}
+            <Text color="$colorMuted" fontSize={13} aria-live="polite" accessibilityLiveRegion="polite">
+              {isBusy ? "Saving…" : null}
+            </Text>
+          </XStack>
+        ) : undefined}
+      >{content}</MatchSelectionCard>}
   </YStack>;
 }

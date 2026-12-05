@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 import { createGuestRoomHostFixture } from "../fixtures";
@@ -72,6 +72,78 @@ Then("both guest tabs fit the viewport and support keyboard navigation", async (
   await page.getByRole("button", { name: "Continue Game" }).click();
   await expect(page).toHaveURL(/\/guestRoom/);
   await expect(page.getByTestId("guest-player-pick-panel-count")).toHaveText("1/4");
+});
+
+Then(/^a delayed guest pick stays readable until it (succeeds|fails)$/, async ({ page, $testInfo }, outcome: string) => {
+  const succeeds = outcome === "succeeds";
+  const panel = page.getByTestId("guest-player-pick-panel");
+  const count = panel.getByTestId("guest-player-pick-panel-count");
+  const pending = panel.getByTestId(`guest-player-pick-panel-option-layout-${succeeds ? 0 : 1}`);
+  const unrelated = panel.getByTestId("guest-player-pick-panel-option-layout-2");
+  const saving = panel.getByText("Saving…", { exact: true });
+  const endpoint = "**/functions/v1/guest-room-access";
+  let releaseResponse = () => {};
+  const responseGate = new Promise<void>(resolve => { releaseResponse = resolve; });
+  const handlePick = async (route: Route) => {
+    if (route.request().method() !== "POST" || route.request().postDataJSON().operation !== "set_my_room_picks_as_guest") {
+      await route.fallback();
+      return;
+    }
+    await responseGate;
+    if (succeeds) await route.fallback();
+    else await route.fulfill({ json: { ok: false, code: "unknown_error" } });
+  };
+  await page.route(endpoint, handlePick);
+  try {
+    await pending.scrollIntoViewIfNeeded();
+    const box = (await pending.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    if (succeeds) {
+      await pending.focus();
+      await expect(pending).toBeFocused();
+      await page.keyboard.press("Space");
+    } else {
+      const touch = await page.context().newCDPSession(page);
+      try {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+        });
+        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } finally {
+        await touch.detach();
+      }
+    }
+    await expect(saving).toBeVisible();
+    await expect(count).toHaveText(succeeds ? "1/4" : "2/4");
+    await expect(pending).toHaveAttribute("aria-busy", "true");
+    await expect(unrelated).not.toHaveAttribute("aria-busy", "true");
+    for (const card of [pending, unrelated]) {
+      await expect(card).toBeDisabled();
+      await expect(card).toHaveCSS("opacity", "1");
+      await expect(card).toHaveAccessibleName("Wolverhampton Wanderers versus Brighton & Hove Albion");
+      await expect(card.getByText("Wolverhampton Wanderers")).toBeVisible();
+      await expect(card.getByText("Brighton & Hove Albion")).toBeVisible();
+    }
+    await expect(panel.getByRole("button", { name: "Clear picks" })).toBeDisabled();
+    expect(Math.abs((await count.boundingBox())!.y - (await saving.boundingBox())!.y)).toBeLessThan(16);
+    const screenshot = $testInfo.outputPath(`pending-pick-${outcome}.png`);
+    await panel.screenshot({ path: screenshot });
+    await $testInfo.attach(`pending-pick-${outcome}`, { path: screenshot, contentType: "image/png" });
+  } finally {
+    releaseResponse();
+    await page.unroute(endpoint, handlePick);
+  }
+  await expect(saving).toBeHidden();
+  await expect(pending).not.toHaveAttribute("aria-busy", "true");
+  await expect(pending).toBeEnabled();
+  await expect(count).toHaveText("1/4");
+  if (succeeds) await expect(pending).toBeChecked();
+  else {
+    await expect(pending).not.toBeChecked();
+    await expect(page.locator("#guest-join-error")).toBeVisible();
+  }
+  expect(getMockGuestRoomPicks()).toHaveLength(1);
 });
 const EXPIRED_GUEST_PARTICIPANT_ID = "expired-guest-participant";
 let activeRosterHostPage: Page | null = null;

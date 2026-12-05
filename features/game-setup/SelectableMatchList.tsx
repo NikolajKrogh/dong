@@ -37,11 +37,14 @@ interface SelectableMatchListProps {
   selectedMatchIds: string[];
   onToggleMatch: (matchId: string) => void;
   /**
-   * Matches that render visibly inert. Used for the player-picked cap: at the
+   * Matches that cannot be pressed. Used for the player-picked cap: at the
    * limit the *unpicked* matches disable while picked ones stay tappable, so a
    * participant can always release one to make room (FR-040).
    */
   disabledMatchIds?: string[];
+  /** Keep disabled rows at full opacity during a save. */
+  keepDisabledMatchesReadable?: boolean;
+  pendingMatchId?: string;
   /** Grid or list presentation. Owned by the caller so one toggle can drive several lists. */
   useGridLayout?: boolean;
   /** Per-match testIDs are emitted as `{testIDPrefix}-{matchId}` when provided. */
@@ -55,18 +58,20 @@ interface SelectableMatchRowProps {
   index: number;
   selected: boolean;
   disabled: boolean;
+  keepDisabledMatchesReadable: boolean;
+  pending: boolean;
   testID?: string;
   compact: boolean;
   readOnly?: boolean;
   onToggleMatch: (matchId: string) => void;
 }
 
-interface SelectableMatchRowVisualProps extends Omit<SelectableMatchRowProps, "compact"> {
+interface SelectableMatchRowVisualProps extends Omit<SelectableMatchRowProps, "compact" | "keepDisabledMatchesReadable"> {
   density: "default" | "compact";
   colors: ReturnType<typeof useColors>;
   styles: ReturnType<typeof createSetupGameStyles>;
   buttonStyle: React.ComponentProps<typeof TouchableOpacity>["style"];
-  accessibilityState: { selected: boolean; checked: boolean; disabled: boolean };
+  accessibilityState: { selected: boolean; checked: boolean; disabled: boolean; busy?: boolean };
   handlePress: () => void;
   gradientColors: React.ComponentProps<typeof LinearGradient>["colors"];
   kickoff: string | null;
@@ -81,6 +86,8 @@ const SelectableMatchRow = React.memo(function SelectableMatchRow({
   index,
   selected,
   disabled,
+  keepDisabledMatchesReadable,
+  pending,
   testID,
   compact,
   density = "default",
@@ -94,23 +101,24 @@ const SelectableMatchRow = React.memo(function SelectableMatchRow({
     [match.id, onToggleMatch],
   );
   const accessibilityState = React.useMemo(
-    () => ({ selected, checked: selected, disabled: disabled || readOnly }),
-    [disabled, selected, readOnly],
+    () => ({ selected, checked: selected, disabled: disabled || readOnly, busy: pending || undefined }),
+    [disabled, pending, selected, readOnly],
   );
+  const dimmed = disabled && !keepDisabledMatchesReadable;
   const buttonStyle = React.useMemo(
     () => compact
       ? [
           styles.compactMatchItem,
           selected && styles.selectedCompactMatchItem,
-          disabled && disabledMatchStyle,
+          dimmed && disabledMatchStyle,
         ]
       : [
           styles.matchCard,
           selected && styles.selectedMatchCard,
           styles.matchListItem,
-          disabled && disabledMatchStyle,
+          dimmed && disabledMatchStyle,
         ],
-    [compact, disabled, selected, styles],
+    [compact, dimmed, selected, styles],
   );
   const gradientColors = React.useMemo(
     () => [colors.primaryLighter, colors.surface] as const,
@@ -122,7 +130,7 @@ const SelectableMatchRow = React.memo(function SelectableMatchRow({
   );
 
   const visualProps = {
-    match, index, selected, disabled, testID, density, readOnly, onToggleMatch,
+    match, index, selected, disabled, pending, testID, density, readOnly, onToggleMatch,
     colors, styles, buttonStyle, accessibilityState,
     handlePress, gradientColors, kickoff,
   };
@@ -131,16 +139,17 @@ const SelectableMatchRow = React.memo(function SelectableMatchRow({
     : <DetailedSelectableMatchRow {...visualProps} />;
 });
 
-function CompactSelectableMatchRow({ match, index, selected, disabled, testID, density, readOnly,
+function CompactSelectableMatchRow({ match, index, selected, disabled, pending, testID, density, readOnly,
   colors, styles, buttonStyle, accessibilityState, handlePress,
   gradientColors }: SelectableMatchRowVisualProps): React.JSX.Element {
   return <TouchableOpacity testID={testID} accessibilityRole="checkbox" aria-checked={selected}
-    accessibilityLabel={`${match.homeTeam} versus ${match.awayTeam}`} accessibilityState={accessibilityState}
+    accessibilityLabel={`${match.homeTeam} versus ${match.awayTeam}`} accessibilityState={accessibilityState} aria-busy={pending || undefined}
+    {...getCheckboxKeyboardProps(accessibilityState.disabled, handlePress)}
     disabled={disabled || readOnly} style={buttonStyle} onPress={handlePress}>
     {density === "compact" && !selected ? <LinearGradient colors={gradientColors} start={gradientStart} end={gradientEnd} style={StyleSheet.absoluteFill} /> : null}
     <View style={styles.compactMatchNumberBadge}><Text style={styles.compactMatchNumberText}>{index + 1}</Text></View>
     {!readOnly ? <View style={[styles.selectionCheckmark, { top: 2, right: 2 }]}>
-      <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={14} color={selected ? colors.primary : colors.border} />
+      <MatchPickIndicator selected={selected} pending={pending} size={14} colors={colors} />
     </View> : null}
     <View style={styles.compactTeamsContainer}>
       <CompactTeamLogo matchName={match.homeTeam} team={teamLogoDetails(match.catalogSnapshot?.homeTeam, match.homeTeamDetails)} styles={styles} />
@@ -158,11 +167,12 @@ function CompactTeamLogo({ matchName, team, styles }: {
   return <TeamBadge teamName={matchName} team={team} style={styles.compactTeamLogo} />;
 }
 
-function DetailedSelectableMatchRow({ match, index, selected, disabled, testID, density, readOnly,
+function DetailedSelectableMatchRow({ match, index, selected, disabled, pending, testID, density, readOnly,
   colors, styles, buttonStyle, accessibilityState, handlePress, gradientColors,
   kickoff }: SelectableMatchRowVisualProps): React.JSX.Element {
   return <TouchableOpacity testID={testID} accessibilityRole="checkbox" aria-checked={selected}
-    accessibilityState={accessibilityState} accessibilityLabel={`${match.homeTeam} versus ${match.awayTeam}`}
+    accessibilityState={accessibilityState} accessibilityLabel={`${match.homeTeam} versus ${match.awayTeam}`} aria-busy={pending || undefined}
+    {...getCheckboxKeyboardProps(accessibilityState.disabled, handlePress)}
     disabled={disabled || readOnly} style={buttonStyle} onPress={handlePress}>
     <View style={styles.matchNumberBadge}><Text style={styles.matchNumberText}>{index + 1}</Text></View>
     <LinearGradient colors={gradientColors} start={gradientStart} end={gradientEnd}
@@ -177,11 +187,33 @@ function DetailedSelectableMatchRow({ match, index, selected, disabled, testID, 
         <Text style={[styles.matchTimeText, density === "compact" && styles.assignmentCardKickoffText]}>{kickoff}</Text>
       </View> : null}
       {!readOnly ? <View style={styles.selectionCheckmark}>
-        <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={24}
-          color={selected ? colors.primary : colors.border} />
+        <MatchPickIndicator selected={selected} pending={pending} size={24} colors={colors} />
       </View> : null}
     </LinearGradient>
   </TouchableOpacity>;
+}
+
+function getCheckboxKeyboardProps(disabled: boolean, onPress: () => void) {
+  if (Platform.OS !== "web") return {};
+  return {
+    // React Native Web handles Enter here, but reserves Space for button roles.
+    onKeyDownCapture: (event: React.KeyboardEvent) => {
+      if (event.key !== " " || disabled) return;
+      event.preventDefault();
+      if (!event.repeat) onPress();
+    },
+  };
+}
+
+function MatchPickIndicator({ selected, pending, size, colors }: {
+  selected: boolean;
+  pending: boolean;
+  size: number;
+  colors: ReturnType<typeof useColors>;
+}): React.JSX.Element {
+  return pending
+    ? <Ionicons name="time-outline" size={size} color={colors.primaryDark} />
+    : <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={size} color={selected ? colors.primary : colors.border} />;
 }
 
 function DetailedTeamColumn({ matchName, team, density, styles }: {
@@ -213,6 +245,8 @@ export const SelectableMatchList: React.FC<SelectableMatchListProps> = ({
   selectedMatchIds,
   onToggleMatch,
   disabledMatchIds,
+  keepDisabledMatchesReadable = false,
+  pendingMatchId,
   useGridLayout = false,
   density = "default",
   testIDPrefix,
@@ -236,13 +270,15 @@ export const SelectableMatchList: React.FC<SelectableMatchListProps> = ({
       index={index}
       selected={selectedMatchSet.has(match.id)}
       disabled={disabledMatchSet.has(match.id)}
+      keepDisabledMatchesReadable={keepDisabledMatchesReadable}
+      pending={match.id === pendingMatchId}
       testID={getTestID(match.id)}
       compact={compact}
       density={density}
       readOnly={readOnly}
       onToggleMatch={onToggleMatch}
     />
-  ), [disabledMatchSet, getTestID, onToggleMatch, selectedMatchSet, readOnly, density]);
+  ), [disabledMatchSet, getTestID, onToggleMatch, selectedMatchSet, readOnly, density, keepDisabledMatchesReadable, pendingMatchId]);
   const renderCompactMatchItem = React.useCallback((match: SelectableMatch, index: number) => (
     <View key={match.id} style={styles.gridItem}>
       {renderMatchRow(match, index, true)}

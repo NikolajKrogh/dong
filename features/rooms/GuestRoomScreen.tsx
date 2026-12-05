@@ -78,8 +78,7 @@ function GuestRoomTabs({ tab, participantCount, onSelect }: GuestRoomTabsProps):
   );
 }
 
-function getGuestRoomStatusMessage({ session, status, isBusy }: UseGuestRoomSessionResult): string {
-  if (isBusy) return "Saving picks…";
+function getGuestRoomStatusMessage({ session, status }: UseGuestRoomSessionResult): string {
   if (status === "renewing") return "Renewing guest access… Room actions are paused.";
   if (status === "pending_leave") return "Departure pending. We will retry when connected.";
   if (session?.snapshot.finalOnly || session?.snapshot.state === "completed") {
