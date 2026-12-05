@@ -1,12 +1,24 @@
 import React from "react";
 import { Text } from "react-native";
+import { Path } from "react-native-svg";
 import { actCreate } from "../../../test-utils/render";
-import { StatProgressBar } from "../../../features/game-progress/MatchQuickActionsModal/StatProgressBar";
-import { PossessionCircle } from "../../../features/game-progress/MatchQuickActionsModal/PossessionCircle";
+import { StatisticsSection } from "../../../features/game-progress/MatchQuickActionsModal/StatisticsSection";
+import { createStyles } from "../../../features/game-progress/MatchQuickActionsModal/styles";
 import { GoalScorersSection } from "../../../features/game-progress/MatchQuickActionsModal/GoalScorersSection";
 import MatchesHeader from "../../../features/game-progress/MatchesGrid/MatchesHeader";
+import { colors } from "../../../styles/palette";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+
+const unavailableStats = {
+  shotsOnGoal: null,
+  shotAttempts: null,
+  fouls: null,
+  yellowCards: null,
+  redCards: null,
+  cornerKicks: null,
+  possession: null,
+};
 
 // Pure rendering of nullable contracts; no authored device interaction or journey.
 describe("saved match detail uncertainty", () => {
@@ -19,19 +31,26 @@ describe("saved match detail uncertainty", () => {
     expect(stale.root.findAllByType(Text).map(text => text.props.children)).toEqual(["Matches", message]);
     expect(stale.root.findByProps({ accessibilityLiveRegion: "polite" })).toBeDefined();
   });
-  it("shows unknown counts as unavailable while preserving an established zero", () => {
-    const renderer = actCreate(<StatProgressBar homeValue={null} awayValue={0} label="Fouls" />);
+  it("preserves zero counts without drawing possession shares when a side is missing", () => {
+    const renderer = actCreate(
+      <StatisticsSection homeTeam="Liverpool" awayTeam="Everton"
+        homeStats={unavailableStats} awayStats={{ ...unavailableStats, fouls: 0, possession: 56 }}
+        styles={createStyles(colors)} />,
+    );
     const values = renderer.root.findAllByType(Text).map(text => text.props.children);
-    expect(values).toContain("–");
+    expect(values).toContain("Unavailable");
     expect(values).toContain("0");
-    expect(renderer.root.findByProps({ accessibilityLabel: "Fouls: Home unavailable, Away 0" })).toBeDefined();
-  });
-  it("does not draw a possession claim for a missing side", () => {
-    const renderer = actCreate(<PossessionCircle homeValue={null} awayValue={56} />);
-    const values = renderer.root.findAllByType(Text).map(text => text.props.children);
-    expect(values).toContain("–");
     expect(values).toContain("56%");
     expect(values).not.toContain("0%");
+    expect(renderer.root.findAllByType(Path)).toHaveLength(1);
+  });
+  it("shows a single message when a statistics payload has no values", () => {
+    const renderer = actCreate(
+      <StatisticsSection homeTeam="Liverpool" awayTeam="Everton"
+        homeStats={unavailableStats} awayStats={unavailableStats} styles={createStyles(colors)} />,
+    );
+    expect(renderer.root.findAllByType(Text).map(text => text.props.children))
+      .toEqual(["Match statistics are unavailable."]);
   });
   it("distinguishes missing goal details from a complete empty list", () => {
     const missing = actCreate(<GoalScorersSection homeTeamScorers={[]} awayTeamScorers={[]} availability="unavailable" styles={{} as never} />);

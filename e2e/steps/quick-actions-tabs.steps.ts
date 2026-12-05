@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import type { SavedMatch, SavedMatchesResult } from "../../types/footballMatch";
 import {
@@ -9,14 +9,16 @@ import {
 
 const { Given, Then } = createBdd();
 
-Given("a solo game with saved match statistics", async ({ page }) => {
+async function openGameWithStatistics(page: Page, partial = false) {
   const persisted = buildPersistedBrowserStateFromSetupDataset(createSetupJourneyDataset());
   const [manual, provider] = persisted.state.matches;
+  const homeTeam = partial ? "Wolverhampton Wanderers" : provider.homeTeam;
+  const awayTeam = partial ? "Brighton and Hove Albion" : provider.awayTeam;
   const savedMatch: SavedMatch = {
     catalogMatchId: "101",
     identity: { provider: "espn", leagueCode: "eng.1", sourceEventId: "9001", sourceCompetitionId: null },
-    homeTeam: { name: provider.homeTeam, sourceTeamId: null, shortName: null },
-    awayTeam: { name: provider.awayTeam, sourceTeamId: null, shortName: null },
+    homeTeam: { name: homeTeam, sourceTeamId: null, shortName: null },
+    awayTeam: { name: awayTeam, sourceTeamId: null, shortName: null },
     kickoffAt: "2026-01-10T18:00:00Z",
     kickoffValidity: "confirmed",
     lifecycle: "finished",
@@ -39,8 +41,8 @@ Given("a solo game with saved match statistics", async ({ page }) => {
     goals: null,
     goalsAvailability: "unavailable",
     hasMoreGoals: false,
-    homeTeamStatistics: { shotAttempts: 8, shotsOnGoal: 4, fouls: 2, yellowCards: 1, redCards: 0, cornerKicks: 3, possession: 60 },
-    awayTeamStatistics: { shotAttempts: 6, shotsOnGoal: 3, fouls: 3, yellowCards: 0, redCards: 0, cornerKicks: 1, possession: 40 },
+    homeTeamStatistics: { shotAttempts: 8, shotsOnGoal: partial ? 0 : 4, fouls: 2, yellowCards: 1, redCards: 0, cornerKicks: 3, possession: 60 },
+    awayTeamStatistics: partial ? null : { shotAttempts: 6, shotsOnGoal: 3, fouls: 3, yellowCards: 0, redCards: 0, cornerKicks: 1, possession: 40 },
   };
   const state = {
     ...persisted,
@@ -48,7 +50,7 @@ Given("a solo game with saved match statistics", async ({ page }) => {
       ...persisted.state,
       matches: [
         manual,
-        { ...provider, homeGoals: 2, awayGoals: 1, catalogMatchId: savedMatch.catalogMatchId, sourceProvider: "espn", catalogSnapshot: savedMatch },
+        { ...provider, homeTeam, awayTeam, homeGoals: 2, awayGoals: 1, catalogMatchId: savedMatch.catalogMatchId, sourceProvider: "espn", catalogSnapshot: savedMatch },
       ],
     },
   };
@@ -68,6 +70,13 @@ Given("a solo game with saved match statistics", async ({ page }) => {
     { key: PERSISTED_STORE_KEY, data: state },
   );
   await page.goto("/gameProgress");
+}
+
+Given("a solo game with saved match statistics", ({ page }) => openGameWithStatistics(page));
+
+Given("a compact solo game with partial match statistics", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openGameWithStatistics(page, true);
 });
 
 Then("the named quick actions tabs switch panels with the keyboard", async ({ page }) => {
