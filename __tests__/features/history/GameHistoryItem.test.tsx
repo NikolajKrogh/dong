@@ -144,6 +144,18 @@ describe("GameHistoryItem", () => {
     expect(content).toContain("View details");
   });
 
+  it.each([[0, "Matches"], [1, "Match"], [3, "Matches"]])(
+    "uses the correct summary label and accessible count for %i matches",
+    (count, label) => {
+      const [match] = makeGame().matches;
+      const matches = Array.from({ length: count }, (_, index) => ({ ...match, id: String(index) }));
+      const { renderer } = renderGame(makeGame({ matches }));
+      expect(getRenderedText(renderer)).toContain(`${count} ${label}`);
+      expect(renderer.root.findByProps({ testID: "HistoryGameItem-game-1" }).props.accessibilityLabel)
+        .toContain(`${count} ${label.toLowerCase()}.`);
+    },
+  );
+
   it("shows two player chips with overflow and a tied top summary for long names", () => {
     const game = makeGame({
       players: [

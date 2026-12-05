@@ -292,11 +292,12 @@ interface HistorySummaryProps {
 }
 
 function HistorySummary({ game, totalDrinks, totalGoals, styles, color }: HistorySummaryProps) {
+  const matchCount = game.matches.length;
   const items = [
     { icon: "people", label: "Players", value: game.players.length },
     { icon: "beer", label: "Drinks", value: totalDrinks.toFixed(1) },
     { icon: "football", label: "Goals", value: totalGoals },
-    { icon: "trophy", label: "Matches", value: game.matches.length },
+    { icon: "trophy", label: matchCount === 1 ? "Match" : "Matches", value: matchCount },
   ] as const;
 
   return (

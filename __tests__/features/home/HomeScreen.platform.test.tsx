@@ -495,6 +495,29 @@ describe("HomeScreen platform adoption", () => {
     TestRenderer.act(() => renderer.unmount());
   });
 
+  it.each([[0, "0 Matches"], [1, "1 Match"], [3, "3 Matches"]])(
+    "renders the room's %i match count with the correct noun",
+    async (count, label) => {
+      mockUseAccountAuth.mockReturnValue({ account: { id: "account" } });
+      mockUseMyActiveRoom.mockReturnValue({
+        activeRoom: { sessionId: "room", participantId: "viewer", role: "owner", joinCode: "123456" },
+        isLoading: false, refresh: jest.fn(),
+      });
+      mockGetRoomSnapshot.mockResolvedValue({
+        state: "in_progress",
+        matches: Array.from({ length: count }, (_, id) => ({ id: String(id) })),
+        participants: [{ id: "viewer" }, { id: "other" }],
+      } as never);
+      let renderer!: TestRenderer.ReactTestRenderer;
+      await TestRenderer.act(async () => { renderer = TestRenderer.create(React.createElement(require("../../../features/home/HomeScreen").default)); });
+      const { Text } = require("react-native");
+      const card = renderer.root.findByProps({ testID: "home-current-game-card" });
+      const labels = card.findAllByType(Text).map(node => [node.props.children].flat().join(""));
+      expect(labels).toContain(label);
+      TestRenderer.act(() => renderer.unmount());
+    },
+  );
+
   it("opens registered joining and keeps room-creation errors in the choices until a successful retry", async () => {
     mockUseAccountAuth.mockReturnValue({ account: { id: "account" } });
     const createRoom = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);

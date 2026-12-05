@@ -121,7 +121,7 @@ const LastUpdatedFooter: React.FC<LastUpdatedFooterProps> = ({
                 hour: "2-digit",
                 minute: "2-digit",
               })
-            : "--:--"}
+            : "No updates yet"}
         </Text>
         {isPolling && !refreshing && <View style={styles.liveDot} />}
       </TouchableOpacity>

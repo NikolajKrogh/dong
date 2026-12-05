@@ -48,7 +48,7 @@ export const CurrentGameCard: React.FC<CurrentGameCardProps> = ({
           </View>
           <View style={styles.infoItem}>
             <AppIcon name="football" size={22} color={colors.primary} />
-            <Text style={styles.infoText}>{matchesCount} Matches</Text>
+            <Text style={styles.infoText}>{matchesCount} {matchesCount === 1 ? "Match" : "Matches"}</Text>
           </View>
         </View>
       ) : null}
