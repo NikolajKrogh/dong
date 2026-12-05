@@ -1,5 +1,5 @@
 import React from "react";
-import { Animated } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import TestRenderer from "react-test-renderer";
 
 import { actCreate as createRenderer } from "../../../test-utils/render";
@@ -15,9 +15,6 @@ jest.mock("../../../platform/navigation/taskNavigation", () => ({
     open, dismiss: onClose, runAfterDismiss: (action: () => void) => { onClose(); action(); },
   }),
 }));
-
-let mockReducedMotion = false;
-jest.mock("../../../platform/animation/useReducedMotion", () => ({ useReducedMotion: () => mockReducedMotion }));
 
 const mockPush = jest.fn();
 let mockGameActionsSheetProps: Record<string, any> = {};
@@ -64,7 +61,6 @@ jest.mock("../../../features/game-progress/GameActionsSheet", () => {
 
 describe("FooterButtons", () => {
   beforeEach(() => {
-    mockReducedMotion = false;
     mockPush.mockClear();
     mockGameActionsSheetProps = {};
   });
@@ -79,6 +75,10 @@ describe("FooterButtons", () => {
 
     expect(mockGameActionsSheetProps.open).toBe(false);
     expect(mockGameActionsSheetProps.position).toBe(0);
+    const opener = renderer.root.findByProps({ testID: "GameProgressMenuButton" });
+    expect(opener.findByType(Ionicons).props.name).toBe("menu");
+    expect(opener.props.width).toBeGreaterThanOrEqual(44);
+    expect(opener.props.height).toBeGreaterThanOrEqual(44);
 
     TestRenderer.act(() => {
       renderer.root.findByProps({ testID: "GameProgressMenuButton" }).props.onPress();
@@ -87,7 +87,9 @@ describe("FooterButtons", () => {
     expect(mockGameActionsSheetProps.position).toBe(0);
     expect(renderer.root.findByProps({ testID: "GameActionsSheetFrame" })).toBeDefined();
     expect(renderer.root.findByProps({ testID: "GameProgressMenuButton" }).props.disabled).toBe(true);
-    expect(renderer.root.findByProps({ testID: "GameProgressSheetMenuButton" }).props.disabled).toBe(false);
+    const closer = renderer.root.findByProps({ testID: "GameProgressSheetMenuButton" });
+    expect(closer.props.disabled).toBe(false);
+    expect(closer.findByType(Ionicons).props.name).toBe("close");
 
     TestRenderer.act(() => {
       renderer.root.findByProps({ testID: "GameProgressSheetMenuButton" }).props.onPress();
@@ -102,25 +104,8 @@ describe("FooterButtons", () => {
     expect(mockGameActionsSheetProps.open).toBe(false);
   });
 
-  it.each([false, true])("uses the reduced-motion policy for opening and closing (%s)", (reduced) => {
-    mockReducedMotion = reduced;
-    const timing = jest.mocked(Animated.timing);
-    const tree = actCreate(<FooterButtons onBackToSetup={jest.fn()} onEndGame={jest.fn()} />);
-    timing.mockClear();
-    TestRenderer.act(() => tree.root.findByProps({ testID: "GameProgressMenuButton" }).props.onPress());
-    const rotation = timing.mock.calls[0][0];
-    TestRenderer.act(() => mockGameActionsSheetProps.onOpenChange(false));
-    expect(timing.mock.calls.filter(([value]) => value === rotation).map(([, config]) => config.duration))
-      .toEqual(reduced ? [0, 0] : [300, 300]);
-    TestRenderer.act(() => tree.unmount());
-  });
-
-  it("closes before invoking the end-game callback", () => {
-    const timingSpy = jest.spyOn(Animated, "timing");
-    let timingCallsSeenByCallback = 0;
-    const onEndGame = jest.fn(() => {
-      timingCallsSeenByCallback = timingSpy.mock.calls.length;
-    });
+  it("dismisses the overlay and invokes the end-game callback", () => {
+    const onEndGame = jest.fn();
     const renderer = actCreate(
       React.createElement(FooterButtons, {
         onBackToSetup: jest.fn(),
@@ -132,22 +117,15 @@ describe("FooterButtons", () => {
       renderer.root.findByProps({ testID: "GameProgressMenuButton" }).props.onPress();
     });
 
-    const timingCallsBeforeAction = timingSpy.mock.calls.length;
     TestRenderer.act(() => {
       mockGameActionsSheetProps.onEndGame();
     });
 
     expect(onEndGame).toHaveBeenCalledTimes(1);
-    expect(timingCallsSeenByCallback).toBe(timingCallsBeforeAction + 1);
     expect(mockGameActionsSheetProps.open).toBe(false);
-
-    timingSpy.mockRestore();
   });
 
-  it("closes the sheet before asking to leave", () => {
-    const timingSpy = jest.spyOn(Animated, "timing").mockImplementation(
-      () => ({ start: jest.fn() }) as any,
-    );
+  it("dismisses the overlay and invokes the leave callback", () => {
     const onLeaveGame = jest.fn();
     const renderer = actCreate(React.createElement(FooterButtons, {
       onBackToSetup: jest.fn(), onEndGame: jest.fn(), onLeaveGame, showLeaveGame: true,
@@ -158,6 +136,5 @@ describe("FooterButtons", () => {
     });
     expect(onLeaveGame).toHaveBeenCalledTimes(1);
     expect(mockGameActionsSheetProps.open).toBe(false);
-    timingSpy.mockRestore();
   });
 });
