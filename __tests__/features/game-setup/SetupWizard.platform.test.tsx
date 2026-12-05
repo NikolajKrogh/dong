@@ -123,6 +123,23 @@ describe("SetupWizard step generality", () => {
     });
   });
 
+  it.each([320, 390])("shows the current label and position at %ipx", (width) => {
+    mockUseWindowDimensions.mockReturnValue({ width, height: 844, scale: 1, fontScale: 1 });
+    const longName = "Select the match shared by every player";
+    const tree = renderSetupWizard({ steps: [step("room", "Room"), step("common", longName)] });
+    const summary = tree.root.findByProps({ testID: "SetupWizardCurrentStep" });
+    const common = tree.root.findByProps({ testID: "SetupWizardStep-common" });
+
+    expect(summary.props.children).toBe("Step 1 of 2 · Room");
+    expect(summary.props["aria-hidden"]).toBe(true);
+    expect(common.props.accessibilityRole).toBe("button");
+    expect(common.props.accessibilityLabel).toBe(`${longName}, step 2 of 2`);
+
+    TestRenderer.act(() => common.props.onPress());
+    expect(summary.props.children).toBe(`Step 2 of 2 · ${longName}`);
+    expect(common.props["aria-current"]).toBe("step");
+  });
+
   it("renders as many steps as it is given, not a fixed four", () => {
     const renderer = renderSetupWizard({
       steps: [step("room", "Room"), step("assign", "Assign")],
@@ -286,6 +303,7 @@ describe("SetupWizard responsive layout", () => {
       ]),
     );
     expect(stepLabels).toHaveLength(1);
+    expect(renderer.root.findAllByProps({ testID: "SetupWizardCurrentStep" })).toHaveLength(0);
   });
 });
 
@@ -300,10 +318,10 @@ describe('controlled route steps', () => {
  });
  it('requests a new key while keeping the caller selected step', () => {
   const onStepChange=jest.fn(); const tree=renderSetupWizard({activeStepKey:'matches',onStepChange});
-  expect(tree.root.findByProps({testID:'SetupWizardStep-matches'}).props.accessibilityState.selected).toBe(true);
+  expect(tree.root.findByProps({testID:'SetupWizardStep-matches'}).props['aria-current']).toBe('step');
   TestRenderer.act(()=>tree.root.findByProps({testID:'SetupWizardNext'}).props.onPress());
   expect(onStepChange).toHaveBeenCalledWith('common');
-  expect(tree.root.findByProps({testID:'SetupWizardStep-matches'}).props.accessibilityState.selected).toBe(true);
+  expect(tree.root.findByProps({testID:'SetupWizardStep-matches'}).props['aria-current']).toBe('step');
  });
  it('commits pending input once for repeated Next and cancels deferred work on unmount', () => {
   jest.useFakeTimers(); const onBeforeNext=jest.fn(()=>true); const onStepChange=jest.fn();
