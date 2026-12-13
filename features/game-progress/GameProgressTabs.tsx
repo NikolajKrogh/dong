@@ -108,6 +108,7 @@ const GameProgressTabs: React.FC<GameProgressTabsProps> = ({
                 key={tab}
                 {...tabProps(index)}
                 active={selected}
+                minHeight={isWideLayout ? 56 : undefined}
                 onActivate={() => selectTab(index)}
               >
                 <AppIcon

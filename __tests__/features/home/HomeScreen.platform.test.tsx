@@ -202,6 +202,10 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 jest.mock("../../../components/ui/AppIcon", () => () => null);
+jest.mock("../../../features/home/HomeRoomInvites", () => ({ HomeRoomInvites: () => null }));
+jest.mock("../../../features/rooms/useRoomInvites", () => ({
+  useRoomInvites: () => ({ invites: [], busy: false }),
+}));
 jest.mock("tamagui", () => ({
   Button: Object.assign(
     ({ children, ...props }: any) => require("react").createElement("View", props, children),

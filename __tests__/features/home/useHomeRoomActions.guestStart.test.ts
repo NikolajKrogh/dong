@@ -24,6 +24,10 @@ const mockStoreSetters = {
   endedGuestSessionId: null as string | null,
 };
 
+jest.mock("../../../features/rooms/useRoomInvites", () => ({
+  useRoomInvites: () => ({ invites: [], busy: false }),
+}));
+
 let mockGuestSession: unknown = null;
 let mockGuestRoomStatus = "idle";
 let mockHomeRoomActions: Record<string, unknown> = {};

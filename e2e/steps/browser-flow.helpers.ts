@@ -913,6 +913,8 @@ export const mockHostRoomServices = async (
     });
   });
 
+  await page.route("**/rest/v1/rpc/list_my_room_invites", route => route.fulfill({ json: [] }));
+
   await page.route(HOST_ROOM_MY_ACTIVE_RPC_PATH, async (route) => {
     await route.fulfill({
       status: 200,
@@ -1030,7 +1032,7 @@ const OPENFOOTBALL_TEAM_FIXTURES: Record<string, [string, string][]> = {
  * hand, for reasons that had nothing to do with the app.
  */
 /** Public Edge discovery contract used by the maintained client. */
-const mockCatalogDiscovery = async (page: Page) => {
+export const mockCatalogDiscovery = async (page: Page, { empty = false } = {}) => {
   await page.route("**/functions/v1/discover-matches", async route => {
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (route.request().method() === "OPTIONS") {
@@ -1038,7 +1040,8 @@ const mockCatalogDiscovery = async (page: Page) => {
       return;
     }
     const { leagueCodes, date } = route.request().postDataJSON() as { leagueCodes: string[]; date: string };
-    const matches = CONFIGURE_START_GAME_MATCH_DISCOVERY_FIXTURES
+    const fixtures = empty ? [] : CONFIGURE_START_GAME_MATCH_DISCOVERY_FIXTURES;
+    const matches = fixtures
       .filter(match => leagueCodes.includes(match.league))
       .map((match, index) => ({
         catalogMatchId: String(index + 101),
@@ -1054,10 +1057,11 @@ const mockCatalogDiscovery = async (page: Page) => {
         goals: null, goalsAvailability: "unavailable", hasMoreGoals: false,
         homeTeamStatistics: null, awayTeamStatistics: null,
       }));
+    const lastSuccessfulCheckAt = new Date().toISOString();
     await route.fulfill({ headers, json: {
       matches, availability: "available", retryAfterSeconds: null,
       groups: leagueCodes.map(leagueCode => ({ leagueCode, date, availability: "available", isStale: false,
-        lastSuccessfulCheckAt: null, reason: null, retryAfterSeconds: null })),
+        lastSuccessfulCheckAt, reason: null, retryAfterSeconds: null })),
     } });
   });
 };

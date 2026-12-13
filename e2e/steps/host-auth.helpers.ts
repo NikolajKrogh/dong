@@ -98,6 +98,8 @@ export async function mockAuthJourney(page: Page, appUrl: URL) {
           return route.fulfill({ json: [settings] });
         case "POST /rest/v1/rpc/get_my_active_room":
           return route.fulfill({ json: null });
+        case "POST /rest/v1/rpc/list_my_room_invites":
+          return route.fulfill({ json: [] });
         case "GET /rest/v1/completed_session_summaries":
         case "GET /rest/v1/early_leave_results":
           return route.fulfill({ json: [] });

@@ -3,6 +3,7 @@ import { createBdd } from "playwright-bdd";
 import {
   PERSISTED_STORE_KEY,
   createSetupJourneyDatasets,
+  mockCatalogDiscovery,
   mockTeamDataCatalogue,
   waitForBrowserFlowReady,
   type SetupJourneyDataset,
@@ -303,6 +304,10 @@ Given("the browser viewport is desktop-wide", async ({ page }) => {
   await setViewportAndReload(page, DESKTOP_WIDE_VIEWPORT);
 });
 
+Given("match discovery finds no fixtures", async ({ page }) => {
+  await mockCatalogDiscovery(page, { empty: true });
+});
+
 When("the home screen loads", async ({ page }) => {
   await waitForBrowserFlowReady(page);
 });
@@ -452,6 +457,7 @@ Then(
   async ({ page }) => {
     const controls = page.getByTestId("MatchListControls");
     const emptyState = page.getByTestId("MatchListEmptyState");
+    await expect(emptyState).toContainText("No fixtures found for this date.");
     const controlsBox = await getRequiredBox(controls);
     const emptyStateBox = await getRequiredBox(emptyState);
 
@@ -677,9 +683,10 @@ When("the user opens the first history entry", async ({ page }) => {
 });
 
 Then("the quick actions modal should be visible", async ({ page }) => {
-  await expect(page.getByText("Overview")).toBeVisible();
-  await expect(page.getByText("Team A")).toBeVisible();
-  await expect(page.getByText("Team B")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(dialog.getByText("Team A", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Team B", { exact: true })).toBeVisible();
 });
 
 Then("the history sort modal should be visible", async ({ page }) => {

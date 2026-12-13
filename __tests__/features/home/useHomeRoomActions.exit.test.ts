@@ -9,6 +9,9 @@ jest.mock("../../../features/rooms/roomRpcClient", () => ({
   getRoomRpcClient: () => ({ getRoomSnapshot: () => new Promise(() => {}) }),
 }));
 const mockJoin = jest.fn();
+jest.mock("../../../features/rooms/useRoomInvites", () => ({
+  useRoomInvites: () => ({ invites: [], busy: false }),
+}));
 const mockStore = {
   activeGameContext: { mode: "multiplayer", sessionId: "room-1" },
   resetState: jest.fn(),

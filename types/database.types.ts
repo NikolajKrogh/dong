@@ -662,6 +662,73 @@ export type Database = {
                     }
                 ];
             };
+            "room_invites": {
+                Row: {
+                    "created_at": string;
+                    "friendship_request_id": string;
+                    "id": string;
+                    "recipient_id": string;
+                    "resolved_at": string | null;
+                    "sender_id": string;
+                    "session_id": string;
+                    "status": string;
+                };
+                Insert: {
+                    "created_at"?: string;
+                    "friendship_request_id": string;
+                    "id"?: string;
+                    "recipient_id": string;
+                    "resolved_at"?: string | null;
+                    "sender_id": string;
+                    "session_id": string;
+                    "status"?: string;
+                };
+                Update: {
+                    "created_at"?: string;
+                    "friendship_request_id"?: string;
+                    "id"?: string;
+                    "recipient_id"?: string;
+                    "resolved_at"?: string | null;
+                    "sender_id"?: string;
+                    "session_id"?: string;
+                    "status"?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "room_invites_recipient_id_fkey";
+                        columns: [
+                            "recipient_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "accounts";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "room_invites_sender_id_fkey";
+                        columns: [
+                            "sender_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "accounts";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "room_invites_session_id_fkey";
+                        columns: [
+                            "session_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "game_sessions";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
             "settings": {
                 Row: {
                     "account_id": string;
@@ -857,6 +924,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "cancel_room_invite": {
+                Args: {
+                    "invite_id": string;
+                    "operation_id": string;
+                };
+                Returns: Json;
+            };
             "change_manual_score": {
                 Args: {
                     "delta_goals": number;
@@ -1029,6 +1103,14 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "invite_friend_to_room": {
+                Args: {
+                    "operation_id": string;
+                    "session_id": string;
+                    "target_account_id": string;
+                };
+                Returns: Json;
+            };
             "join_room_as_guest": {
                 Args: {
                     "guest_name": string;
@@ -1067,6 +1149,10 @@ export type Database = {
                     "cursor"?: string;
                     "page_size"?: number;
                 };
+                Returns: Json;
+            };
+            "list_my_room_invites": {
+                Args: Record<PropertyKey, never>;
                 Returns: Json;
             };
             "list_social_relationships": {
@@ -1158,6 +1244,14 @@ export type Database = {
                     "operation_id": string;
                     "request_id": string;
                     "target_account_id": string;
+                };
+                Returns: Json;
+            };
+            "respond_room_invite": {
+                Args: {
+                    "decision": string;
+                    "invite_id": string;
+                    "operation_id": string;
                 };
                 Returns: Json;
             };

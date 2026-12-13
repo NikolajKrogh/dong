@@ -14,6 +14,7 @@ import createStyles from "./homeStyles";
 import { useColors } from "../../styles/theme";
 import { buildAccountAuthRoute } from "../account";
 import { endSoloTracking } from "../football-matches/soloTrackingService";
+import { HomeRoomInvites } from "./HomeRoomInvites";
 
 interface HomeGameActionsProps {
   actions: ReturnType<typeof useHomeRoomActions>;
@@ -76,6 +77,7 @@ export function HomeGameActions({ actions: roomActions, colors, styles, wideLayo
   };
 
   return <>
+    <HomeRoomInvites actions={roomActions} />
     {currentGame ? (
       <CurrentGameCard
         colors={colors}

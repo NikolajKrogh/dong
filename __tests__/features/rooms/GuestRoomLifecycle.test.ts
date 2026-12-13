@@ -82,6 +82,18 @@ it("opens a restored joinable room once, including after returning Home", () => 
   mockPath = "/guestRoom"; update(tree); mockPath = "/"; update(tree);
   expect(mockPush).toHaveBeenCalledTimes(1);
 });
+it("keeps Home open when browser history remounts the lifecycle after visiting a guest room", () => {
+  mockSession = buildSession("joinable", "history-room");
+  const tree = mount();
+  expect(mockPush).toHaveBeenCalledWith("/guestRoom?tab=matches");
+  mockPath = "/guestRoom";
+  update(tree);
+  TestRenderer.act(() => tree.unmount());
+
+  mockPath = "/";
+  mount();
+  expect(mockPush).toHaveBeenCalledTimes(1);
+});
 it("hydrates and replaces the guest page once on an observed start", () => {
   mockSession = buildSession("joinable"); mockPath = "/guestRoom"; const tree = mount();
   mockSession = buildSession("in_progress"); update(tree); update(tree);

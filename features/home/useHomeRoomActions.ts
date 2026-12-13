@@ -8,6 +8,8 @@ import { useHostRoomCreate } from "../rooms/useHostRoomCreate";
 import { useMyActiveRoom } from "../rooms/useMyActiveRoom";
 import { useRegisteredRoomJoin } from "../rooms/useRegisteredRoomJoin";
 import { useRoomExit } from "../rooms/useRoomExit";
+import { useRoomInvites } from "../rooms/useRoomInvites";
+import { getAccountScope } from "../../lib/queryClient";
 import type { MyActiveRoom, RoomSnapshot } from "../../types/room";
 import { getRoomRpcClient } from "../rooms/roomRpcClient";
 
@@ -55,8 +57,12 @@ export const useHomeRoomActions = () => {
     error: joinRoomError,
     conflictRoom,
     joinRoom: joinRegisteredRoom,
+    joinInvite,
     clearConflict,
   } = useRegisteredRoomJoin();
+  const invites = useRoomInvites();
+  const [inviteAttempt, setInviteAttempt] = useState<{ generation: number; id: string } | null>(null);
+  const pendingInviteId = inviteAttempt?.generation === getAccountScope().generation ? inviteAttempt.id : null;
   const exit = useRoomExit();
   const [roomToLeave, setRoomToLeave] = useState<MyActiveRoom | null>(null);
   const exitTarget = roomToLeave ?? conflictRoom;
@@ -64,6 +70,7 @@ export const useHomeRoomActions = () => {
   const cancelRoomExit = useCallback(() => {
     if (exit.isExiting) return;
     setRoomToLeave(null);
+    setInviteAttempt(null);
     exit.cancel();
   }, [exit]);
 
@@ -123,7 +130,20 @@ export const useHomeRoomActions = () => {
     // conflictRoom — the modal renders the "Leave current room & switch" affordance.
   }, [joinRegisteredRoom, registeredJoinCode, router]);
 
-  const completeRoomExit = useCallback(async () => {
+  const handleAcceptInvite = async (inviteId: string) => {
+    if (isJoiningRoom || invites.busy || exit.isExiting) return;
+    setInviteAttempt({ generation: getAccountScope().generation, id: inviteId });
+    const result = await joinInvite(async () => {
+      const confirmed = await invites.act({ kind: "accept", inviteId });
+      return confirmed?.sessionId ? { sessionId: confirmed.sessionId } : null;
+    });
+    if (result) {
+      setInviteAttempt(null);
+      router.push({ pathname: "/lobby/[sessionId]", params: { sessionId: result.sessionId } });
+    }
+  };
+
+  const completeRoomExit = async () => {
     if (!exitTarget) return;
     // A room exit must not erase an unrelated solo game or another room.
     const store = useGameStore.getState();
@@ -132,26 +152,27 @@ export const useHomeRoomActions = () => {
     await refreshActiveRoom();
     if (roomToLeave) return;
     clearConflict();
-    await handleSubmitRegisteredJoin();
-  }, [exitTarget, roomToLeave, refreshActiveRoom, clearConflict, handleSubmitRegisteredJoin]);
+    if (pendingInviteId) await handleAcceptInvite(pendingInviteId);
+    else await handleSubmitRegisteredJoin();
+  };
 
-  const handleLeaveCurrentAndSwitch = useCallback(async () => {
+  const handleLeaveCurrentAndSwitch = async () => {
     if (!exitTarget || exit.isExiting) return;
     const result = await exit.exitRoom(exitTarget.sessionId, exitTarget.role);
     if (result) await completeRoomExit();
-  }, [exitTarget, exit, completeRoomExit]);
+  };
 
-  const handleChooseSuccessorOnHome = useCallback(async (participantId: string) => {
+  const handleChooseSuccessorOnHome = async (participantId: string) => {
     if (!exitTarget || exit.isExiting) return;
     const result = await exit.confirmSuccessor(exitTarget.sessionId, participantId);
     if (result) await completeRoomExit();
-  }, [exitTarget, exit, completeRoomExit]);
+  };
 
-  const handleConfirmCloseOnHome = useCallback(async () => {
+  const handleConfirmCloseOnHome = async () => {
     if (!exitTarget || exit.isExiting) return;
     const result = await exit.confirmClose(exitTarget.sessionId);
     if (result) await completeRoomExit();
-  }, [exitTarget, exit, completeRoomExit]);
+  };
 
   const handleOpenGuestJoin = useCallback(() => {
     if (guestRoomSession || guestRoomStatus === "pending_leave" || guestRoomStatus === "renewing") {
@@ -192,9 +213,15 @@ export const useHomeRoomActions = () => {
     joinRoomError,
     conflictRoom,
     clearConflict,
+    invites,
+    pendingInviteId,
+    handleAcceptInvite,
     exit,
     isJoinModalVisible,
-    setIsJoinModalVisible,
+    setIsJoinModalVisible: (visible: boolean) => {
+      if (visible) { setInviteAttempt(null); clearConflict(); }
+      setIsJoinModalVisible(visible);
+    },
     registeredJoinCode,
     setRegisteredJoinCode,
     guestRoomSession,

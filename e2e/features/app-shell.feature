@@ -98,6 +98,7 @@ Feature: Application Shell Launch
 
   Scenario: Setup match empty state stays below the desktop controls
     Given the browser viewport is desktop-wide
+    And match discovery finds no fixtures
     When the user navigates to setup
     And the user adds the setup player "Alex"
     And the user advances to the matches step
