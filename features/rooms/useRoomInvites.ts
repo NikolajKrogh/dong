@@ -30,13 +30,26 @@ export function useRoomInvites(active = true) {
     staleTime: 0,
   });
 
+  const mutation = useRoomInviteMutation(available ? id : null);
+  const canLoad = available && active;
+  return {
+    invites: available ? query.data ?? [] : [],
+    loading: canLoad && query.isLoading,
+    loadError: canLoad && query.isError,
+    refresh: query.refetch,
+    ...mutation,
+  };
+}
+
+function useRoomInviteMutation(id: string | null) {
+  const { generation } = getAccountScope();
   const intentScope = useRef<{ generation: number; pending: boolean; ids: Map<string, string> } | null>(null);
   const [feedback, setFeedback] = useState<{ generation: number; busy: boolean; error?: string }>({
     generation: -1, busy: false,
   });
   const act = async (action: RoomInviteAction) => {
     const start = getAccountScope();
-    if (!available || start.accountId !== id) return null;
+    if (!id || start.accountId !== id) return null;
     if (intentScope.current?.generation !== start.generation) {
       intentScope.current = { generation: start.generation, pending: false, ids: new Map() };
     }
@@ -75,12 +88,8 @@ export function useRoomInvites(active = true) {
     }
   };
 
-  const currentFeedback = feedback.generation === scope.generation ? feedback : null;
+  const currentFeedback = feedback.generation === generation ? feedback : null;
   return {
-    invites: available ? query.data ?? [] : [],
-    loading: available && active && query.isLoading,
-    loadError: available && active && query.isError,
-    refresh: query.refetch,
     busy: currentFeedback?.busy ?? false,
     error: currentFeedback?.error,
     act,
