@@ -96,11 +96,13 @@ SELECT is(jsonb_array_length((SELECT snapshot->'participants' FROM host_before_s
 SELECT is((SELECT snapshot->'assignmentPlan'->>'participantCount' FROM host_before_start),
   '2', 'assignment feasibility counts only the active roster');
 SELECT is((SELECT snapshot->'activeRoster' FROM guest_before_start),
-  (SELECT snapshot->'activeRoster' FROM host_before_start),
-  'guest and registered host snapshots share the same live roster');
+  (SELECT jsonb_agg(player - 'accountId' - 'friendProfile' ORDER BY ord)
+   FROM host_before_start, jsonb_array_elements(snapshot->'activeRoster') WITH ORDINALITY AS roster(player, ord)),
+  'guest and host snapshots share the same live roster after removing host-only metadata');
 SELECT is((SELECT snapshot->'participants' FROM guest_before_start),
-  (SELECT snapshot->'participants' FROM host_before_start),
-  'guest and registered host snapshots preserve the same participant projection');
+  (SELECT jsonb_agg(player - 'accountId' - 'friendProfile' ORDER BY ord)
+   FROM host_before_start, jsonb_array_elements(snapshot->'participants') WITH ORDINALITY AS roster(player, ord)),
+  'guest and host snapshots preserve the same participant data after removing host-only metadata');
 SELECT is((SELECT snapshot->'assignmentPlan'->>'participantCount' FROM guest_before_start),
   '2', 'guest snapshot reports feasibility for the same active roster');
 

@@ -4,6 +4,10 @@ import { useGameStore } from "../../store/gameStore";
 import { roomSnapshotToGameState } from "./roomSnapshotAdapter";
 import { useGuestRoomSession } from "./useGuestRoomSession";
 
+// Browser Back can remount the root layout. Remember which room has already
+// opened for this app page so returning Home preserves the Forward entry.
+let openedRoomSessionId: string | null = null;
+
 /** Navigation and hydration outlive any individual guest screen. */
 export function GuestRoomLifecycle(): null {
   const { session, status } = useGuestRoomSession();
@@ -13,7 +17,6 @@ export function GuestRoomLifecycle(): null {
   const endedSessionId = useGameStore((state) => state.endedGuestSessionId);
   const seenPreStartSessionId = useRef<string | null>(null);
   const hydratedSessionId = useRef<string | null>(null);
-  const openedRoomSessionId = useRef<string | null>(null);
   const hasHandledDeparture = useRef(false);
   const recoveryOpened = useRef(false);
 
@@ -22,7 +25,7 @@ export function GuestRoomLifecycle(): null {
     if (status === "ended") {
       seenPreStartSessionId.current = null;
       hydratedSessionId.current = null;
-      openedRoomSessionId.current = null;
+      openedRoomSessionId = null;
       return;
     }
     if (status === "left") {
@@ -32,7 +35,7 @@ export function GuestRoomLifecycle(): null {
         if (store.activeGameContext.accessKind === "guest") store.resetState();
         seenPreStartSessionId.current = null;
         hydratedSessionId.current = null;
-        openedRoomSessionId.current = null;
+        openedRoomSessionId = null;
         router.replace("/");
       }
       return;
@@ -50,8 +53,9 @@ export function GuestRoomLifecycle(): null {
     const { snapshot, grant } = session;
     if (snapshot.state === "joinable") {
       seenPreStartSessionId.current = snapshot.sessionId;
-      if (pathname === "/" && openedRoomSessionId.current !== snapshot.sessionId) {
-        openedRoomSessionId.current = snapshot.sessionId;
+      if (pathname === "/guestRoom") openedRoomSessionId = snapshot.sessionId;
+      if (pathname === "/" && openedRoomSessionId !== snapshot.sessionId) {
+        openedRoomSessionId = snapshot.sessionId;
         router.push("/guestRoom?tab=matches");
       }
       return;

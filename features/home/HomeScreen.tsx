@@ -199,7 +199,7 @@ function HomeRoomModals({ actions, colors, styles }: {
     />
 
     <JoinRoomModal
-      visible={isJoinModalVisible || roomToLeave !== null}
+      visible={isJoinModalVisible || roomToLeave !== null || Boolean(actions.pendingInviteId && conflictRoom && !isJoiningRoom)}
       leaveOnly={roomToLeave !== null}
       styles={styles}
       colors={colors}

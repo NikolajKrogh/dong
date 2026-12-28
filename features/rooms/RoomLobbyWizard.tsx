@@ -93,7 +93,7 @@ export function RoomLobbyWizard({
       name: "Room",
       icon: "people",
       canEnter: true,
-      content: <LobbyIdentityStepContent lobby={lobby} exit={exit} assignment={assignment} />,
+      content: <LobbyIdentityStepContent lobby={lobby} exit={exit} assignment={assignment} sessionId={snapshot.sessionId} />,
     },
     {
       key: "matches",
@@ -201,10 +201,12 @@ export function RoomLobbyWizard({
 }
 
 function LobbyIdentityStepContent({
+  sessionId,
   lobby,
   exit,
   assignment,
 }: {
+  sessionId: string;
   lobby: RoomLobbyState;
   exit: RoomLobbyExit;
   assignment: LobbyAssignmentController;
@@ -213,7 +215,9 @@ function LobbyIdentityStepContent({
     <YStack gap="$4" padding="$4">
       <Text {...(Platform.OS === "web" ? { role: "heading", "aria-level": 1 } : { accessibilityRole: "header" })} color="$color" fontSize={22} fontWeight="700">Room Lobby</Text>
       <RoomIdentityPanel
-        joinCode={lobby.joinCode}
+        lobbySessionId={sessionId}
+        onFriendRequest={lobby.refresh}
+        joinCode={lobby.state === "joinable" ? lobby.joinCode : null}
         participants={assignment.participants}
         pickProgress={assignment.pickProgress}
       />

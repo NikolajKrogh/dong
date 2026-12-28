@@ -34,6 +34,11 @@ export interface RoomParticipantSummary {
   id: string;
   displayName: string;
   membershipType: RoomMembershipType;
+  accountId?: string;
+  friendProfile?: {
+    username: string;
+    relationship: "none" | "friends" | "outgoing" | "incoming" | "unavailable";
+  };
   sessionRole: RoomSessionRole;
   currentDrinkTotal: number;
   leftAt?: string | null;

@@ -1,10 +1,13 @@
 import React from "react";
-import { Text, XStack, YStack } from "tamagui";
+import { Platform } from "react-native";
+import { Button, Text, XStack, YStack } from "tamagui";
 
 import type { RoomParticipantSummary } from "../../types/room";
 
 interface ParticipantListProps {
   participants: RoomParticipantSummary[];
+  onAddFriend?: (participant: RoomParticipantSummary) => Promise<void>;
+  friendRequestBusy?: boolean;
   /**
    * Per-participant pick progress in player-picked mode (FR-042), keyed by
    * participant id. Rendered as one more badge on the roster every surface
@@ -28,6 +31,8 @@ const roleLabel = (participant: RoomParticipantSummary): string => {
 export const ParticipantList: React.FC<ParticipantListProps> = ({
   participants,
   pickProgress,
+  onAddFriend,
+  friendRequestBusy,
 }) => {
   return (
     <YStack gap="$3">
@@ -39,6 +44,7 @@ export const ParticipantList: React.FC<ParticipantListProps> = ({
           key={participant.id}
           testID={`lobby-participant-${participant.id}`}
           alignItems="center"
+          flexWrap="wrap"
           backgroundColor="$backgroundLight"
           borderColor="$borderColorLight"
           borderRadius="$6"
@@ -62,6 +68,14 @@ export const ParticipantList: React.FC<ParticipantListProps> = ({
               · {pickProgress[participant.id].picked}/
               {pickProgress[participant.id].total} picked
             </Text>
+          ) : null}
+          {onAddFriend && participant.friendProfile?.relationship === "friends" ? <Text color="$primary">Friend</Text> : null}
+          {onAddFriend && participant.friendProfile?.relationship === "outgoing" ? <Text color="$colorMuted">Request sent</Text> : null}
+          {onAddFriend && participant.accountId && participant.friendProfile?.relationship === "none" ? (
+            <Button size="$3" disabled={friendRequestBusy}
+              {...(Platform.OS === "web" ? { "aria-label": `Add friend ${participant.displayName}` }
+                : { accessibilityLabel: `Add friend ${participant.displayName}` })}
+              onPress={() => { void onAddFriend(participant); }}>+ Add friend</Button>
           ) : null}
         </XStack>
       ))}
